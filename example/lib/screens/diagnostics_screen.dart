@@ -37,6 +37,33 @@ class DiagnosticsScreen extends StatefulWidget {
 
 class _DiagnosticsScreenState extends State<DiagnosticsScreen> {
   FluentBarAnalyticsEvent? _filter;
+  bool _printReports = true;
+  bool _ownLogger = false;
+  final List<DemoLogLine> _logLines = <DemoLogLine>[];
+
+  @override
+  void dispose() {
+    FluentBar.patchConfig((FluentBarConfig config) => config.copyWith(clearDebugLogFilter: true, clearDebugLogger: true));
+    super.dispose();
+  }
+
+  void _setPrintReports(bool value) {
+    setState(() => _printReports = value);
+    FluentBar.patchConfig((FluentBarConfig config) => value ? config.copyWith(clearDebugLogFilter: true) : config.copyWith(debugLogFilter: (FluentBarException error) => false));
+  }
+
+  void _setOwnLogger(bool value) {
+    setState(() => _ownLogger = value);
+    FluentBar.patchConfig(
+      (FluentBarConfig config) => value
+          ? config.copyWith(
+              debugLogger: (String line) {
+                if (mounted) setState(() => _logLines.insert(0, DemoLogLine('log', line, Colors.blueGrey)));
+              },
+            )
+          : config.copyWith(clearDebugLogger: true),
+    );
+  }
 
   static const List<FluentBarAnalyticsEvent> _counters = <FluentBarAnalyticsEvent>[
     FluentBarAnalyticsEvent.requested,
@@ -249,6 +276,41 @@ entry.failProgress(message: 'Upload failed', retryLabel: 'Retry');   // no onRet
                 ),
                 const SizedBox(height: 12),
                 ErrorLog(errors: telemetry.errors),
+              ],
+            ),
+          ),
+          DemoSection(
+            icon: Icons.terminal_rounded,
+            id: 'analytics/debug-log',
+            description:
+                'In debug builds every report is also printed to the console. A filter keeps reports out of it and a logger takes the lines instead of debugPrint. Error handlers still get every report, so the list above keeps filling. Press the button with the switches in different positions.',
+            code: '''
+FluentBar.patchConfig((config) => config.copyWith(
+  // false keeps a report out of the console; handlers still get it.
+  debugLogFilter: (FluentBarException error) => error.type != FluentBarErrorType.invalidCall,
+  // Each printed line goes here instead of debugPrint.
+  debugLogger: (String line) => log.fine(line),
+));
+
+// Back to the defaults:
+FluentBar.patchConfig((config) => config.copyWith(clearDebugLogFilter: true, clearDebugLogger: true));''',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                DemoSwitch(label: 'Print reports', hint: 'Off: debugLogFilter returns false for every report', value: _printReports, onChanged: _setPrintReports),
+                DemoSwitch(label: 'Send printed lines to my logger', hint: 'debugLogger: the lines appear below instead of in the console', value: _ownLogger, onChanged: _setOwnLogger),
+                const SizedBox(height: 8),
+                DemoWrap(
+                  children: <Widget>[
+                    DemoButton(
+                      'Report a warning',
+                      tone: DemoTone.warning,
+                      onPressed: () => FluentBar.showInfo<void>('Subtracting more than is left is reported as a warning.', id: 'safe')?.subtractDuration(const Duration(minutes: 5)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                DemoLog(lines: _logLines, height: 160, emptyText: 'Switch on the logger and report a warning.'),
               ],
             ),
           ),

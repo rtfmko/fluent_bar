@@ -302,35 +302,13 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
     // Where the screen (or the text scale) leaves the text too little room, the action goes under
     // the text instead of beside it.
     final double textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
-    final Widget innerRow = LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final bool stacked = constraints.maxWidth < _stackActionBelow * textScale;
-        final List<Widget> children = <Widget>[...rowChildren];
-        children[textIndex] = textColumn(
-          below: stacked
-              ? Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxHeight: constraints.maxHeight),
-                    child: actionsSlot,
-                  ),
-                )
-              : null,
-        );
-        if (!stacked) children.add(actionsSlot);
-
-        return Row(mainAxisSize: MainAxisSize.min, children: children);
-      },
-    );
-
-    Widget content = Row(
-      mainAxisSize: MainAxisSize.min,
-      // Only the three placements make sense here; stretch and baseline would break the bar.
-      crossAxisAlignment: closeAlignment == CrossAxisAlignment.start || closeAlignment == CrossAxisAlignment.end ? closeAlignment : CrossAxisAlignment.center,
-      children: <Widget>[
-        Expanded(child: innerRow),
-        if (showCloseButton)
-          Padding(
+    final double gap = spacing;
+    final double gapAboveAction = entry.currentItem.actions == null ? 0 : gap / 2;
+    final double closeExtent = showCloseButton ? closeIconSize + closePadding.horizontal + gap / 2 : 0;
+    // Only the three placements make sense here; stretch and baseline would break the bar.
+    final CrossAxisAlignment closePlacement = closeAlignment == CrossAxisAlignment.start || closeAlignment == CrossAxisAlignment.end ? closeAlignment : CrossAxisAlignment.center;
+    final Widget? closeButton = showCloseButton
+        ? Padding(
             padding: EdgeInsetsDirectional.only(start: spacing / 2),
             child: FluentBarColorFade(
               color: closeColor,
@@ -338,8 +316,43 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
               builder: (BuildContext context, Color? color) =>
                   FluentBarCloseButton(controller: entry.controller, icon: closeIcon, size: closeIconSize, color: color, padding: closePadding, semanticLabel: config.closeButtonLabel),
             ),
-          ),
-      ],
+          )
+        : null;
+
+    Widget content = LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final bool stacked = constraints.maxWidth - closeExtent < _stackActionBelow * textScale;
+        final List<Widget> children = <Widget>[...rowChildren];
+        // Under the text the action starts where the text starts, and the icon and a centered
+        // close button go to the top, next to the first line.
+        children[textIndex] = textColumn(
+          below: stacked
+              ? Padding(
+                  padding: EdgeInsets.only(top: gapAboveAction),
+                  child: Transform.translate(
+                    // The button keeps the gap it needs beside the text; under the text it lines up with it.
+                    offset: Offset(textDirection == TextDirection.rtl ? gap : -gap, 0),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: constraints.maxHeight),
+                      child: actionsSlot,
+                    ),
+                  ),
+                )
+              : null,
+        );
+        if (!stacked) children.add(actionsSlot);
+
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: stacked && closePlacement == CrossAxisAlignment.center ? CrossAxisAlignment.start : closePlacement,
+          children: <Widget>[
+            Expanded(
+              child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: stacked ? CrossAxisAlignment.start : CrossAxisAlignment.center, children: children),
+            ),
+            ?closeButton,
+          ],
+        );
+      },
     );
 
     if (taskProgressWidget != null && (progressTheme.position == FluentBarProgressPosition.top || progressTheme.position == FluentBarProgressPosition.bottom)) {

@@ -897,7 +897,7 @@ class QueueLanes extends StatelessWidget {
     builder: (BuildContext context, _) => Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        _lane(context, 'Top', FluentBar.mainActiveItem, FluentBar.mainQueue),
+        _lane(context, 'Top', FluentBar.topActiveItem, FluentBar.topQueue),
         const SizedBox(height: 6),
         _lane(context, 'Bottom', FluentBar.bottomActiveItem, FluentBar.bottomQueue),
         const SizedBox(height: 6),

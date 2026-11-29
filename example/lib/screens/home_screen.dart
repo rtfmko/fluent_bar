@@ -182,7 +182,7 @@ class _Hero extends StatelessWidget {
             _HeroButton(
               'Run a task',
               Icons.play_arrow_rounded,
-              () => FluentBar.future<void>(Future<void>.delayed(const Duration(seconds: 2)), loading: 'Working on it...', success: (_) => 'All done', id: 'hero_task'),
+              () => FluentBar.loading<void>('Working on it...', id: 'hero_task').showFuture(Future<void>.delayed(const Duration(seconds: 2)), success: (_) => 'All done'),
             ),
             _HeroButton('Toast', Icons.chat_bubble_outline, () => FluentBar.showToast('Copied to clipboard')),
             _HeroButton('Banner', Icons.campaign_outlined, () => FluentBar.showBanner('A new version is ready to install.', title: 'Update available', action: 'Later', id: 'hero_banner')),

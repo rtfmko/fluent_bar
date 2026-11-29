@@ -33,3 +33,6 @@ migrate_working_dir/
 
 # Written and removed by tool/check_snippets.dart.
 /test/_snippets/
+
+# Golden comparisons that failed
+test/golden/failures/

@@ -244,13 +244,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
   Future<void> _future({required bool fail}) async {
     try {
-      final int files = await FluentBar.future<int>(
+      final int files = await FluentBar.loading<void>('Syncing your library...', title: 'Sync', id: 'future_demo').showFuture(
         Future<int>.delayed(const Duration(seconds: 2), () => fail ? throw StateError('Server returned 503') : 12),
-        loading: 'Syncing your library...',
-        title: 'Sync',
-        id: 'future_demo',
         success: (int count) => '$count files are up to date',
-        error: (Object error) => 'Sync failed: $error',
+        onError: (Object error, StackTrace stackTrace) => 'Sync failed: $error',
       );
       debugPrint('Synced $files files');
     } catch (error) {
@@ -582,11 +579,10 @@ entry?.updateBytes(received, total, label: FluentBarBytesLabel.percent);   // 6%
         id: 'progress/future',
         description: 'Wraps any Future: shows a loading bar, then turns it into a success or an error. The same future is returned, so the result and the exception still reach your code.',
         code: '''
-final int files = await FluentBar.future(
+final int files = await FluentBar.loading('Syncing your library...').showFuture(
   api.sync(),
-  loading: 'Syncing your library...',
   success: (int count) => '\$count files are up to date',
-  error: (Object error) => 'Sync failed: \$error',
+  onError: (Object error, StackTrace stackTrace) => 'Sync failed: \$error',
 );''',
         child: DemoWrap(
           children: <Widget>[

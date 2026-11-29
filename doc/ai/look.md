@@ -1,6 +1,6 @@
 # Themes, types and builders
 
-Version: 1.0.1. Read this to change how bars look: themes, light and dark, custom types, replacing a part of the bar.
+Version: 1.1.0. Read this to change how bars look: themes, light and dark, custom types, replacing a part of the bar.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Themes
@@ -72,7 +72,8 @@ FluentBar.custom<void>(const AchievementType(), 'Ten days in a row!').show();
 - The full list of getters and their place in the lookup order: `settings.md`.
 
 Layout and text: on a narrow bar (content row under about 150 px at text scale 1, scaled with the
-text size) the action goes under the text. Unpaired UTF-16 surrogates in the title, message, action
+text size) the action goes under the text and starts at the text edge; the icon and a centered close button
+move to the top, next to the first line. Unpaired UTF-16 surrogates in the title, message, action
 label and progress label are replaced by U+FFFD, so `Text` does not throw. The `windows` theme has a
 readable action color in dark mode. `FluentBarTheme.isDarkMode` that throws is reported once per
 frame as `darkMode`: a subclass gets the light variant, a `copyWith(isDarkMode:)` gets the answer of

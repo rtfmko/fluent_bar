@@ -7,7 +7,7 @@ class RandomQueueStrategy extends FluentBarQueueStrategy {
   const RandomQueueStrategy();
 
   @override
-  QueueOperationResult onEnqueue({required List<FluentBarEntry<dynamic>> queue, required FluentBarEntry<dynamic> incoming, required FluentBarConfig config}) {
+  FluentBarQueueOperationResult onEnqueue({required List<FluentBarEntry<dynamic>> queue, required FluentBarEntry<dynamic> incoming, required FluentBarConfig config}) {
     final updatedQueue = List<FluentBarEntry<dynamic>>.from(queue);
 
     bool shouldForce = false;
@@ -15,12 +15,12 @@ class RandomQueueStrategy extends FluentBarQueueStrategy {
       if (incoming.isForce) {
         shouldForce = true;
       } else {
-        return QueueOperationResult(queue: updatedQueue, shouldForce: false);
+        return FluentBarQueueOperationResult(queue: updatedQueue, shouldForce: false);
       }
     }
 
     updatedQueue.add(incoming);
-    return QueueOperationResult(queue: updatedQueue, shouldForce: shouldForce);
+    return FluentBarQueueOperationResult(queue: updatedQueue, shouldForce: shouldForce);
   }
 
   @override

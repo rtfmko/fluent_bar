@@ -1,6 +1,6 @@
 # Settings
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/README.md)
 
 ## Overriding settings
 
@@ -124,6 +124,9 @@ FluentBar.patchConfig((config) => config.copyWith(
 
 `FluentBar.updateConfig(config)` replaces the whole config (a config equal to the current one, functions included, changes nothing; `FluentBarScope` re-applies its config only when it differs from the previous one), `patchConfig` changes a part of it,
 `FluentBar.currentConfig` reads it and `FluentBar.configNotifier` lets a widget follow it.
+
+`debugLogFilter` and `debugLogger` choose what is printed in debug builds and where, see
+[Errors](errors.md#receiving-the-reports).
 
 Motion: with `respectSystemReduceMotion` (on by default) bars fade instead of sliding and skip
 attention effects when the system asks to reduce motion. In your own builders ask

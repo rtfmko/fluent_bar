@@ -1,3 +1,42 @@
+## 1.1.0
+
+### Added
+
+* `FluentBar.closeLatest()` closes the bar that appeared last.
+* `FluentBar.closeActive(position:)` closes the bar of one region. With `enableMultiRegion: false` it closes everything on screen.
+* `FluentBarEntry.closed`, a future that completes once with the dismiss reason when the bar has ended, after `onDismiss`. It also completes for a bar that was dropped or removed while waiting.
+* `FluentBarEntry.state`, `id`, `isOnScreen`, `position` and `priority` (both resolved).
+* `showFuture` on a draft: `FluentBar.loading(...).showFuture(future, success:, onError:)`. `onError` gets the error and the stack trace. A draft without a progress gets an indeterminate one.
+* `FluentBarConfig.debugLogFilter` and `debugLogger` choose what is printed in debug builds and where. Error handlers are not affected. A throwing filter or logger is caught. `copyWith` has `clearDebugLogFilter` and `clearDebugLogger`.
+* `package:fluent_bar/testing.dart` with `FluentBarTester.reset()`, `useStopwatch` and `isBar` for widget tests.
+* `FluentBar.setPriority`, `force`, `forceQueued`, `topActiveItem`, `topQueue`, `topQueueLength` and `topQueueLengthNotifier`.
+* `FluentBarQueueOperationResult`, `FluentBarSmartQueueStrategy`, `FluentBarFifoQueueStrategy` and `FluentBarLifoQueueStrategy`.
+* Agent Skills in `skills/` (`fluent_bar-setup`, `-showing`, `-progress`, `-queue`, `-theming`, `-testing`, `-migration`), installed into an app with `dart run skills@ get`.
+
+### Changed
+
+* On a narrow bar or with large text, the action under the text starts at the text edge. The icon and a centered close button move to the top.
+* In widget tests use `FluentBarTester.reset()` instead of `FluentBar.dismissAndClear()` in `tearDown`.
+
+### Deprecated
+
+Removed in 2.0. The old names work until then; see [Migrations](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/migrations.md).
+
+* `FluentBar.future`: use `FluentBar.loading(...).showFuture(...)`.
+* `mainActiveItem`, `mainQueue`, `mainQueueLength`, `mainQueueLengthNotifier`: use the `top...` names.
+* `updateItemPriority`: use `setPriority`. `forceItem`: use `force`. `forceItemFromQueue`: use `forceQueued`.
+* `QueueOperationResult`, `SmartQueueStrategy`, `FifoQueueStrategy`, `LifoQueueStrategy`: use the `FluentBar...` names.
+
+In 2.0 the extensions `FluentBarItemExt`, `FluentBarItemActionsX` and `FluentBarItemBuilder` are renamed to `FluentBarItemShow`, `FluentBarEntryActions` and `FluentBarItemChain`, without a deprecation period. Two extensions with the same members cannot live side by side. The `clear...` flags of `copyWith` are reviewed before 2.0.
+
+### Guarantees
+
+* Version 2.0 will publish a list of guarantees: what the library promises whatever the app does. 1.1.0 meets them in part.
+
+### Tests
+
+* The tests are grouped by feature, with tests per guarantee, fuzz, chaos and stress tests, and golden images of every theme, layout and progress look (compared on Windows in CI).
+
 ## 1.0.1
 
 Bug fixes. No API changes.

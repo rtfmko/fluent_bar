@@ -28,6 +28,32 @@ class FluentBarEntry<T> {
   /// so on, the new values are already here.
   FluentBarItem<T> get item => controller.itemNotifier.value;
 
+  /// Completes when the bar has ended, with the reason: closed by the user or the code, timed out,
+  /// replaced, or dropped from the queue. Completes once, after `onDismiss`, and also for a bar
+  /// that never reached the screen. A bar moved to another region has not ended.
+  ///
+  /// ```dart
+  /// final entry = FluentBar.info<void>('Deleted').withAction('Undo', onPressed: (_, _) => restore()).show();
+  /// if (entry != null && await entry.closed != FluentBarDismissReason.actionButton) deleteForGood();
+  /// ```
+  Future<FluentBarDismissReason> get closed => (controller as FluentBarInternalController<T>).closed;
+
+  /// Where the bar is in its life: queued, showing, visible, hiding or dismissed. The same as
+  /// `controller.stateNotifier.value`; listen to that notifier to follow the changes.
+  FluentBarLifecycleState get state => controller.stateNotifier.value;
+
+  /// The id of the bar, or `null` when it has none.
+  String? get id => item.id;
+
+  /// Whether the bar is on screen: appearing, visible or leaving.
+  bool get isOnScreen => state.isOnScreen;
+
+  /// The position the bar is shown at: its own, else the one of its type, else the one of the config.
+  FluentBarPosition get position => resolvePosition(FluentBarManager.instance.config);
+
+  /// The priority of the bar in the queue: its own, else the one of its type (after `typeOverrides`).
+  FluentBarPriority get priority => resolvePriority(FluentBarManager.instance.config);
+
   /// The widget of the bar with the real `T`.
   ///
   /// The manager keeps entries as `FluentBarEntry<dynamic>`. A wrapper created from there would

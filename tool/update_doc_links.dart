@@ -1,9 +1,9 @@
 // Points the documentation at the version in pubspec.yaml.
 //
 // Every link into this repository from the files that ship with the package (README.md,
-// AI_GUIDE.md, llms.txt, doc/, ai/, example/README.md) names the release tag, `vX.Y.Z`, so that
+// AI_GUIDE.md, llms.txt, doc/, ai/, skills/*/SKILL.md, example/README.md) names the release tag, `vX.Y.Z`, so that
 // the docs of a version on pub.dev show that version and not what is on `main` meanwhile. The
-// `Version:` line at the top of AI_GUIDE.md and of every doc/ai/*.md is set to the same version.
+// `Version:` line at the top of AI_GUIDE.md, of every doc/ai/*.md and of every skills/*/SKILL.md is set to the same version.
 // Links to CONTRIBUTING.md stay on `main`: contributions always go there.
 //
 // Run from the package root after changing `version` in pubspec.yaml:
@@ -21,6 +21,7 @@ List<File> docFiles() => <File>[
       final String path = f.path.replaceAll(r'\', '/');
       return !path.contains('doc/api/') && (path.endsWith('.md') || path.endsWith('.txt'));
     }),
+  ...Directory('skills').listSync(recursive: true).whereType<File>().where((File f) => f.path.replaceAll(r'\', '/').endsWith('/SKILL.md')),
 ].where((File f) => f.existsSync()).toList();
 
 /// The ref a link with this [path] must name for package [version].
@@ -36,6 +37,9 @@ void main() {
     final String path = file.path.replaceAll(r'\', '/');
     if (path == 'AI_GUIDE.md' || path.startsWith('doc/ai/')) {
       after = after.replaceFirst(RegExp(r'Version: \S+?\.(?=\s)'), 'Version: $version.');
+    }
+    if (path.startsWith('skills/')) {
+      after = after.replaceFirst(RegExp(r'^Version: \S+$', multiLine: true), 'Version: $version');
     }
     if (after != before) {
       file.writeAsStringSync(after);

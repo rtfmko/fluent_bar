@@ -39,6 +39,10 @@ jobs:
         run: flutter analyze
       - name: Check that every example in the docs compiles
         run: dart run tool/check_snippets.dart
+      - name: Lint the Agent Skills
+        run: |
+          dart pub global activate skills_lint
+          dart pub global run skills_lint --no-invalid-skill-name --published-skill-name --skills-directory skills/
       - name: Analyze the example
         working-directory: example
         run: |
@@ -63,7 +67,7 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
       - name: Run tests with coverage
-        run: flutter test --coverage
+        run: flutter test --coverage --exclude-tags golden
       - name: Coverage summary
         run: |
           total=$(grep -h '^LF:' coverage/lcov.info | cut -d: -f2 | paste -sd+ | bc)
@@ -90,12 +94,34 @@ jobs:
         run: flutter pub get
       # Proves the lower bound in pubspec.yaml: the package compiles and behaves on it.
       - name: Run tests
-        run: flutter test
+        run: flutter test --exclude-tags golden,stress
       - name: Check that the example compiles
         working-directory: example
         run: |
           flutter pub get
           flutter analyze --no-fatal-infos --no-fatal-warnings
+
+  golden:
+    name: Golden
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Get dependencies
+        run: flutter pub get
+      - name: Compare the golden images
+        run: flutter test test/golden --tags golden
+      - name: Upload the failed comparisons
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: golden-failures
+          path: test/golden/failures/
 
   build-example:
     name: Build example

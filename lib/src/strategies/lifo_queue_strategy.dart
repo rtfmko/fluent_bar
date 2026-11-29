@@ -3,19 +3,19 @@ import 'package:fluent_bar/src/internal.dart';
 /// Shows the most recently requested bar first.
 ///
 /// ```dart
-/// FluentBar.patchConfig((config) => config.copyWith(defaultQueueStrategy: const LifoQueueStrategy()));
+/// FluentBar.patchConfig((config) => config.copyWith(defaultQueueStrategy: const FluentBarLifoQueueStrategy()));
 /// ```
-class LifoQueueStrategy implements FluentBarQueueStrategy {
+class FluentBarLifoQueueStrategy implements FluentBarQueueStrategy {
   /// Creates the strategy.
-  const LifoQueueStrategy();
+  const FluentBarLifoQueueStrategy();
 
   @override
-  QueueOperationResult onEnqueue({required List<FluentBarEntry<dynamic>> queue, required FluentBarEntry<dynamic> incoming, required FluentBarConfig config}) {
+  FluentBarQueueOperationResult onEnqueue({required List<FluentBarEntry<dynamic>> queue, required FluentBarEntry<dynamic> incoming, required FluentBarConfig config}) {
     final List<FluentBarEntry<dynamic>> mutableQueue = List<FluentBarEntry<dynamic>>.from(queue);
 
     mutableQueue.insert(0, incoming);
 
-    return QueueOperationResult(queue: mutableQueue, shouldForce: incoming.isForce);
+    return FluentBarQueueOperationResult(queue: mutableQueue, shouldForce: incoming.isForce);
   }
 
   @override
@@ -27,3 +27,7 @@ class LifoQueueStrategy implements FluentBarQueueStrategy {
     return (nextItem, mutableQueue);
   }
 }
+
+/// Deprecated: use [FluentBarLifoQueueStrategy].
+@Deprecated('Use FluentBarLifoQueueStrategy instead')
+typedef LifoQueueStrategy = FluentBarLifoQueueStrategy;

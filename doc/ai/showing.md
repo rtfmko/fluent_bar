@@ -1,6 +1,6 @@
 # Showing a bar
 
-Version: 1.0.1. Read this to show a bar: the one-liners, the chain, presets, an action button, gestures, screen readers.
+Version: 1.1.0. Read this to show a bar: the one-liners, the chain, presets, an action button, gestures, screen readers.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Showing a bar

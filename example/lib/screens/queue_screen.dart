@@ -70,7 +70,7 @@ class _QueueScreenState extends State<QueueScreen> {
   }
 
   void _withLastWaiting(void Function(String id) action) {
-    final List<FluentBarEntry<dynamic>> queue = FluentBar.mainQueue;
+    final List<FluentBarEntry<dynamic>> queue = FluentBar.topQueue;
     final String? id = queue.isEmpty ? null : queue.last.item.id;
     id == null ? FluentBar.showToast('The top queue is empty') : action(id);
   }
@@ -171,8 +171,8 @@ FluentBar.success('Saved').withPriority(FluentBarPriority.low).atBottom().show()
             description: 'A forced bar replaces the one on screen. You can also promote a bar that is already waiting.',
             code: '''
 FluentBar.error('Connection lost').forced().show();              // show now
-FluentBar.forceItemFromQueue(id: 'queue_7');                     // pull a waiting bar to the screen
-FluentBar.updateItemPriority(id: 'queue_7', newPriority: FluentBarPriority.critical);''',
+FluentBar.forceQueued(id: 'queue_7');                     // pull a waiting bar to the screen
+FluentBar.setPriority(id: 'queue_7', newPriority: FluentBarPriority.critical);''',
             child: DemoWrap(
               children: <Widget>[
                 DemoButton(
@@ -181,10 +181,10 @@ FluentBar.updateItemPriority(id: 'queue_7', newPriority: FluentBarPriority.criti
                   tone: DemoTone.danger,
                   onPressed: () => FluentBar.error<void>('I skipped the whole queue.').withTitle('Forced').withId('forced_${_counter++}').withDuration(const Duration(seconds: 3)).forced().show(),
                 ),
-                DemoButton('Force the last waiting bar', onPressed: () => _withLastWaiting((String id) => FluentBar.forceItemFromQueue(id: id))),
+                DemoButton('Force the last waiting bar', onPressed: () => _withLastWaiting((String id) => FluentBar.forceQueued(id: id))),
                 DemoButton(
                   'Make the last one critical',
-                  onPressed: () => _withLastWaiting((String id) => FluentBar.updateItemPriority(id: id, newPriority: FluentBarPriority.critical)),
+                  onPressed: () => _withLastWaiting((String id) => FluentBar.setPriority(id: id, newPriority: FluentBarPriority.critical)),
                 ),
               ],
             ),
@@ -246,10 +246,20 @@ FluentBar.info('Message #2').withMeta({'group': 'chat_alex'}).show();   // updat
           DemoSection(
             icon: Icons.cleaning_services_outlined,
             id: 'queue/clean-up',
+            description: 'Fill the queue above, then clean up. Each region shows one bar, so closeActive() closes one top bar and one bottom bar, and the next ones appear.',
+            code: '''
+FluentBar.clearQueue();                                        // only the waiting bars
+FluentBar.closeLatest();                                       // the bar that appeared last
+FluentBar.closeActive();                                       // one bar per region
+FluentBar.closeActive(position: FluentBarPosition.bottom);     // only the bottom region
+FluentBar.closeAll();                                          // screen + queue, with animation
+FluentBar.dismissAndClear();                                   // everything, instantly''',
             child: DemoWrap(
               children: <Widget>[
                 DemoButton('clearQueue()', onPressed: FluentBar.clearQueue),
+                DemoButton('closeLatest()', onPressed: FluentBar.closeLatest),
                 DemoButton('closeActive()', onPressed: FluentBar.closeActive),
+                DemoButton('closeActive(bottom)', onPressed: () => FluentBar.closeActive(position: FluentBarPosition.bottom)),
                 DemoButton('closeAll()', onPressed: FluentBar.closeAll),
                 DemoButton('dismissAndClear()', tone: DemoTone.danger, onPressed: FluentBar.dismissAndClear),
               ],

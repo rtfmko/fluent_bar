@@ -69,6 +69,15 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
   Stream<FluentBarEffectEvent> get effectStream => _effectController.stream;
 
   Completer<void> _dismissCompleter = Completer<void>();
+
+  final Completer<FluentBarDismissReason> _closedCompleter = Completer<FluentBarDismissReason>();
+  FluentBarDismissReason? _endReason;
+
+  @override
+  Future<FluentBarDismissReason> get closed => _closedCompleter.future;
+
+  @override
+  void markEnded(FluentBarDismissReason reason) => _endReason ??= reason;
   bool _isDismissRequested = false;
 
   /// Runs from the last accepted tap on an action; `null` when there was none or the button changed.
@@ -725,6 +734,7 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
     if (manager == null) {
       isClosedBeforeShow = true;
       if (!FluentBarManager.instance.discardQueuedByController(this, reason: reason)) {
+        markEnded(reason);
         _setState(FluentBarLifecycleState.dismissed);
         dispose();
       }
@@ -1007,6 +1017,8 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
     if (_isDisposed) return;
     _isDisposed = true;
 
+    if (!_closedCompleter.isCompleted) _closedCompleter.complete(_endReason ?? FluentBarDismissReason.manual);
+
     if (!_dismissCompleter.isCompleted) {
       _dismissCompleter.complete();
     }
@@ -1045,6 +1057,5 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
 
   /// Clock factory for the lifetime. Tests replace it with a controllable [Stopwatch]
   /// (for example `clock.stopwatch()`) so that time moves together with fake async.
-  @visibleForTesting
   static Stopwatch Function() stopwatchFactory = Stopwatch.new;
 }

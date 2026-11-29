@@ -1,23 +1,23 @@
 # Queue and duplicates
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/README.md)
 
 ## Regions and the queue
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/queue.gif" width="300" alt="Five bars shown one after another"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/queue.gif" width="300" alt="Five bars shown one after another"></p>
 
 The screen has **two regions**, and each one shows **one bar at a time** and keeps its own queue:
 
 | Region | Positions | Queue |
 |---|---|---|
-| top (called `main` in the API) | `top`, `left`, `right`, `center` | `FluentBar.mainQueue` |
+| top | `top`, `left`, `right`, `center` | `FluentBar.topQueue` |
 | bottom | `bottom` | `FluentBar.bottomQueue` |
 
 So a top bar and a bottom bar can be visible together, but two top bars never overlap: the second
 one waits. The region follows `position` (the bar, then its type, then the config); a
 `positionBuilder` only moves where the bar is drawn and does not change its region. Prefer a single queue for the whole screen? Set `enableMultiRegion: false`.
 
-**What decides who is next.** The default `SmartQueueStrategy` orders waiting bars like this:
+**What decides who is next.** The default `FluentBarSmartQueueStrategy` orders waiting bars like this:
 
 1. forced bars first;
 2. then by priority: `critical`, `high`, `normal`, `low`;
@@ -34,7 +34,7 @@ What to expect:
 - A bar leaves the queue when the bar in its region closes. Nothing is shown "on top".
 - A **forced** bar does not wait: it closes the bar on screen (dismiss reason `force`) and appears.
   Only a forced bar that is on screen makes another forced bar wait. A bar shown with
-  `forceItem` or `forceItemFromQueue` counts as forced from then on. A waiting bar that becomes forced
+  `force` or `forceQueued` counts as forced from then on. A waiting bar that becomes forced
   by an update replaces a non-forced bar on screen in the same way.
 - Each region holds up to `maxQueueLength` waiting bars (1 to 100, 15 by default). One more is **dropped**:
   `show()` returns `null`, a warning goes to the error handlers and a `queueOverflow` event to
@@ -50,8 +50,8 @@ What to expect:
   is requested; a waiting bar has no countdown yet.
 - Bars requested before the overlay exists (for example in `main()`) wait and appear later.
 
-**Other strategies**, set with `defaultQueueStrategy`: `FifoQueueStrategy` (in the order of
-requests, priorities ignored, forced bars first), `LifoQueueStrategy` (newest first), or your own:
+**Other strategies**, set with `defaultQueueStrategy`: `FluentBarFifoQueueStrategy` (in the order of
+requests, priorities ignored, forced bars first), `FluentBarLifoQueueStrategy` (newest first), or your own:
 
 ```dart
 class NewestFirstStrategy extends FluentBarQueueStrategy {
@@ -59,11 +59,11 @@ class NewestFirstStrategy extends FluentBarQueueStrategy {
 
   // Returns the new queue. Entries you leave out are dropped.
   @override
-  QueueOperationResult onEnqueue({
+  FluentBarQueueOperationResult onEnqueue({
     required List<FluentBarEntry<dynamic>> queue,
     required FluentBarEntry<dynamic> incoming,
     required FluentBarConfig config,
-  }) => QueueOperationResult(queue: [incoming, ...queue].take(config.maxQueueLength).toList(), shouldForce: incoming.isForce);
+  }) => FluentBarQueueOperationResult(queue: [incoming, ...queue].take(config.maxQueueLength).toList(), shouldForce: incoming.isForce);
 
   // Returns the bar to show next and the rest of the queue.
   @override
@@ -77,11 +77,11 @@ FluentBar.patchConfig((config) => config.copyWith(defaultQueueStrategy: const Ne
 ```
 
 Look into the queue or change it: `FluentBar.activeItems`, `allQueue`, `allQueueLengthNotifier`,
-`FluentBar.updateItemPriority(id: …, newPriority: …)`, `FluentBar.forceItemFromQueue(id: …)`,
+`FluentBar.setPriority(id: …, newPriority: …)`, `FluentBar.forceQueued(id: …)`,
 `FluentBar.clearQueue()`.
 
 > **Demo:** [Queue & duplicates → Queue settings](https://rtfmko.github.io/fluent_bar/#/queue/settings) (`queue/settings`) · [Queue & duplicates → Fill the queue](https://rtfmko.github.io/fluent_bar/#/queue/fill) (`queue/fill`) · [Queue & duplicates → Jump the queue](https://rtfmko.github.io/fluent_bar/#/queue/jump) (`queue/jump`) · [Monitor → Queues right now](https://rtfmko.github.io/fluent_bar/#/monitor/queues) (`monitor/queues`)<br>
-> **API:** [`FluentBarQueueStrategy`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarQueueStrategy-class.html) · [`SmartQueueStrategy`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/SmartQueueStrategy-class.html) · [`FluentBarPriority`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarPriority.html)
+> **API:** [`FluentBarQueueStrategy`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarQueueStrategy-class.html) · [`FluentBarSmartQueueStrategy`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarSmartQueueStrategy-class.html) · [`FluentBarPriority`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarPriority.html)
 
 ## Duplicates
 
@@ -121,7 +121,7 @@ Details worth knowing:
 - If the existing bar is still waiting, the two are merged in the queue: the higher priority wins,
   and the bar becomes forced if either of them is. This holds for progress bars as well; the rule
   above is for the bar on screen.
-- `forceItem` and `.force()` look for duplicates the same way `show()` does: a bar with the same
+- `force` and `.force()` look for duplicates the same way `show()` does: a bar with the same
   `id` on screen is updated in place, a waiting one is updated and shown at once. You get the same
   entry back, never a second bar.
 - A duplicate with the policy `ignore` never changes the waiting bar; if it carries a new progress,
@@ -133,7 +133,7 @@ Details worth knowing:
   there, `ignore` keeps it in its region). That is its place only at the moment of the
   move: afterwards it is sorted like any bar, so a forced or more important bar that arrives later
   goes before it.
-- With `allow`, calls by `id` (`find`, `close`, an update, `updateItemPriority`) reach the first bar
+- With `allow`, calls by `id` (`find`, `close`, an update, `setPriority`) reach the first bar
   with that id: the one on screen, then the queue in its order. To reach one specific bar, keep its
   entry and call it directly.
 - Bars without an `id` are compared by their content: the text, type, duration, priority, tags,
@@ -160,7 +160,7 @@ FluentBar.info<void>('I booked a table').withTitle('Alex').withMeta({'chat': 'al
 
 ## Bars of one screen
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/tags.gif" width="300" alt="Three checkout bars disappear when the checkout panel leaves the screen"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/tags.gif" width="300" alt="Three checkout bars disappear when the checkout panel leaves the screen"></p>
 
 Bars live above every screen, so a bar outlives the screen that showed it. Usually that is the
 point: "Saved" should still be there after the form closes. A bar that makes sense only on its

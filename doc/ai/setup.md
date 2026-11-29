@@ -1,6 +1,6 @@
 # Setup
 
-Version: 1.0.1. Read this to set up the package in an app, or to understand how bars, regions and the queue work.
+Version: 1.1.0. Read this to set up the package in an app, or to understand how bars, regions and the queue work.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Setup
@@ -68,3 +68,30 @@ or a sheet covers the screen, its insets are withdrawn; the keyboard is always t
   `FluentBar.x(...)` returns a draft `FluentBarItem<T>` for a chain that ends with `.show()`.
 - `show` returns `null` only when the bar was dropped: the queue is full, or a custom queue
   strategy left it out.
+
+## Testing (`package:fluent_bar/testing.dart`)
+
+`package:fluent_bar/testing.dart` has helpers for widget tests. Import it in tests only; `FluentBarTester` is not exported from `package:fluent_bar/fluent_bar.dart`.
+
+```dart
+import 'package:fluent_bar/testing.dart';
+
+setUp(FluentBarTester.reset);
+
+testWidgets('shows a saved bar', (WidgetTester tester) async {
+  await tester.pumpWidget(const MyApp());
+  await tester.tap(find.text('Save'));
+  await tester.pump();
+  expect(find.byWidgetPredicate(FluentBarTester.isBar(id: 'saved')), findsOneWidget);
+});
+```
+
+- `FluentBarTester.reset()` puts the library back to the state of a fresh app. It ends the bars on
+  screen and in the queue at once (their `onDismiss` runs), restores the default config and clock,
+  removes the error handlers and analytics listeners, and lets `FluentBar.initialize` be called
+  again. Call it in `setUp` or `tearDown`.
+- `FluentBarTester.useStopwatch(() => clock.stopwatch())` makes the countdowns measure time with the
+  stopwatch you give, for example the one of `package:clock`, so they follow `fakeAsync` and
+  `withClock`. It lasts until `reset`. Bars created before the call keep their stopwatch.
+- `FluentBarTester.isBar({id, tag, message})` is a predicate for `find.byWidgetPredicate`. It matches
+  the widget of a bar with that id, tag and message. Arguments left out match any bar.

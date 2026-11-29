@@ -1,6 +1,6 @@
 # Errors
 
-Version: 1.0.1. Read this to report the errors of the library to a crash reporter, or to find out what a reported error means.
+Version: 1.1.0. Read this to report the errors of the library to a crash reporter, or to find out what a reported error means.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Errors
@@ -31,6 +31,11 @@ FluentBar.addErrorHandler((FluentBarException error, StackTrace stackTrace) {
   handler registered, a report with severity `error` goes to `FlutterError.reportError` (also in
   release builds); a `warning` is only printed in debug. Once a handler is registered, reports go
   only to the handlers.
+- `FluentBarConfig.debugLogFilter` (`bool Function(FluentBarException)`, `false` = do not print) and
+  `debugLogger` (`void Function(String line)`, called per line instead of `debugPrint`) change only
+  what is printed. Handlers and `FlutterError.reportError` still get every report. A throwing
+  filter or logger is caught and the line goes to `debugPrint`. Clear them with
+  `copyWith(clearDebugLogFilter: true)` and `clearDebugLogger: true`.
 - Nothing is thrown back at the caller: a call that fails is reported and leaves things as they were.
 - `FluentBarException` fields: `type`, `severity`, `error` (the original exception), `stackTrace`.
   Its constructor takes `error`, `stackTrace`, `type` and `severity` (default `error`), and `toString`
@@ -59,7 +64,7 @@ FluentBar.addErrorHandler((FluentBarException error, StackTrace stackTrace) {
 | `customBuilderEffect` | a custom effect builder threw | no effect |
 | `customProgressBuilder` | `progressBuilder` threw | built-in indicator |
 | `customButtonBuilder` | the action builder threw | no button, the bar stays |
-| `fluentBarResolver` | a position builder, `labelBuilder` or a `FluentBar.future` text threw | the default for that part; a `future` text that threw counts as not given (the bar keeps its text, the type changes) |
+| `fluentBarResolver` | a position builder, `labelBuilder` or a `showFuture` text threw | the default for that part; a `showFuture` text that threw counts as not given (the bar keeps its text, the type changes) |
 | `callbackShow`, `callbackTap`, `callbackDismiss` | that callback threw | the bar goes on as if it had returned |
 | `callbackProgressCompleted` / `Failed` / `Canceled` | that callback threw | the progress keeps its outcome |
 | `callbackAnalytics` | a listener threw | the other listeners still get the event |

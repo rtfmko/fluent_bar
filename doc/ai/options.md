@@ -1,6 +1,6 @@
 # Per-bar options and enum values
 
-Version: 1.0.1. Read this to look up a parameter of a bar, a field of a model or the values of an enum.
+Version: 1.1.0. Read this to look up a parameter of a bar, a field of a model or the values of an enum.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Per-bar options and enum values
@@ -23,17 +23,25 @@ Use these exact names; do not invent others.
 
 Everything else that is public, so nothing has to be guessed:
 
-- `FluentBar`, besides showing: `showItem(item)` / `forceItem(item)` for a ready `FluentBarItem`.
+- `FluentBar`, besides showing: `showItem(item)` / `force(item)` for a ready `FluentBarItem`.
   Every call that shows or closes a bar takes `overlayState:`, the overlay to use instead of the one
   the library finds (the scope, then the navigator). `initialize` takes `navigatorKey:`.
   `FluentBarOptions<T>` fields: `meta`, `tags`, `behavior`, `actions`, `appearance`, `callbacks`,
   `progressState`; `FluentBar.show` and the `show…` calls take `isPersistent` and `options`.
   Also `currentConfig`; `measuredTopInset` / `measuredBottomInset` (heights reported by the inset
-  widgets); `allQueueLength`, `mainQueueLength`, `bottomQueueLength`; `removeErrorHandler`.
+  widgets); `allQueueLength`, `topQueueLength`, `bottomQueueLength`; `removeErrorHandler`.
 - `FluentBarCloseButton(controller:, icon:, size: 18, color:, padding:, semanticLabel:)`.
 - `FluentBarController`, besides the calls in [live-bars.md](live-bars.md): `subtractDuration(duration)`,
   `triggerEffect(FluentBarEffect, {intensity, duration, repeat})`, `customEffect(…)`, `force()`,
   `handleAction(…)`, `setLoading(isLoading:, …)`.
+- Entry: `closed` (`Future<FluentBarDismissReason>`, completes once after `onDismiss`, also for a
+  dropped or waiting bar), `state`, `id`, `isOnScreen`, `position` and `priority` (resolved).
+- `FluentBar`, closing: `closeActive({position})`, `closeLatest()`; showing from a future:
+  `FluentBar.loading(...).showFuture(future, success:, onError:, successType:, errorType:)`.
+- `FluentBarConfig`: `debugLogFilter`, `debugLogger`; clear flags `clearDebugLogFilter`,
+  `clearDebugLogger`.
+- `package:fluent_bar/testing.dart`: `FluentBarTester.reset()`, `useStopwatch(() => clock.stopwatch())`,
+  `isBar({id, tag, message})`.
 - Entry shortcuts: `updateValue(0…1)`, `updateFraction(current, total)`,
   `updateBytes(received, total)`, `updateProgress(state)`,
   `completeProgress`, `failProgress`, `cancelProgress`, `isForce`, `force()`.

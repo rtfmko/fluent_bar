@@ -5,6 +5,15 @@ import 'package:flutter/material.dart';
 
 import '../widgets/demo_kit.dart';
 
+// The "wait for the end" demo: the outcome of the bar decides what happens to the message.
+Future<void> _deleteMessage() async {
+  final FluentBarEntry<void>? entry = FluentBar.info<void>('Message deleted').withId('closed_demo').withAction('Undo', onPressed: (_, _) {}).show();
+  if (entry == null) return;
+
+  final FluentBarDismissReason reason = await entry.closed;
+  FluentBar.showToast(reason == FluentBarDismissReason.actionButton ? 'Message restored' : 'Message deleted for good (${reason.name})');
+}
+
 // The "download with Cancel" recipe. The callback only stops the task; the bar does the rest.
 void _download({required bool indeterminate}) {
   final DemoProgressRunner runner = DemoProgressRunner();
@@ -430,6 +439,7 @@ FluentBar.info<Order>('Order ready for pickup', payload: order)
         code: '''
 FluentBar.close('offline_banner');   // one bar, shown or queued
 FluentBar.closeActive();             // what is on screen, with animation
+FluentBar.closeLatest();             // the bar that appeared last
 FluentBar.closeAll();                // screen + queue, with animation
 FluentBar.clearQueue();              // only the waiting bars
 FluentBar.dismissAndClear();         // everything, instantly''',
@@ -446,10 +456,32 @@ FluentBar.dismissAndClear();         // everything, instantly''',
             ),
             DemoButton("close('closing_1')", onPressed: () => FluentBar.close('closing_1')),
             DemoButton('closeActive()', onPressed: FluentBar.closeActive),
+            DemoButton('closeLatest()', onPressed: FluentBar.closeLatest),
             DemoButton('clearQueue()', onPressed: FluentBar.clearQueue),
             DemoButton('closeAll()', onPressed: FluentBar.closeAll),
             DemoButton('dismissAndClear()', tone: DemoTone.danger, onPressed: FluentBar.dismissAndClear),
           ],
+        ),
+      ),
+      DemoSection(
+        icon: Icons.hourglass_bottom_rounded,
+        id: 'start/closed',
+        description: 'entry.closed completes once, when the bar has ended, with the reason. Delete the message and wait: a tap on Undo restores it, any other end deletes it for good.',
+        code: '''
+final entry = FluentBar.info<void>('Message deleted')
+    .withId('closed_demo')
+    .withAction('Undo', onPressed: (_, _) {})
+    .show();
+
+if (entry != null) {
+  final FluentBarDismissReason reason = await entry.closed;
+  if (reason != FluentBarDismissReason.actionButton) deleteForGood();
+}
+
+entry.state;        // queued, showing, visible, hiding or dismissed
+entry.isOnScreen;   // appearing, visible or leaving''',
+        child: DemoWrap(
+          children: <Widget>[DemoButton('Delete a message', icon: Icons.delete_outline, tone: DemoTone.primary, onPressed: _deleteMessage)],
         ),
       ),
     ],

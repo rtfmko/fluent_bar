@@ -31,3 +31,6 @@ migrate_working_dir/
 /fluent_bar.md
 /fluent_bar_en.md
 /images/
+
+# Golden images are compared in CI only.
+/test/golden/

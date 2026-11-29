@@ -62,6 +62,9 @@ class _FluentBarScopeState extends State<FluentBarScope> {
     final FluentBarConfig? oldConfig = oldWidget.config;
     if (newConfig != null && (oldConfig == null || newConfig != oldConfig || !newConfig.hasSameFunctionsAs(oldConfig))) {
       _applyConfig(newConfig);
+    } else if (newConfig != null && oldConfig != null && !newConfig.hasSameDebugLogAs(oldConfig)) {
+      // Only the printing changed: the rest of the current config, patches included, stays.
+      FluentBarManager.instance.updateDebugLog(newConfig);
     }
 
     if (widget.child != oldWidget.child) {

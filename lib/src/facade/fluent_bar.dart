@@ -329,6 +329,7 @@ class FluentBar {
   ///
   /// Returns the same [future]: the caller gets the result and the error as usual.
   /// Without [success] or [error] the text stays and only the type changes.
+  @Deprecated('Use FluentBar.loading(...).showFuture(...) instead')
   static Future<R> future<R>(
     Future<R> future, {
     required String loading,
@@ -392,11 +393,25 @@ class FluentBar {
 
   /// Closes the bars that are on screen; queued ones are shown next.
   ///
+  /// With [position] only the bar in the region of that position closes: `bottom` for the bottom
+  /// region, any other position for the top one. With `enableMultiRegion: false` there is one
+  /// region and every position closes what is on screen.
+  ///
   /// ```dart
   /// await FluentBar.closeActive();
+  /// await FluentBar.closeActive(position: FluentBarPosition.bottom);
   /// ```
-  static Future<void> closeActive({FluentBarDismissReason reason = FluentBarDismissReason.manual, OverlayState? overlayState, bool skipAnimation = false}) async =>
-      FluentBarManager.instance.dismissActive(reason: reason, overlayState: overlayState, skipAnimation: skipAnimation);
+  static Future<void> closeActive({FluentBarPosition? position, FluentBarDismissReason reason = FluentBarDismissReason.manual, OverlayState? overlayState, bool skipAnimation = false}) async =>
+      FluentBarManager.instance.dismissActive(position: position, reason: reason, overlayState: overlayState, skipAnimation: skipAnimation);
+
+  /// Closes the bar that appeared on screen last ([lastActiveItem]); does nothing when no bar is
+  /// on screen. A queued bar of its region is shown next.
+  ///
+  /// ```dart
+  /// await FluentBar.closeLatest();
+  /// ```
+  static Future<void> closeLatest({FluentBarDismissReason reason = FluentBarDismissReason.manual, OverlayState? overlayState, bool skipAnimation = false}) async =>
+      FluentBarManager.instance.dismissLatest(reason: reason, overlayState: overlayState, skipAnimation: skipAnimation);
 
   /// Clears the queue and closes the bars on screen with their exit animation.
   ///
@@ -416,24 +431,36 @@ class FluentBar {
   /// Changes the priority of a queued bar found by [id] or by [item].
   ///
   /// ```dart
-  /// FluentBar.updateItemPriority(id: 'sync', newPriority: FluentBarPriority.high);
+  /// FluentBar.setPriority(id: 'sync', newPriority: FluentBarPriority.high);
   /// ```
-  static void updateItemPriority({String? id, FluentBarItem<dynamic>? item, required FluentBarPriority newPriority}) =>
+  static void setPriority({String? id, FluentBarItem<dynamic>? item, required FluentBarPriority newPriority}) =>
       FluentBarManager.instance.updateItemPriority(id: id, item: item, newPriority: newPriority);
+
+  /// Deprecated: use [setPriority]. Changes the priority of a queued bar found by [id] or by [item].
+  @Deprecated('Use setPriority instead')
+  static void updateItemPriority({String? id, FluentBarItem<dynamic>? item, required FluentBarPriority newPriority}) => setPriority(id: id, item: item, newPriority: newPriority);
 
   /// Shows [item] out of turn, replacing the bar on screen.
   ///
   /// ```dart
-  /// FluentBar.forceItem(FluentBar.error('Session expired'));
+  /// FluentBar.force(FluentBar.error('Session expired'));
   /// ```
-  static FluentBarEntry<T> forceItem<T>(FluentBarItem<T> item, {OverlayState? overlayState}) => FluentBarManager.instance.forceItem<T>(item, overlayState: overlayState);
+  static FluentBarEntry<T> force<T>(FluentBarItem<T> item, {OverlayState? overlayState}) => FluentBarManager.instance.forceItem<T>(item, overlayState: overlayState);
+
+  /// Deprecated: use [force]. Shows [item] out of turn, replacing the bar on screen.
+  @Deprecated('Use force instead')
+  static FluentBarEntry<T> forceItem<T>(FluentBarItem<T> item, {OverlayState? overlayState}) => force<T>(item, overlayState: overlayState);
 
   /// Pulls a queued bar to the screen out of turn.
   ///
   /// ```dart
-  /// FluentBar.forceItemFromQueue(id: 'sync');
+  /// FluentBar.forceQueued(id: 'sync');
   /// ```
-  static void forceItemFromQueue({required String id, OverlayState? overlayState}) => FluentBarManager.instance.forceItemFromQueue(id: id, overlayState: overlayState);
+  static void forceQueued({required String id, OverlayState? overlayState}) => FluentBarManager.instance.forceItemFromQueue(id: id, overlayState: overlayState);
+
+  /// Deprecated: use [forceQueued]. Pulls a queued bar to the screen out of turn.
+  @Deprecated('Use forceQueued instead')
+  static void forceItemFromQueue({required String id, OverlayState? overlayState}) => forceQueued(id: id, overlayState: overlayState);
 
   /// The bars that are on screen right now.
   static List<FluentBarEntry<dynamic>> get activeItems => FluentBarManager.instance.activeItems;
@@ -442,7 +469,11 @@ class FluentBar {
   static FluentBarEntry<dynamic>? get lastActiveItem => FluentBarManager.instance.lastActiveItem;
 
   /// The bar shown in the top region, if any.
-  static FluentBarEntry<dynamic>? get mainActiveItem => FluentBarManager.instance.mainActiveItem;
+  static FluentBarEntry<dynamic>? get topActiveItem => FluentBarManager.instance.mainActiveItem;
+
+  /// Deprecated: use [topActiveItem]. The bar shown in the top region, if any.
+  @Deprecated('Use topActiveItem instead')
+  static FluentBarEntry<dynamic>? get mainActiveItem => topActiveItem;
 
   /// The bar shown in the bottom region, if any.
   static FluentBarEntry<dynamic>? get bottomActiveItem => FluentBarManager.instance.bottomActiveItem;
@@ -451,7 +482,11 @@ class FluentBar {
   static List<FluentBarEntry<dynamic>> get allQueue => FluentBarManager.instance.allQueue;
 
   /// The bars waiting in the queue of the top region.
-  static List<FluentBarEntry<dynamic>> get mainQueue => FluentBarManager.instance.mainQueue;
+  static List<FluentBarEntry<dynamic>> get topQueue => FluentBarManager.instance.mainQueue;
+
+  /// Deprecated: use [topQueue]. The bars waiting in the queue of the top region.
+  @Deprecated('Use topQueue instead')
+  static List<FluentBarEntry<dynamic>> get mainQueue => topQueue;
 
   /// The bars waiting in the queue of the bottom region.
   static List<FluentBarEntry<dynamic>> get bottomQueue => FluentBarManager.instance.bottomQueue;
@@ -460,7 +495,11 @@ class FluentBar {
   static int get allQueueLength => FluentBarManager.instance.allQueueLength;
 
   /// How many bars wait in the queue of the top region.
-  static int get mainQueueLength => FluentBarManager.instance.mainQueueLength;
+  static int get topQueueLength => FluentBarManager.instance.mainQueueLength;
+
+  /// Deprecated: use [topQueueLength]. How many bars wait in the queue of the top region.
+  @Deprecated('Use topQueueLength instead')
+  static int get mainQueueLength => topQueueLength;
 
   /// How many bars wait in the queue of the bottom region.
   static int get bottomQueueLength => FluentBarManager.instance.bottomQueueLength;
@@ -472,7 +511,11 @@ class FluentBar {
   static ValueListenable<int> get allQueueLengthNotifier => FluentBarManager.instance.allQueueLengthNotifier;
 
   /// Notifies when the number of bars waiting in the top region changes.
-  static ValueListenable<int> get mainQueueLengthNotifier => FluentBarManager.instance.mainQueueLengthNotifier;
+  static ValueListenable<int> get topQueueLengthNotifier => FluentBarManager.instance.mainQueueLengthNotifier;
+
+  /// Deprecated: use [topQueueLengthNotifier]. Notifies when the number of bars waiting in the top region changes.
+  @Deprecated('Use topQueueLengthNotifier instead')
+  static ValueListenable<int> get mainQueueLengthNotifier => topQueueLengthNotifier;
 
   /// Notifies when the number of bars waiting in the bottom region changes.
   static ValueListenable<int> get bottomQueueLengthNotifier => FluentBarManager.instance.bottomQueueLengthNotifier;

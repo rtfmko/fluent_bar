@@ -25,7 +25,7 @@ Each section below ends with two pointers:
 - **API** - the reference page with every parameter
   ([all classes](https://pub.dev/documentation/fluent_bar/latest/)).
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/hero.gif" width="300" alt="Five bars queue at the top while an upload shows progress at the bottom"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/hero.gif" width="300" alt="Five bars queue at the top while an upload shows progress at the bottom"></p>
 
 **Start here:**
 [Install](#install) ·
@@ -37,20 +37,20 @@ Each section below ends with two pointers:
 [Progress](#progress)
 
 **Going further:**
-[Regions and the queue](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/queue.md#regions-and-the-queue) ·
-[Duplicates](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/queue.md#duplicates) ·
-[Overriding settings](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/settings.md#overriding-settings) ·
-[Themes](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/themes.md#themes) ·
-[Types](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/types.md#types) ·
-[Builders](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/builders.md#builders-replace-any-part) ·
-[Global config](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/settings.md#global-config) ·
-[Accessibility](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/accessibility.md#accessibility) ·
-[Lifecycle](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/behavior.md#lifecycle) ·
-[Analytics](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/analytics.md#analytics-and-metrics) ·
-[Errors](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/errors.md#errors) ·
-[Good to know](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/behavior.md#good-to-know) ·
-[Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/troubleshooting.md#troubleshooting) ·
-[Reference](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/reference.md#reference) ·
+[Regions and the queue](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/queue.md#regions-and-the-queue) ·
+[Duplicates](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/queue.md#duplicates) ·
+[Overriding settings](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/settings.md#overriding-settings) ·
+[Themes](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/themes.md#themes) ·
+[Types](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/types.md#types) ·
+[Builders](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/builders.md#builders-replace-any-part) ·
+[Global config](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/settings.md#global-config) ·
+[Accessibility](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/accessibility.md#accessibility) ·
+[Lifecycle](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/behavior.md#lifecycle) ·
+[Analytics](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/analytics.md#analytics-and-metrics) ·
+[Errors](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/errors.md#errors) ·
+[Good to know](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/behavior.md#good-to-know) ·
+[Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/troubleshooting.md#troubleshooting) ·
+[Reference](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/reference.md#reference) ·
 [Other packages](#using-with-other-packages) ·
 [AI assistants](#using-with-ai-assistants) ·
 [Example](#example)
@@ -119,7 +119,7 @@ on-screen keyboard is always taken into account, so bottom bars stay above it.
 
 ## Show a bar
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/show.gif" width="300" alt="A bar with a title, an action and a countdown line"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/show.gif" width="300" alt="A bar with a title, an action and a countdown line"></p>
 
 Three ways, from shortest to most flexible:
 
@@ -148,7 +148,7 @@ FluentBar.show<void>(
 
 ### Presets
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/presets.gif" width="300" alt="A pinned banner at the top and a snack with Undo at the bottom"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/presets.gif" width="300" alt="A pinned banner at the top and a snack with Undo at the bottom"></p>
 
 ```dart
 FluentBar.showSnack('Message archived', action: 'Undo', onAction: (controller, _) => restore());
@@ -166,7 +166,7 @@ The bars apps need most often. Copy, paste, change the text.
 
 ### Saved
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/recipe_saved.gif" width="300" alt="A green success bar"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/recipe_saved.gif" width="300" alt="A green success bar"></p>
 
 ```dart
 FluentBar.showSuccess('Changes saved');
@@ -174,7 +174,7 @@ FluentBar.showSuccess('Changes saved');
 
 ### A hint that never piles up
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/recipe_toast.gif" width="300" alt="A small toast that restarts instead of piling up"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/recipe_toast.gif" width="300" alt="A small toast that restarts instead of piling up"></p>
 
 ```dart
 FluentBar.toast<void>('Copied', id: 'copied').withDuplicatePolicy(FluentBarDuplicatePolicy.updateAndResetTimer).show();
@@ -185,7 +185,7 @@ starts its countdown over, so the toast stays while the user keeps tapping.
 
 ### Undo
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/recipe_undo.gif" width="300" alt="A bottom bar with an Undo button"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/recipe_undo.gif" width="300" alt="A bottom bar with an Undo button"></p>
 
 ```dart
 FluentBar.showSnack('Conversation deleted', action: 'Undo', onAction: (controller, _) => restore());
@@ -193,7 +193,7 @@ FluentBar.showSnack('Conversation deleted', action: 'Undo', onAction: (controlle
 
 ### Error with Retry
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/recipe_retry.gif" width="300" alt="An error bar whose Retry button shows a loader, then the bar closes"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/recipe_retry.gif" width="300" alt="An error bar whose Retry button shows a loader, then the bar closes"></p>
 
 ```dart
 FluentBar.error<void>('Could not load the feed')
@@ -210,7 +210,7 @@ handler closes it. Without it a tap closes the bar at once and the handler runs 
 
 ### Loading, then the result
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/recipe_loading.gif" width="300" alt="A spinner bar that turns into a success bar"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/recipe_loading.gif" width="300" alt="A spinner bar that turns into a success bar"></p>
 
 ```dart
 final loading = FluentBar.showLoading<void>('Signing in…', id: 'sign_in');
@@ -224,7 +224,7 @@ try {
 
 ### Upload with progress
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/recipe_upload.gif" width="300" alt="A bar with a progress line and a percent"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/recipe_upload.gif" width="300" alt="A bar with a progress line and a percent"></p>
 
 ```dart
 final upload = FluentBar.info<void>('Uploading 12 photos')
@@ -239,7 +239,7 @@ upload?.completeProgress(message: 'All photos uploaded', type: FluentBarType.suc
 
 ### Offline banner
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/recipe_offline.gif" width="300" alt="A pinned warning banner replaced by a Back online bar"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/recipe_offline.gif" width="300" alt="A pinned warning banner replaced by a Back online bar"></p>
 
 ```dart
 FluentBar.banner<void>('Changes will sync later.', title: 'You are offline', type: FluentBarType.warning, id: 'network').show();
@@ -250,7 +250,7 @@ FluentBar.success<void>('Back online').withId('network').withDuration(const Dura
 
 ### An alert that must be answered
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/recipe_alert.gif" width="300" alt="A persistent error bar with a Sign in button"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/recipe_alert.gif" width="300" alt="A persistent error bar with a Sign in button"></p>
 
 ```dart
 FluentBar.error<void>('Your session has expired.')
@@ -264,7 +264,7 @@ FluentBar.error<void>('Your session has expired.')
 
 ### Download with Cancel
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/recipe_download.gif" width="300" alt="A download bar with a Cancel button that turns into a warning"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/recipe_download.gif" width="300" alt="A download bar with a Cancel button that turns into a warning"></p>
 
 ```dart
 final entry = FluentBar.info<void>('Downloading the map')
@@ -294,7 +294,7 @@ download.onProgress = (received, total) => entry?.updateBytes(received, total);
 - **The button goes away with the progress**, whatever the outcome: a finished upload does not
   keep a Cancel button. Any action can do the same: `FluentBarActions(removeWhenProgressEnds: true)`.
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/retry.gif" width="300" alt="A download that fails at 60 percent, shows Retry and finishes on the second try"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/retry.gif" width="300" alt="A download that fails at 60 percent, shows Retry and finishes on the second try"></p>
 
 A failure can offer a second try on the same bar. `failProgress` with `retryLabel` puts a Retry
 button in place of Cancel and keeps the bar until the user answers:
@@ -333,7 +333,7 @@ an `invalidCall` warning goes to your error handler.
 
 ### Cookie consent
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/recipe_consent.gif" width="300" alt="A bottom bar with an Accept button that stays until answered"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/recipe_consent.gif" width="300" alt="A bottom bar with an Accept button that stays until answered"></p>
 
 ```dart
 FluentBar.info<void>('We use cookies to keep you signed in.')
@@ -347,7 +347,7 @@ FluentBar.info<void>('We use cookies to keep you signed in.')
 
 ### Achievement
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/recipe_achievement.gif" width="300" alt="A purple bar in the center that pulses"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/recipe_achievement.gif" width="300" alt="A purple bar in the center that pulses"></p>
 
 ```dart
 FluentBar.success<void>('7 days in a row. Keep going!')
@@ -392,7 +392,7 @@ is a timed bar, `.withDuration(const Duration(seconds: 3)).persistent()` stays. 
 
 ## Change a bar that is on screen
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/update.gif" width="300" alt="A bar that changes its text and type while visible"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/update.gif" width="300" alt="A bar that changes its text and type while visible"></p>
 
 ```dart
 final entry = FluentBar.info<void>('Saving…').withId('save').persistent().show();
@@ -431,6 +431,8 @@ Give a bar an `id` and you can reach it from anywhere, without keeping the entry
 | Check what is on screen / in the queue | `FluentBar.activeItems`, `FluentBar.allQueue` |
 | Close one bar | `FluentBar.close('save')` or `entry.close()` |
 | Close the bars that are on screen (one per region) | `FluentBar.closeActive()` |
+| Close the bar of one region | `FluentBar.closeActive(position: FluentBarPosition.bottom)` |
+| Close the bar that appeared last | `FluentBar.closeLatest()` |
 | Clear the queue and close the visible bars with their animation | `FluentBar.closeAll()` |
 | Get / close the bars of one screen or feature | `FluentBar.findByTag('checkout')` / `FluentBar.closeTag('checkout')`, or `FluentBarOwner` |
 | Drop the waiting bars, keep the visible ones | `FluentBar.clearQueue()` |
@@ -450,19 +452,41 @@ the current frame.
 
 `close` returns `false` when there is no bar with that `id`. A bar closed from code reports the
 dismiss reason `manual`. `close`, `closeTag`, `closeActive`, `closeAll` and `entry.close` take a
-`reason:` (a `FluentBarDismissReason`, default `manual`) when another one is more accurate; it
+`reason:` (a `FluentBarDismissReason`, default `manual`; `closeLatest` takes it too) when another one is more accurate; it
 applies to waiting bars as well, which get their `onDismiss` once. `clearQueue` and `dismissAndClear`
 use `manual`. `closeActive` and `closeAll`
 also take `skipAnimation: true` to remove the bars without the exit animation. Every call that shows
 or closes a bar also accepts an `overlayState:`: the overlay to use instead of the one the library
-finds (the scope, then the navigator). Leave it out unless one screen needs its own overlay. In widget tests call `FluentBar.dismissAndClear()` in `tearDown`.
+finds (the scope, then the navigator). Leave it out unless one screen needs its own overlay. In widget tests call `FluentBarTester.reset()`, see "Testing".
+
+`closeActive(position:)` closes only the bar in the region of that position: `bottom` is the bottom
+region, any other position is the top one. With `enableMultiRegion: false` there is one region and
+every position closes what is on screen. `closeLatest()` closes the bar that appeared last
+(`FluentBar.lastActiveItem`) and does nothing when no bar is on screen. A waiting bar of that region
+is shown next.
+
+### Wait for the end of a bar
+
+`entry.closed` is a `Future<FluentBarDismissReason>` that completes once, when the bar has ended,
+after its `onDismiss`. It completes for a bar that never reached the screen too (dropped from the
+queue, removed while waiting). A bar that moves to another region has not ended. Use it to act on
+the outcome, for example an undo:
+
+```dart
+final entry = FluentBar.info<void>('Message deleted').withAction('Undo', onPressed: (_, _) => restore()).show();
+if (entry != null && await entry.closed != FluentBarDismissReason.actionButton) deleteForGood();
+```
+
+The entry also has getters for the state of the bar: `state` (queued, showing, visible, hiding,
+dismissed), `id`, `isOnScreen`, `position` (the one the bar is shown at: its own, else its type's,
+else the config's) and `priority` (the same order, after `typeOverrides`).
 
 > **Demo:** [Quick start → Closing bars](https://rtfmko.github.io/fluent_bar/#/start/closing) (`start/closing`) · [Queue & duplicates → Clean up](https://rtfmko.github.io/fluent_bar/#/queue/clean-up) (`queue/clean-up`)<br>
 > **API:** [`FluentBar`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBar-class.html) · [`FluentBarEntry`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarEntry-class.html)
 
 ## Progress
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/progress.gif" width="300" alt="A download bar with a progress line and the amount in megabytes"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/progress.gif" width="300" alt="A download bar with a progress line and the amount in megabytes"></p>
 
 ```dart
 final entry = FluentBar.info<void>('Uploading photos')
@@ -493,7 +517,7 @@ download?.updateBytes(3250586, 52428800, label: FluentBarBytesLabel.percent); //
 `state.format()` gives the text the default label shows, if you draw your own. The label of a bytes
 state is `amount`, `percent` or `both` (`FluentBarBytesLabel`).
 
-More in [Using fluent_bar with other packages](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/INTEGRATIONS.md).
+More in [Using fluent_bar with other packages](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/INTEGRATIONS.md).
 
 **Endless or not is decided by the value you pass, not by a setting.** The theme only chooses the
 shape - a line (`withLinearProgress`) or a circle (`withCircularProgress`):
@@ -514,48 +538,79 @@ line shows its whole label (`3 / 8`, `3.1 / 50 MB`) in a slot at least 46 px wid
 A completed ring leaves one icon, the success icon in the place of the bar icon. A failed progress
 leaves no indicator: the bar shows the error with its icon.
 
-For a `Future`, one call does it all and hands the result back to you:
+For a `Future`, `showFuture` on a draft does it all and hands the result back to you:
 
 ```dart
-final user = await FluentBar.future<User>(
+final user = await FluentBar.loading<void>('Saving…').showFuture(
   api.saveProfile(),
-  loading: 'Saving…',
   success: (user) => 'Profile of ${user.name} saved',
-  error: (error) => 'Could not save',
+  onError: (error, stackTrace) => 'Could not save',
 );
 ```
 
-`FluentBar.future` also takes `title`, `id`, `type` (the loading look), `successType`, `errorType` and
-`options`. Without `success` or `error` the text stays and only the type changes.
+The draft sets the loading look, so `title`, `id` and the other chain calls work as for any bar. A
+draft without a progress gets an indeterminate one. `showFuture` also takes `successType` and `errorType`.
+Without `success` or `onError` the text stays and only the type changes. It returns the same future.
+`FluentBar.future` still works but is deprecated and goes in 2.0.
 
-> **Demo:** [Progress & futures → Three ways to update](https://rtfmko.github.io/fluent_bar/#/progress/update) (`progress/update`) · [Progress & futures → Cancel button](https://rtfmko.github.io/fluent_bar/#/progress/cancel-button) (`progress/cancel-button`) · [Progress & futures → Finishing a progress](https://rtfmko.github.io/fluent_bar/#/progress/finish) (`progress/finish`) · [Progress & futures → FluentBar.future](https://rtfmko.github.io/fluent_bar/#/progress/future) (`progress/future`) · [Progress & futures → Downloads in bytes](https://rtfmko.github.io/fluent_bar/#/progress/bytes) (`progress/bytes`) · [Progress & futures → Look of the indicator](https://rtfmko.github.io/fluent_bar/#/progress/look) (`progress/look`)<br>
+> **Demo:** [Progress & futures → Three ways to update](https://rtfmko.github.io/fluent_bar/#/progress/update) (`progress/update`) · [Progress & futures → Cancel button](https://rtfmko.github.io/fluent_bar/#/progress/cancel-button) (`progress/cancel-button`) · [Progress & futures → Finishing a progress](https://rtfmko.github.io/fluent_bar/#/progress/finish) (`progress/finish`) · [Progress & futures → showFuture](https://rtfmko.github.io/fluent_bar/#/progress/future) (`progress/future`) · [Progress & futures → Downloads in bytes](https://rtfmko.github.io/fluent_bar/#/progress/bytes) (`progress/bytes`) · [Progress & futures → Look of the indicator](https://rtfmko.github.io/fluent_bar/#/progress/look) (`progress/look`)<br>
 > **API:** [`FluentBarProgressState`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarProgressState-class.html) · [`FluentBarProgressTheme`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarProgressTheme-class.html)
 
 ---
 
 Everything above is enough for most apps. The rest is listed below.
 
+## Testing your app
+
+`package:fluent_bar/testing.dart` has helpers for widget tests. Import it in tests only.
+
+```dart
+import 'package:fluent_bar/testing.dart';
+
+setUp(FluentBarTester.reset);
+
+testWidgets('shows a saved bar', (WidgetTester tester) async {
+  await tester.pumpWidget(const MyApp());
+  await tester.tap(find.text('Save'));
+  await tester.pump();
+  expect(find.byWidgetPredicate(FluentBarTester.isBar(id: 'saved')), findsOneWidget);
+});
+```
+
+- `FluentBarTester.reset()` puts the library back to the state of a fresh app. It ends the bars on
+  screen and in the queue at once (their `onDismiss` runs), restores the default config and clock,
+  removes the error handlers and analytics listeners, and lets `FluentBar.initialize` be called
+  again. Call it in `setUp` or `tearDown`.
+- `FluentBarTester.useStopwatch(() => clock.stopwatch())` makes the countdowns measure time with the
+  stopwatch you give, for example the one of `package:clock`, so they follow `fakeAsync` and
+  `withClock`. It lasts until `reset`. Bars created before the call keep their stopwatch.
+- `FluentBarTester.isBar({id, tag, message})` is a predicate for `find.byWidgetPredicate`. It matches
+  the widget of a bar with that id, tag and message. Arguments left out match any bar.
+
 ## More in the library
 
-The full documentation is in [`doc/`](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc):
+The full documentation is in [`doc/`](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc):
 
-- [Queue and duplicates](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/queue.md): regions, priorities, the queue strategies, duplicate rules, tags for one screen
-- [Behavior](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/behavior.md): the close button, the lifecycle of a bar, and the things that follow from how bars work
-- [Settings](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/settings.md): global config, and the order in which every setting is resolved
-- [Themes](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/themes.md): built-in themes, tweaking one, light and dark, custom themes
-- [Types](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/types.md): built-in types, variations, `typeOverrides`, custom types
-- [Builders](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/builders.md): replace the content, position, transition or progress of a bar
-- [Accessibility](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/accessibility.md): screen readers, reduce motion, and progress announcements
-- [Analytics](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/analytics.md): events, metrics, and sending them to an analytics service
-- [Errors](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/errors.md): every error type and severity, when it is reported and what the library does then
-- [Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/troubleshooting.md): a symptom, why it happens and what to do
-- [Reference](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/reference.md): every public class, method and enum
+- [Queue and duplicates](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/queue.md): regions, priorities, the queue strategies, duplicate rules, tags for one screen
+- [Behavior](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/behavior.md): the close button, the lifecycle of a bar, and the things that follow from how bars work
+- [Settings](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/settings.md): global config, and the order in which every setting is resolved
+- [Themes](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/themes.md): built-in themes, tweaking one, light and dark, custom themes
+- [Types](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/types.md): built-in types, variations, `typeOverrides`, custom types
+- [Builders](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/builders.md): replace the content, position, transition or progress of a bar
+- [Accessibility](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/accessibility.md): screen readers, reduce motion, and progress announcements
+- [Analytics](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/analytics.md): events, metrics, and sending them to an analytics service
+- [Errors](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/errors.md): every error type and severity, when it is reported and what the library does then
+- [Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/troubleshooting.md): a symptom, why it happens and what to do
+- [Reference](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/reference.md): every public class, method and enum
+
+Version 2.0 will publish a list of guarantees: what the library promises whatever your app does.
+Version 1.1.0 meets them in part.
 
 ## Using with other packages
 
 `fluent_bar` needs no other package of yours (its own dependencies are Flutter, `cupertino_icons`
 and `meta`). Copy-ready examples of using it together with popular
-packages are in **[doc/INTEGRATIONS.md](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/doc/INTEGRATIONS.md)**:
+packages are in **[doc/INTEGRATIONS.md](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/INTEGRATIONS.md)**:
 
 | For | Packages |
 |---|---|
@@ -572,10 +627,10 @@ packages are in **[doc/INTEGRATIONS.md](https://github.com/rtfmko/fluent_bar/blo
 The package ships a reference written for AI coding assistants, so the code they write matches
 the version you have installed.
 
-[`AI_GUIDE.md`](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/AI_GUIDE.md) holds the rules and an
-index; each file in [`doc/ai/`](https://github.com/rtfmko/fluent_bar/tree/v1.0.1/doc/ai) covers one
+[`AI_GUIDE.md`](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/AI_GUIDE.md) holds the rules and an
+index; each file in [`doc/ai/`](https://github.com/rtfmko/fluent_bar/tree/v1.1.0/doc/ai) covers one
 topic, so an assistant reads only what its task needs. Both are inside the package you installed.
-[`ai/AGENTS.md`](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/ai/AGENTS.md) is a short text that
+[`ai/AGENTS.md`](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/ai/AGENTS.md) is a short text that
 tells an assistant where to find them:
 
 | You use | Do this |
@@ -583,11 +638,13 @@ tells an assistant where to find them:
 | Cursor, Codex, Copilot agents, Gemini CLI, Windsurf and other agents that read `AGENTS.md` | Append `ai/AGENTS.md` to the `AGENTS.md` in your project root. For GitHub Copilot it also works in `.github/copilot-instructions.md`, for Gemini CLI in `GEMINI.md`. |
 | Claude Code | The same, then add the line `@AGENTS.md` to the `CLAUDE.md` in your project root. |
 | A chat assistant without access to your project | Attach `AI_GUIDE.md` and the files from `doc/ai/` your question is about. |
-| A tool that fetches docs by URL | Point it at [`llms.txt`](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/llms.txt). |
+| A tool that fetches docs by URL | Point it at [`llms.txt`](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/llms.txt). |
+
+The package also ships [Agent Skills](https://github.com/rtfmko/fluent_bar/tree/v1.1.0/skills), built from the same guide: setup, showing bars, progress, queue, theming, testing and migration. Install them into your project with `dart run skills@ get` (or `dart run skills@ get -p fluent_bar` for this package only). They land in `.agents/skills/`, where assistants that support Agent Skills pick them up.
 
 ## Example
 
-The [`example`](https://github.com/rtfmko/fluent_bar/tree/v1.0.1/example) app is the
+The [`example`](https://github.com/rtfmko/fluent_bar/tree/v1.1.0/example) app is the
 [live demo](https://rtfmko.github.io/fluent_bar/): a playground that generates the chain for the
 bar you configure, a queue monitor, and a screen per feature. Run it locally with:
 
@@ -609,4 +666,4 @@ If the package saves you time, you can [buy me a coffee on Ko-fi](https://ko-fi.
 
 ## License
 
-See [LICENSE](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/LICENSE).
+See [LICENSE](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/LICENSE).
