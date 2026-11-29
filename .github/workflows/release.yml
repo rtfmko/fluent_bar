@@ -50,8 +50,9 @@ jobs:
       - name: Check that every example in the docs compiles
         run: dart run tool/check_snippets.dart
       # Includes test/docs_test: links name this tag, the guides name this version, the
-      # CHANGELOG starts with it.
+      # CHANGELOG starts with it. The golden images are recorded on Windows: CI compares them there
+      # on every push to main.
       - name: Run tests
-        run: flutter test
+        run: flutter test --exclude-tags golden
       - name: Check that the package can be published
         run: flutter pub publish --dry-run
