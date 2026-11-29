@@ -1,10 +1,13 @@
 # fluent_bar: guide for AI assistants
 
+Version 2.0 will publish a list of guarantees: what the library promises whatever the app does.
+Version 1.1.0 meets them in part, so rely on the behaviour described in these files.
+
 This file is written for an AI coding assistant. Read it in full, then open only the file in
 `doc/ai/` that your task needs. Everything here matches the public API of the package; when in
 doubt, read the source in `lib/src/` rather than guessing.
 
-- Version: 1.0.1. The installed version is in the `pubspec.lock` of the app (entry `fluent_bar:`,
+- Version: 1.1.0. The installed version is in the `pubspec.lock` of the app (entry `fluent_bar:`,
   field `version`). If the versions differ, make sure you are reading `AI_GUIDE.md` from the root of
   the installed package (the path from `.dart_tool/package_config.json`) and use that one; if you
   already are, `pubspec.lock` changed without `flutter pub get`, so tell the user to run it. Do not
@@ -35,6 +38,10 @@ The paths are relative to this file. Each file starts with its version and when 
 | a ready solution to a common task, or before writing glue code for dio, bloc, provider, riverpod, Firebase and others | [doc/ai/recipes.md](doc/ai/recipes.md) |
 | something behaves unexpectedly, or the user reports a problem with a bar | [doc/ai/troubleshooting.md](doc/ai/troubleshooting.md) |
 | code stopped compiling after an update, or the analyzer reports a deprecated member | [doc/ai/migrations.md](doc/ai/migrations.md) |
+
+## Agent Skills
+
+The package also ships Agent Skills in `skills/`, built from this guide: `fluent_bar-setup`, `fluent_bar-showing`, `fluent_bar-progress`, `fluent_bar-queue`, `fluent_bar-theming`, `fluent_bar-testing` and `fluent_bar-migration`. To install them into an app, run `dart run skills@ get` (or `dart run skills@ get -p fluent_bar` for this package only). They land in `.agents/skills/`. This guide stays the full reference; a skill holds the rules and examples for one task and links to its file in `doc/ai/`.
 
 ## Rules
 
@@ -103,7 +110,7 @@ The most frequent ones. More symptoms with their causes and fixes: `doc/ai/troub
 | Progress shows the wrong number | Passing percents; use `0.0 … 1.0`. |
 | Settings set earlier in a chain are lost | A later `copyWith(appearance: …)` / `copyWith(behavior: …)` replaced them. |
 | Icon animates on every update | Different glyph each time. The same `Icon(glyph)` re-created does not animate. |
-| Tests leak bars between cases | Call `FluentBar.dismissAndClear()` in `tearDown`. |
+| Tests leak bars between cases | Call `FluentBarTester.reset()` from `package:fluent_bar/testing.dart` in `setUp`. |
 | A bar of a screen is still there after the screen is closed | Bars live above the navigator. Tag it (`.withTag`) and wrap the screen in `FluentBarOwner`. |
 | `ProviderNotFoundException` / no `BlocProvider` in a content builder | The builder is built above the navigator. Provide above `MaterialApp`, read the value before `show()`, or pass the object with `Provider.value` / `BlocProvider.value`. |
 | A bar keeps the old language after the locale changes | Texts are plain strings. Show the bar again with the same `id`. |

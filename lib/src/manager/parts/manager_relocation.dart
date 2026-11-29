@@ -42,6 +42,7 @@ extension FluentBarManagerRelocation on FluentBarManager {
         final FluentBarItem<dynamic> occupantItem = occupant.currentItem;
         final FluentBarMetrics metrics = _buildMetrics(occupant, FluentBarDismissReason.force);
 
+        occupant.internalController.markEnded(FluentBarDismissReason.force);
         // Take the slot first and notify afterwards: onDismiss may show a new bar synchronously.
         _releaseActive(occupant, to);
         _moveActive(entry, from, to);

@@ -171,7 +171,7 @@ class _MonitorScreenState extends State<MonitorScreen> {
                 DemoWrap(
                   children: <Widget>[
                     DemoStat('on screen', '${FluentBar.activeItems.length}', color: Colors.green),
-                    DemoStat('waiting top', '${FluentBar.mainQueueLength}', color: Colors.indigo),
+                    DemoStat('waiting top', '${FluentBar.topQueueLength}', color: Colors.indigo),
                     DemoStat('waiting bottom', '${FluentBar.bottomQueueLength}', color: Colors.indigo),
                     DemoStat('requested', '${telemetry.count(FluentBarAnalyticsEvent.requested)}', color: Colors.blue),
                     DemoStat('shown', '${telemetry.count(FluentBarAnalyticsEvent.shown)}', color: Colors.green),

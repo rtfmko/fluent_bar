@@ -201,7 +201,7 @@ not need a `BlocListener`, a `Consumer` or a `ScaffoldMessenger` only to show a 
 
 ### flutter_bloc
 
-Show the bar from the cubit. `FluentBar.future` covers loading, success and failure in one call
+Show the bar from the cubit. `showFuture` covers loading, success and failure in one call
 and hands the result (or the exception) back:
 
 ```dart
@@ -211,11 +211,10 @@ class ProfileCubit extends Cubit<Profile?> {
   final ProfileApi _api;
 
   Future<void> save(Profile profile) async {
-    final saved = await FluentBar.future<Profile>(
+    final saved = await FluentBar.loading<void>('Saving the profile…').showFuture(
       _api.save(profile),
-      loading: 'Saving the profile…',
       success: (profile) => 'Profile of ${profile.name} saved',
-      error: (error) => 'Could not save the profile',
+      onError: (error, stackTrace) => 'Could not save the profile',
     );
     emit(saved);
   }

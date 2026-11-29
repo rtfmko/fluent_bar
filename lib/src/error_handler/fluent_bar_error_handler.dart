@@ -27,21 +27,62 @@ class FluentBarErrorHandler {
 
     manager.notifyErrors(exception, exception.stackTrace);
 
-    if (kDebugMode) {
-      final bool isWarning = exception.severity.isWarning;
-      final String icon = isWarning ? '🟡' : '🔴';
-      final String levelName = isWarning ? 'WARNING' : 'ERROR';
+    if (kDebugMode) _print(exception, debugContext, manager.config);
+  }
 
-      final String typeName = exception.type.displayName.toUpperCase();
-      final String title = debugContext != null ? '$typeName -> $debugContext' : typeName;
+  /// Whether a report is being printed: one caused by the filter or the logger itself goes to `debugPrint`.
+  bool _isPrinting = false;
 
-      debugPrint('┌─────────────────────────────────────────────────────────');
-      debugPrint('$icon [FluentBar] $title [$levelName]');
-      debugPrint('│ Message: ${exception.error}');
-      debugPrint('├─────────────────────────────────────────────────────────');
-      debugPrint('${exception.stackTrace}');
-      debugPrint('└─────────────────────────────────────────────────────────');
+  void _print(FluentBarException exception, String? debugContext, FluentBarConfig config) {
+    if (_isPrinting) {
+      _write(exception, debugContext);
+      return;
     }
+
+    _isPrinting = true;
+    try {
+      _write(exception, debugContext, filter: config.debugLogFilter, logger: config.debugLogger);
+    } finally {
+      _isPrinting = false;
+    }
+  }
+
+  /// Prints [exception] unless [filter] keeps it out, through [logger] when there is one. Both are user code: a throw of either is
+  /// printed with `debugPrint` and not reported again, which could loop.
+  void _write(FluentBarException exception, String? debugContext, {bool Function(FluentBarException error)? filter, void Function(String line)? logger}) {
+    if (filter != null) {
+      try {
+        if (!filter(exception)) return;
+      } catch (filterError) {
+        debugPrint('[FluentBar] debugLogFilter threw: $filterError');
+      }
+    }
+
+    final bool isWarning = exception.severity.isWarning;
+    final String icon = isWarning ? '🟡' : '🔴';
+    final String levelName = isWarning ? 'WARNING' : 'ERROR';
+
+    final String typeName = exception.type.displayName.toUpperCase();
+    final String title = debugContext != null ? '$typeName -> $debugContext' : typeName;
+
+    void write(String line) {
+      if (logger != null) {
+        try {
+          logger(line);
+          return;
+        } catch (loggerError) {
+          debugPrint('[FluentBar] debugLogger threw: $loggerError');
+        }
+      }
+      debugPrint(line);
+    }
+
+    write('┌─────────────────────────────────────────────────────────');
+    write('$icon [FluentBar] $title [$levelName]');
+    write('│ Message: ${exception.error}');
+    write('├─────────────────────────────────────────────────────────');
+    write('${exception.stackTrace}');
+    write('└─────────────────────────────────────────────────────────');
   }
 
   /// Returns the result of [overrideCall]; if it throws, reports the error and returns [fallbackCall].

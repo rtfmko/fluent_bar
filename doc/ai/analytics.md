@@ -1,6 +1,6 @@
 # Analytics and metrics
 
-Version: 1.0.1. Read this to send bar events to an analytics service or to read the metrics of a bar.
+Version: 1.1.0. Read this to send bar events to an analytics service or to read the metrics of a bar.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Analytics and metrics

@@ -1,6 +1,6 @@
 # Progress
 
-Version: 1.0.1. Read this for a download, an upload, a task with progress, a `Future`, a Cancel or a Retry button.
+Version: 1.1.0. Read this for a download, an upload, a task with progress, a `Future`, a Cancel or a Retry button.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Progress
@@ -68,17 +68,17 @@ nothing; only `dismiss: true` still closes the bar.
 ### A Future
 
 ```dart
-final user = await FluentBar.future<User>(
+final user = await FluentBar.loading<void>('Saving…').showFuture(
   api.saveProfile(),
-  loading: 'Saving…',
   success: (user) => 'Profile of ${user.name} saved',
-  error: (e) => 'Could not save',
+  onError: (error, stackTrace) => 'Could not save',
 );
 ```
 
-Other parameters: `title`, `id`, `type` (the loading look), `successType`, `errorType`, `options`
-(`FluentBarOptions<void>`), `overlayState`. Without `success` or `error` the text stays and only the
-type changes. It returns the same future.
+`showFuture` is a call on a draft, so `title`, `id`, `type` and the other chain calls set the look.
+A draft without a progress gets an indeterminate one. Other parameters: `successType`, `errorType`,
+`overlayState`. Without `success` or `onError` the text stays and only the type changes.
+`FluentBar.future` is deprecated and goes in 2.0.
 
 It returns the same future: the result and the exception still reach the caller.
 

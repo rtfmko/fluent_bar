@@ -1,7 +1,7 @@
 // Checks that every Dart example in the documentation compiles against the current API.
 //
-// Collects each ```dart block of README.md, AI_GUIDE.md, llms.txt, doc/*.md, doc/ai/*.md and
-// ai/, and each ```dart block of a doc comment in lib/, writes it into test/_snippets as a
+// Collects each ```dart block of README.md, AI_GUIDE.md, llms.txt, doc/*.md, doc/ai/*.md, ai/ and
+// skills/**/SKILL.md, and each ```dart block of a doc comment in lib/, writes it into test/_snippets as a
 // file of its own, analyzes them and removes them again. doc/INTEGRATIONS.md is left out: its
 // examples need packages fluent_bar does not depend on.
 //
@@ -12,11 +12,14 @@ import 'dart:io';
 const String _outDir = 'test/_snippets';
 
 const String _header = '''
-// ignore_for_file: type=lint, unused_local_variable, unused_element, dead_code, unused_import, inference_failure_on_function_invocation, inference_failure_on_instance_creation, inference_failure_on_collection_literal, strict_raw_type, unnecessary_statements, unused_label
+// ignore_for_file: type=lint, unused_local_variable, unused_element, dead_code, unused_import, inference_failure_on_function_invocation, inference_failure_on_instance_creation, inference_failure_on_collection_literal, strict_raw_type, unnecessary_statements, unused_label, unnecessary_import
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:fluent_bar/fluent_bar.dart';
+import 'package:fluent_bar/testing.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'stubs.dart';
 
@@ -69,6 +72,7 @@ List<String> _markdownFiles() => <String>[
   'llms.txt',
   for (final String dir in <String>['doc', 'doc/ai']) ..._filesIn(dir, (String p) => p.endsWith('.md') && !p.endsWith('INTEGRATIONS.md')),
   ..._filesIn('ai', (String p) => p.endsWith('.md'), recursive: true),
+  ..._filesIn('skills', (String p) => p.endsWith('/SKILL.md'), recursive: true),
 ];
 
 List<String> _dartFiles(String dir) => _filesIn(dir, (String p) => p.endsWith('.dart'), recursive: true);

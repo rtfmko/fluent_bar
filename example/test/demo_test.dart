@@ -76,6 +76,9 @@ void main() {
   testWidgets('a section link opens the screen on top of home', (WidgetTester tester) async {
     await tester.pumpWidget(_app('/queue/duplicates'));
     await tester.pump(const Duration(seconds: 3));
+    // The page scrolls to the section first when it is long enough, so the highlight ends later.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 3));
 
     expect(find.text('Duplicates'), findsOneWidget);
 

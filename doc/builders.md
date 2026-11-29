@@ -1,6 +1,6 @@
 # Builders
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/README.md)
 
 ## Builders: replace any part
 

@@ -1,6 +1,6 @@
 # Queue, priority, duplicates
 
-Version: 1.0.1. Read this for several bars at once: the queue, priorities, forced bars, duplicates, tags.
+Version: 1.1.0. Read this for several bars at once: the queue, priorities, forced bars, duplicates, tags.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Queue, priority, duplicates
@@ -8,29 +8,28 @@ The rules in `AI_GUIDE.md` apply here too.
 ```dart
 FluentBar.error<void>('Connection lost').withPriority(FluentBarPriority.critical).show();
 FluentBar.error<void>('Session expired').forced().show();              // replaces the bar on screen
-FluentBar.forceItemFromQueue(id: 'sync');
-FluentBar.updateItemPriority(id: 'sync', newPriority: FluentBarPriority.high);
+FluentBar.forceQueued(id: 'sync');
+FluentBar.setPriority(id: 'sync', newPriority: FluentBarPriority.high);
 ```
 
-**Regions.** Two regions, each shows one bar at a time and has its own queue: top (`main` in the
-API; positions `top`, `left`, `right`, `center`) and bottom (`bottom`). A top bar and a bottom bar
+**Regions.** Two regions, each shows one bar at a time and has its own queue: top (positions `top`, `left`, `right`, `center`) and bottom (`bottom`). A top bar and a bottom bar
 can be visible together; two bars of one region never are. `enableMultiRegion: false` = one queue
 and one visible bar for the whole screen. The region follows `position` (bar, type, config), not
 `positionBuilder`, which only moves where the bar is drawn.
 
 **Order of waiting bars** (`defaultQueueStrategy`):
 
-- `SmartQueueStrategy` (default): forced bars first, then by priority (`critical` > `high` >
+- `FluentBarSmartQueueStrategy` (default): forced bars first, then by priority (`critical` > `high` >
   `normal` > `low`), then in the order of requests.
-- `FifoQueueStrategy`: order of requests, priorities ignored, forced bars first.
-- `LifoQueueStrategy`: newest first.
+- `FluentBarFifoQueueStrategy`: order of requests, priorities ignored, forced bars first.
+- `FluentBarLifoQueueStrategy`: newest first.
 - Your own `FluentBarQueueStrategy` (example below).
 
 What to expect:
 
 - The next bar appears when the bar in its region closes. Nothing is stacked.
 - A forced bar closes the bar on screen (dismiss reason `force`) and appears at once; only a forced bar
-  on screen makes another forced bar wait. `forceItem` and `forceItemFromQueue` make the bar forced
+  on screen makes another forced bar wait. `force` and `forceQueued` make the bar forced
   from then on; a waiting bar that becomes forced by an update replaces a non-forced bar on screen.
   When the queue is full a forced bar pushes out the last waiting bar, a forced one included. A
   pushed-out bar (by a forced bar, a lower `maxQueueLength`, a queue strategy) gets `queueOverflow`,
@@ -59,7 +58,7 @@ The policy of the incoming bar (`.withDuplicatePolicy()` → type → `defaultDu
 | `ignore` | the new bar is discarded; event `ignoredDuplicate`. A changed progress still gets through |
 | `allow` | always a separate bar; only an unfinished progress with the same `id` is continued |
 
-- `forceItem` / `.force()` find duplicates like `show()`: the same `id` on screen is updated in place,
+- `force` / `.force()` find duplicates like `show()`: the same `id` on screen is updated in place,
   a waiting one is updated and shown at once; the same entry comes back, no second bar.
 - A duplicate with `ignore` never changes the waiting bar; a new progress state in it is applied alone.
 - A duplicate replaces the existing bar as a whole (texts, behavior, button, look); only a running
@@ -67,17 +66,16 @@ The policy of the incoming bar (`.withDuplicatePolicy()` → type → `defaultDu
 - Both bars carry progress → only progress, texts and type are taken (no title in the new bar removes the title); button, callbacks, look stay.
 - The existing bar is still queued → merged in the queue: the higher priority wins, forced if either is
   (also for progress bars; the progress rule is for the bar on screen).
-- With `allow`, calls by `id` (`find`, `close`, update, `updateItemPriority`) reach the first bar with
+- With `allow`, calls by `id` (`find`, `close`, update, `setPriority`) reach the first bar with
   the id: on screen, then queue order. For one specific bar use its entry.
 - Bars without an `id` are equal when content, behaviour and progress are equal: text, type, duration,
   priority, tags, payload, `meta`, actions, `dismissOnTap`. Callbacks and uuid are not compared; a
   bar that differs only in progress is a different bar.
 - A visible bar that changes region meets `FluentBarRelocationStrategy`: `queueNext` (default: goes
   before the waiting non-forced bars at the moment of the move, then sorts like any bar), `forceReplace`, `ignore`.
-- Look at the queue: `FluentBar.activeItems`, `mainActiveItem`, `bottomActiveItem`, `lastActiveItem`,
-  `allQueue`, `mainQueue`, `bottomQueue`, the `…QueueLength` getters and, for widgets, the
-  `allQueueLengthNotifier` / `mainQueueLengthNotifier` / `bottomQueueLengthNotifier` listenables.
-  "main" is the top region.
+- Look at the queue: `FluentBar.activeItems`, `topActiveItem`, `bottomActiveItem`, `lastActiveItem`,
+  `allQueue`, `topQueue`, `bottomQueue`, the `…QueueLength` getters and, for widgets, the
+  `allQueueLengthNotifier` / `topQueueLengthNotifier` / `bottomQueueLengthNotifier` listenables.
 
 ```dart
 // Your own order: `onEnqueue` returns the new queue (entries left out are dropped),
@@ -86,11 +84,11 @@ class NewestFirstStrategy extends FluentBarQueueStrategy {
   const NewestFirstStrategy();
 
   @override
-  QueueOperationResult onEnqueue({
+  FluentBarQueueOperationResult onEnqueue({
     required List<FluentBarEntry<dynamic>> queue,
     required FluentBarEntry<dynamic> incoming,
     required FluentBarConfig config,
-  }) => QueueOperationResult(queue: [incoming, ...queue].take(config.maxQueueLength).toList(), shouldForce: incoming.isForce);
+  }) => FluentBarQueueOperationResult(queue: [incoming, ...queue].take(config.maxQueueLength).toList(), shouldForce: incoming.isForce);
 
   @override
   (FluentBarEntry<dynamic>?, List<FluentBarEntry<dynamic>>) onDequeue({

@@ -16,15 +16,16 @@ extension FluentBarManagerLifecycle on FluentBarManager {
     _scheduleDequeue();
   }
 
-  /// Closes the bars on screen in both regions.
-  Future<void> dismissActive({FluentBarDismissReason reason = FluentBarDismissReason.manual, OverlayState? overlayState, bool skipAnimation = false}) async {
+  /// Closes the bars on screen in both regions, or with [position] only the one in the region of that position.
+  Future<void> dismissActive({FluentBarPosition? position, FluentBarDismissReason reason = FluentBarDismissReason.manual, OverlayState? overlayState, bool skipAnimation = false}) async {
     final List<Future<void>> futures = <Future<void>>[];
+    // With one region every position closes what is on screen, a bar left in the bottom region by a config change too.
+    final FluentBarRegion? only = position != null && _config.enableMultiRegion ? position.toRegion() : null;
 
-    if (_activeItems[FluentBarRegion.main] != null) {
-      futures.add(_dismissCurrentInRegion(FluentBarRegion.main, reason: reason, overlayState: overlayState, skipAnimation: skipAnimation));
-    }
-    if (_activeItems[FluentBarRegion.bottom] != null) {
-      futures.add(_dismissCurrentInRegion(FluentBarRegion.bottom, reason: reason, overlayState: overlayState, skipAnimation: skipAnimation));
+    for (final FluentBarRegion region in FluentBarRegion.values) {
+      if ((only == null || only == region) && _activeItems[region] != null) {
+        futures.add(_dismissCurrentInRegion(region, reason: reason, overlayState: overlayState, skipAnimation: skipAnimation));
+      }
     }
 
     await Future.wait(futures);
@@ -57,19 +58,10 @@ extension FluentBarManagerLifecycle on FluentBarManager {
     if (!discardQueuedByController(controller, reason: reason)) {
       if (controller is FluentBarControllerImpl) {
         controller.changeState(FluentBarLifecycleState.dismissed);
+        controller.markEnded(reason);
         controller.dispose();
       }
     }
-  }
-
-  /// Closes the bar shown in the top region.
-  Future<void> dismissCurrentMain({FluentBarDismissReason reason = FluentBarDismissReason.manual, OverlayState? overlayState, bool skipAnimation = false}) async {
-    await _dismissCurrentInRegion(FluentBarRegion.main, reason: reason, overlayState: overlayState, skipAnimation: skipAnimation);
-  }
-
-  /// Closes the bar shown in the bottom region.
-  Future<void> dismissCurrentBottom({FluentBarDismissReason reason = FluentBarDismissReason.manual, OverlayState? overlayState, bool skipAnimation = false}) async {
-    await _dismissCurrentInRegion(FluentBarRegion.bottom, reason: reason, overlayState: overlayState, skipAnimation: skipAnimation);
   }
 
   /// Clears the queues and closes the bars on screen with their exit animation.
@@ -121,6 +113,7 @@ extension FluentBarManagerLifecycle on FluentBarManager {
   void _finalizeDismiss(FluentBarEntry<dynamic> entry, FluentBarRegion region, FluentBarDismissReason reason, FluentBarMetrics metrics, {OverlayState? overlayState}) {
     if (!identical(_activeItems[region], entry)) return;
 
+    entry.internalController.markEnded(reason);
     final FluentBarItem<dynamic> item = entry.currentItem;
     _releaseActive(entry, region);
     _announceDismissed(item, metrics);
@@ -169,6 +162,7 @@ extension FluentBarManagerLifecycle on FluentBarManager {
     final FluentBarMetrics? overflowMetrics = isHeard ? _buildMetrics(entry, FluentBarDismissReason.dropped) : null;
     final FluentBarMetrics? endMetrics = reason == null ? null : _buildMetrics(entry, reason);
 
+    ctrl.markEnded(reason ?? (event == FluentBarAnalyticsEvent.queueOverflow ? FluentBarDismissReason.dropped : FluentBarDismissReason.manual));
     ctrl.changeState(FluentBarLifecycleState.dismissed);
     ctrl.dispose();
 
@@ -220,8 +214,13 @@ extension FluentBarManagerLifecycle on FluentBarManager {
 
   Future<void> _safeExecute(FutureOr<void> Function() action, FluentBarErrorType type) async => FluentBarErrorHandler.instance.executeSafeAsync<void>(overrideCall: () => action(), type: type);
 
-  /// Returns the manager to its initial state between tests.
-  @visibleForTesting
+  /// Removes every error handler and analytics listener; used by `FluentBarTester.reset`.
+  void removeAllListenersForTesting() {
+    _errorHandlers = null;
+    _analyticsListeners = null;
+  }
+
+  /// Returns the manager to its initial state between tests; used by `FluentBarTester.reset`.
   void resetForTesting() {
     dismissAndClear();
     _isInitialized = false;

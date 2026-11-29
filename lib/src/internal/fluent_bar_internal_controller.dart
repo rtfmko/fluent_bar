@@ -52,6 +52,13 @@ abstract class FluentBarInternalController<T> implements FluentBarController<T> 
   /// How the progress of the bar ended, if it did.
   FluentBarProgressOutcome? get progressOutcome;
 
+  /// Completes once, when the bar has ended, with the reason it ended for (see `FluentBarEntry.closed`).
+  Future<FluentBarDismissReason> get closed;
+
+  /// Records why the bar ends; [closed] completes with it when the controller is disposed. The
+  /// first reason given wins.
+  void markEnded(FluentBarDismissReason reason);
+
   /// Releases timers, notifiers and streams.
   void dispose();
 

@@ -1,6 +1,6 @@
 # Reference
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/README.md)
 
 ## Reference
 
@@ -15,14 +15,14 @@ has the signatures and an example for each member.
 | Set up | `initialize` (takes `config` and an optional `navigatorKey`), `updateConfig`, `patchConfig`, `currentConfig`, `configNotifier` |
 | Show now (returns the entry) | `show`, `showInfo`, `showSuccess`, `showWarning`, `showError`, `showCustom`, `showSnack`, `showToast`, `showBanner`, `showLoading`, `showItem` |
 | Make a draft for a chain | `info`, `success`, `warning`, `error`, `custom`, `snack`, `toast`, `banner`, `loading` |
-| A Future | `future` |
-| Find | `find`, `findByTag`, `activeItems`, `mainActiveItem`, `bottomActiveItem`, `lastActiveItem` |
-| Close | `close`, `closeTag`, `closeActive` (the bars on screen, one per region), `closeAll`, `clearQueue`, `dismissAndClear` |
-| The queue | `allQueue`, `mainQueue`, `bottomQueue`, `allQueueLength`, `mainQueueLength`, `bottomQueueLength`, `allQueueLengthNotifier`, `mainQueueLengthNotifier`, `bottomQueueLengthNotifier`, `forceItem`, `forceItemFromQueue`, `updateItemPriority` |
+| A Future | `loading(...).showFuture(...)` on a draft (`future` is deprecated) |
+| Find | `find`, `findByTag`, `activeItems`, `topActiveItem`, `bottomActiveItem`, `lastActiveItem` |
+| Close | `close`, `closeTag`, `closeActive` (the bars on screen, one per region, or one region with `position:`), `closeLatest`, `closeAll`, `clearQueue`, `dismissAndClear` |
+| The queue | `allQueue`, `topQueue`, `bottomQueue`, `allQueueLength`, `topQueueLength`, `bottomQueueLength`, `allQueueLengthNotifier`, `topQueueLengthNotifier`, `bottomQueueLengthNotifier`, `force`, `forceQueued`, `setPriority` |
 | Insets measured by the inset widgets | `measuredTopInset`, `measuredBottomInset` |
 | Listeners | `addAnalyticsListener`, `removeAnalyticsListener`, `addErrorHandler`, `removeErrorHandler` |
 
-`show`, `showItem`, `showInfo` and the other `show…` calls, `future`, `forceItem`, `forceItemFromQueue`,
+`show`, `showItem`, `showInfo` and the other `show…` calls, `showFuture`, `force`, `forceQueued`,
 `closeActive` and `closeAll` (and `show()` / `force()` on a draft) take an `overlayState:`: the overlay
 to use instead of the one the library finds (the scope, then the navigator). `close`, `closeTag`,
 `closeActive` and `closeAll` (and `entry.close`) take a `reason:` (a `FluentBarDismissReason`,
@@ -30,8 +30,8 @@ default `manual`; it applies to waiting bars too, which get `dismissed` and `onD
 `clearQueue` and `dismissAndClear` use `manual`. `closeActive` and `closeAll` also take `skipAnimation: true` to remove the bars
 without the exit animation. `FluentBar.show` and the `show…` calls also take `isPersistent` and
 `options` (a `FluentBarOptions<T>` with `meta`, `tags`, `behavior`, `actions`, `appearance`,
-`callbacks`, `progressState`). `FluentBar.future` takes `title`, `id`, `type`, `successType`,
-`errorType` and `options` besides `loading`, `success` and `error`.
+`callbacks`, `progressState`). `showFuture` takes `success`, `onError` (with the stack trace), `successType`, `errorType` and
+`overlayState`; a draft without a progress gets an indeterminate one.
 
 The presets set these: `toast` lasts 2 s, sits at the bottom and has no swipe, tap, pause on touch,
 icon or close button; `banner` is persistent, at the top, and cannot be dismissed by hand; `loading`
@@ -88,6 +88,14 @@ Values to listen to (`ValueListenable`s on the controller) instead of polling:
 Adding a listener to the notifiers of a bar that has ended is ignored; it does not throw.
 
 The entry also has `sequence`, the creation order (useful in a custom queue strategy).
+
+The entry also tells where the bar is: `state` (queued, showing, visible, hiding, dismissed), `id`,
+`isOnScreen`, `position` and `priority` (both resolved: the bar, then its type, then the config).
+`entry.closed` is a `Future<FluentBarDismissReason>` that completes once, after `onDismiss`, when the
+bar has ended, also for a bar that was dropped or removed while waiting.
+
+For widget tests, `package:fluent_bar/testing.dart` has `FluentBarTester.reset()`,
+`useStopwatch(...)` and `isBar(...)`; see "Testing your app" in the README.
 
 </details>
 
@@ -191,3 +199,21 @@ Progress states are classes: `FluentBarProgressState.value(0...1)` (`FluentBarPr
 
 </details>
 
+## Deprecated names
+
+These names still work and are removed in 2.0. The analyzer points at each use.
+
+| Old name | New name |
+|---|---|
+| `FluentBar.future` | `FluentBar.loading(...).showFuture(...)` |
+| `mainActiveItem`, `mainQueue`, `mainQueueLength`, `mainQueueLengthNotifier` | `topActiveItem`, `topQueue`, `topQueueLength`, `topQueueLengthNotifier` |
+| `updateItemPriority` | `setPriority` |
+| `forceItem` | `force` |
+| `forceItemFromQueue` | `forceQueued` |
+| `QueueOperationResult` | `FluentBarQueueOperationResult` |
+| `SmartQueueStrategy`, `FifoQueueStrategy`, `LifoQueueStrategy` | `FluentBarSmartQueueStrategy`, `FluentBarFifoQueueStrategy`, `FluentBarLifoQueueStrategy` |
+
+In 2.0 the extensions `FluentBarItemExt`, `FluentBarItemActionsX` and `FluentBarItemBuilder` get
+new names, listed in [Migrations](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/migrations.md). They have no
+deprecation period, because two extensions with the same members cannot live side by side. Code
+that never names them does not change. The `clear...` flags of `copyWith` are reviewed before 2.0.

@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Version: 1.0.1. Read this when something behaves unexpectedly or the user reports a problem with a bar.
+Version: 1.1.0. Read this when something behaves unexpectedly or the user reports a problem with a bar.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Troubleshooting

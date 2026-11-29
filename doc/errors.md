@@ -1,6 +1,6 @@
 # Errors
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/README.md)
 
 The library never lets your code break a bar or the app. When a callback, builder, theme, type
 or queue strategy throws, or when a call cannot be done as asked, the library catches it, reports
@@ -34,6 +34,20 @@ with the severity `error` also goes to `FlutterError.reportError`, in release bu
 `FlutterError.onError` and crash reporter see it; a `warning` is only printed in debug builds. Once
 you register a handler, the reports go to the handlers only.
 
+Two config fields change only what is printed in debug builds. `debugLogFilter` gets the report and
+returns `false` to keep it out of the console; `debugLogger` gets each printed line instead of
+`debugPrint`, for example to pass it to the logger of the app. Error handlers and
+`FlutterError.reportError` get every report whatever the filter returns. A filter or a logger that
+throws is caught, and the line goes to `debugPrint`. `copyWith` clears them with
+`clearDebugLogFilter` and `clearDebugLogger`.
+
+```dart
+FluentBar.patchConfig((FluentBarConfig config) => config.copyWith(
+  debugLogFilter: (FluentBarException error) => error.type != FluentBarErrorType.queueOverflow,
+  debugLogger: (String line) => log.fine(line),
+));
+```
+
 ## Severity
 
 | `FluentBarErrorSeverity` | Meaning | What to do |
@@ -66,7 +80,7 @@ Each row says when the report comes and what the library does after it.
 | `customBuilderEffect` | A custom attention effect builder threw. | Draws the bar without the effect. |
 | `customProgressBuilder` | `FluentBarProgressTheme.progressBuilder` threw. | Draws the built-in indicator. |
 | `customButtonBuilder` | The builder of the action button threw. | Leaves the place of the button empty. The bar stays. |
-| `fluentBarResolver` | A position builder, `FluentBarProgressTheme.labelBuilder`, or the `success` / `error` text of `FluentBar.future` threw. | Uses the default: the bar without the position builder, the default progress text. A `FluentBar.future` text that threw is treated as not given: the bar keeps its text and only the type changes. |
+| `fluentBarResolver` | A position builder, `FluentBarProgressTheme.labelBuilder`, or the `success` / `onError` text of `showFuture` threw. | Uses the default: the bar without the position builder, the default progress text. A `showFuture` text that threw is treated as not given: the bar keeps its text and only the type changes. |
 
 ### Callbacks
 

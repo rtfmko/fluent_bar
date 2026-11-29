@@ -1,6 +1,6 @@
 # Where things are
 
-Version: 1.0.1. Read this to find a class in the source of the package, or a live example in the demo app to send the user to.
+Version: 1.1.0. Read this to find a class in the source of the package, or a live example in the demo app to send the user to.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Where things are in the source
@@ -29,7 +29,7 @@ When you send the user there, give both the path and the code, for example
 | Topic | Screen (file in `example/lib/screens/`) | Codes |
 |---|---|---|
 | One-liners, chain, presets, recipes, closing | Quick start (`basics_screen.dart`) | `start/setup`, `start/one-liners`, `start/presets`, `start/recipes`, `start/the-chain`, `start/payload-callbacks`, `start/closing` |
-| Progress, Cancel button, fail and retry, bytes, `FluentBar.future`, indicator look | Progress & futures (`progress_screen.dart`) | `progress/look`, `progress/update`, `progress/finish`, `progress/cancel-button`, `progress/retry`, `progress/bytes`, `progress/future`, `progress/label` |
+| Progress, Cancel button, fail and retry, bytes, `showFuture`, indicator look | Progress & futures (`progress_screen.dart`) | `progress/look`, `progress/update`, `progress/finish`, `progress/cancel-button`, `progress/retry`, `progress/bytes`, `progress/future`, `progress/label` |
 | Positions, insets, relocation, touch, close button, actions, screen readers, live control | Behavior & gestures (`behavior_screen.dart`) | `behavior/positions`, `behavior/insets`, `behavior/relocation`, `behavior/touch`, `behavior/close-button`, `behavior/actions`, `behavior/custom-action-swipe-inset`, `behavior/live-bar`, `behavior/screen-readers`, `behavior/entrance-haptics` |
 | Strategies, priorities, forcing, duplicates, tags and `FluentBarOwner` | Queue & duplicates (`queue_screen.dart`) | `queue/settings`, `queue/fill`, `queue/jump`, `queue/duplicates`, `queue/clean-up`, `queue/tags` |
 | One setting on three levels, where to put a setting | Overriding settings (`overrides_screen.dart`) | `overrides/who-wins`, `overrides/where` |

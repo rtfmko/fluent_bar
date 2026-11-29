@@ -13,6 +13,7 @@ void main() {
         final String path = f.path.replaceAll(r'\', '/');
         return !path.contains('doc/api/') && (path.endsWith('.md') || path.endsWith('.txt'));
       }),
+    ...Directory('skills').listSync(recursive: true).whereType<File>().where((File f) => f.path.replaceAll(r'\', '/').endsWith('/SKILL.md')),
   ].where((File f) => f.existsSync()).toList();
 
   test('links into the repository name the release tag of the version in pubspec.yaml', () {

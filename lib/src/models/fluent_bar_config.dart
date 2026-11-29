@@ -161,6 +161,24 @@ class FluentBarConfig {
   /// Replaces the content of every bar that has no builder of its own.
   final Widget Function(BuildContext context, FluentBarEntry<dynamic> entry)? defaultBuilder;
 
+  /// Decides which reports are printed in debug builds; `null` prints all of them. Return `false`
+  /// to keep a report out of the console. Error handlers and `FlutterError.reportError` get every
+  /// report whatever this returns: it changes only what is printed.
+  ///
+  /// ```dart
+  /// FluentBarConfig(debugLogFilter: (error) => error.type != FluentBarErrorType.queueOverflow);
+  /// FluentBarConfig(debugLogFilter: (_) => false); // nothing is printed
+  /// ```
+  final bool Function(FluentBarException error)? debugLogFilter;
+
+  /// Prints the lines of a report in debug builds instead of `debugPrint`, for example into the
+  /// logger of the app. Called once per line; a throw is caught and the line goes to `debugPrint`.
+  ///
+  /// ```dart
+  /// FluentBarConfig(debugLogger: (line) => log.fine(line));
+  /// ```
+  final void Function(String line)? debugLogger;
+
   /// Creates a config; everything left out keeps its default.
   const FluentBarConfig({
     this.enableMultiRegion = true,
@@ -185,7 +203,7 @@ class FluentBarConfig {
     this.defaultPosition = FluentBarPosition.top,
     this.defaultDismissDirection,
     this.defaultTimeoutBarPosition = FluentBarTimeoutBarPosition.bottom,
-    this.defaultQueueStrategy = const SmartQueueStrategy(),
+    this.defaultQueueStrategy = const FluentBarSmartQueueStrategy(),
     this.defaultRelocationStrategy = FluentBarRelocationStrategy.queueNext,
     this.defaultTimeoutUpdateInterval = FluentBarUpdateRate.medium,
     this.themeStyle = FluentBarThemeStyle.auto,
@@ -201,6 +219,8 @@ class FluentBarConfig {
     this.defaultPositionBuilder,
     this.defaultTransitionBuilder,
     this.defaultBuilder,
+    this.debugLogFilter,
+    this.debugLogger,
   }) : maxQueueLength = maxQueueLength < 1 ? 1 : (maxQueueLength > 100 ? 100 : maxQueueLength);
 
   /// A copy with the given fields replaced. `null` keeps a field; the `clear...` flags reset one.
@@ -248,6 +268,8 @@ class FluentBarConfig {
     Widget Function(BuildContext context, Widget child)? defaultPositionBuilder,
     Widget Function(BuildContext context, Animation<double> animation, Widget child)? defaultTransitionBuilder,
     Widget Function(BuildContext context, FluentBarEntry<dynamic> entry)? defaultBuilder,
+    bool Function(FluentBarException error)? debugLogFilter,
+    void Function(String line)? debugLogger,
     // null in copyWith means "keep", so clearing needs separate flags.
     bool clearBottomInset = false,
     bool clearTopInset = false,
@@ -258,6 +280,8 @@ class FluentBarConfig {
     bool clearDefaultPositionBuilder = false,
     bool clearDefaultTransitionBuilder = false,
     bool clearDefaultBuilder = false,
+    bool clearDebugLogFilter = false,
+    bool clearDebugLogger = false,
   }) => FluentBarConfig(
     enableMultiRegion: enableMultiRegion ?? this.enableMultiRegion,
     defaultShowIcons: defaultShowIcons ?? this.defaultShowIcons,
@@ -297,6 +321,8 @@ class FluentBarConfig {
     defaultPositionBuilder: clearDefaultPositionBuilder ? null : (defaultPositionBuilder ?? this.defaultPositionBuilder),
     defaultTransitionBuilder: clearDefaultTransitionBuilder ? null : (defaultTransitionBuilder ?? this.defaultTransitionBuilder),
     defaultBuilder: clearDefaultBuilder ? null : (defaultBuilder ?? this.defaultBuilder),
+    debugLogFilter: clearDebugLogFilter ? null : (debugLogFilter ?? this.debugLogFilter),
+    debugLogger: clearDebugLogger ? null : (debugLogger ?? this.debugLogger),
   );
 
   @override
@@ -364,6 +390,11 @@ class FluentBarConfig {
       defaultBuilder == other.defaultBuilder &&
       progressTheme.labelBuilder == other.progressTheme.labelBuilder &&
       progressTheme.progressBuilder == other.progressTheme.progressBuilder;
+
+  /// Whether [debugLogFilter] and [debugLogger] are the same as in [other]. They are kept apart from
+  /// [hasSameFunctionsAs]: they change nothing on screen, so a new closure must not rebuild the bars.
+  @internal
+  bool hasSameDebugLogAs(FluentBarConfig other) => debugLogFilter == other.debugLogFilter && debugLogger == other.debugLogger;
 
   @override
   int get hashCode => Object.hashAll(<Object?>[

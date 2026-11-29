@@ -21,7 +21,41 @@ extension FluentBarItemExt<T> on FluentBarItem<T> {
   /// ```dart
   /// FluentBar.error('Session expired').force();
   /// ```
-  FluentBarEntry<T>? force({OverlayState? overlayState}) => FluentBar.forceItem(this, overlayState: overlayState);
+  FluentBarEntry<T>? force({OverlayState? overlayState}) => FluentBar.force(this, overlayState: overlayState);
+
+  /// Shows the bar for the time of [future] and turns it into the outcome: on success the type
+  /// [successType] and the text from [success], on failure [errorType] and the text from
+  /// [onError], which gets the stack trace too. Without [success] or [onError] the text stays and
+  /// only the type changes. A draft without progress gets an indeterminate one.
+  ///
+  /// Returns the same [future]: the caller gets the result and the error as usual. When the bar
+  /// is dropped from a full queue, the future is returned all the same.
+  ///
+  /// ```dart
+  /// final User user = await FluentBar.loading<Profile>('Saving...')
+  ///     .withPayload(profile)
+  ///     .showFuture(
+  ///       api.saveProfile(),
+  ///       success: (User user) => 'Profile of ${user.name} saved',
+  ///       onError: (Object error, StackTrace stackTrace) => 'Could not save',
+  ///     );
+  /// ```
+  Future<R> showFuture<R>(
+    Future<R> future, {
+    String Function(R result)? success,
+    String Function(Object error, StackTrace stackTrace)? onError,
+    FluentBarType successType = FluentBarType.success,
+    FluentBarType errorType = FluentBarType.error,
+    OverlayState? overlayState,
+  }) => FluentBarManager.instance.showFuture<T, R>(
+    future,
+    progressState == null ? copyWith(progressState: const FluentBarProgressState.indeterminate()) : this,
+    success: success,
+    onError: onError,
+    successType: successType,
+    errorType: errorType,
+    overlayState: overlayState,
+  );
 }
 
 /// Shortcuts on a shown or queued bar.

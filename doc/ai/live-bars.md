@@ -1,6 +1,6 @@
 # Changing a bar after it is shown
 
-Version: 1.0.1. Read this to change, find or close a bar that is already on screen.
+Version: 1.1.0. Read this to change, find or close a bar that is already on screen.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Changing a bar after it is shown
@@ -54,13 +54,15 @@ works through `FluentBar.find(id)` too.
 | To... | Call |
 |---|---|
 | get a shown or queued bar by id | `FluentBar.find(id)` → `FluentBarEntry<dynamic>?` |
-| list bars | `FluentBar.activeItems`, `allQueue`, `mainQueue`, `bottomQueue` |
+| list bars | `FluentBar.activeItems`, `allQueue`, `topQueue`, `bottomQueue` |
 | close one bar | `FluentBar.close(id)` (returns `false` if there is none) or `entry.close()` |
 | close the bars on screen (one per region) | `FluentBar.closeActive()` |
+| close the bar of one region | `FluentBar.closeActive(position: FluentBarPosition.bottom)`: `bottom` is the bottom region, any other position the top one; with `enableMultiRegion: false` every position closes what is on screen |
+| close the bar that appeared last | `FluentBar.closeLatest()` (does nothing when no bar is on screen; takes `reason:`, `overlayState:`, `skipAnimation:`) |
 | clear the queue and close the visible bars, animated | `FluentBar.closeAll()` |
 | find / close the bars of one screen or feature | `FluentBar.findByTag(tag)`, `FluentBar.closeTag(tag)` (returns the count; removes queued ones too) |
 | drop waiting bars only | `FluentBar.clearQueue()` |
-| remove everything instantly | `FluentBar.dismissAndClear()` (use it in test `tearDown`) |
+| remove everything instantly | `FluentBar.dismissAndClear()` (in tests use `FluentBarTester.reset()`, see [setup.md](setup.md)) |
 
 Any call into the library is safe from `initState`, `build` and `dispose` (for example
 `FluentBar.close(id)` or `patchConfig` when a screen goes away): values change at once and
@@ -81,3 +83,18 @@ Listen instead of polling: `FluentBarController` exposes `ValueListenable`s: `it
 `remainingProgressNotifier` (1 → 0), `elapsedProgressNotifier` (0 → 1), `progressStateNotifier`,
 `taskProgressNotifier`, `isActionExecutingNotifier`. Adding a listener to the notifiers of a bar that
 has ended is ignored; it does not throw.
+
+### Wait for the end of a bar
+
+`entry.closed` is a `Future<FluentBarDismissReason>`. It completes once, when the bar has ended,
+after its `onDismiss`, also for a bar that never reached the screen (dropped, removed while
+waiting). A bar moved to another region has not ended.
+
+```dart
+final entry = FluentBar.info<void>('Message deleted').withAction('Undo', onPressed: (_, _) => restore()).show();
+if (entry != null && await entry.closed != FluentBarDismissReason.actionButton) deleteForGood();
+```
+
+Getters of an entry: `state` (`FluentBarLifecycleState`: queued, showing, visible, hiding,
+dismissed), `id`, `isOnScreen`, `position` (resolved: bar, then type, then config) and `priority`
+(resolved, after `typeOverrides`).

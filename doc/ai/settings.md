@@ -1,6 +1,6 @@
 # Global config and overriding settings
 
-Version: 1.0.1. Read this to set defaults for every bar, or to find which level (bar, type, config) a value comes from.
+Version: 1.1.0. Read this to set defaults for every bar, or to find which level (bar, type, config) a value comes from.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Global config (`FluentBarConfig`)
@@ -12,11 +12,11 @@ The rules in `AI_GUIDE.md` apply here too.
 | Lifetime | `defaultDuration` (4 s), `defaultShowTimeoutBar` (false), `defaultTimeoutBarPosition` (bottom), `defaultTimeoutBarDirection` (forward), `defaultTimeoutUpdateInterval` (`FluentBarUpdateRate.medium`) |
 | Gestures | `defaultIsSwipeEnabled` (true), `defaultDismissOnTap` (true), `defaultPauseOnTouch` (true), `defaultDismissDirection`, `enableHaptics` (true), `defaultShowCloseButton` (false), `closeButtonLabel` (null = the app localization; reset with `clearCloseButtonLabel`), `defaultSemantics` (announce) |
 | Queue | `defaultQueueStrategy` (smart), `maxQueueLength` (15, per region), `defaultDuplicatePolicy` (update), `duplicateComparator` |
-| Other | `progressTheme`, `typeOverrides`, `disabledAnalyticsEvents` |
+| Other | `progressTheme`, `typeOverrides`, `disabledAnalyticsEvents`, `debugLogFilter`, `debugLogger` (what is printed in debug builds, see [errors.md](errors.md)) |
 
 `copyWith(null)` keeps a value; to clear one use the flags `clearTopInset`, `clearBottomInset`,
 `clearDefaultTheme`, `clearTypeOverrides`, `clearDuplicateComparator`, `clearDefaultBuilder`,
-`clearDefaultPositionBuilder`, `clearDefaultTransitionBuilder`, `clearCloseButtonLabel`. Listen with `FluentBar.configNotifier`.
+`clearDefaultPositionBuilder`, `clearDefaultTransitionBuilder`, `clearCloseButtonLabel`, `clearDebugLogFilter`, `clearDebugLogger`. Listen with `FluentBar.configNotifier`.
 
 ## Overriding settings (where a value comes from)
 

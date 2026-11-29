@@ -1,10 +1,10 @@
 # Themes
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.0.1/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/README.md)
 
 ## Themes
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.0.1/doc/media/themes.gif" width="300" alt="The same bar in the built-in themes"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/themes.gif" width="300" alt="The same bar in the built-in themes"></p>
 
 A **theme** decides how a bar looks: colors, shape, text styles, icons, padding. What kind of bar it
 is and how it behaves by default is the job of a [type](types.md).
@@ -36,7 +36,9 @@ which you override only if the default does not fit. `buildTimeoutBar` as a `cop
 `(context, entry, type, mode)`, without the `theme` that the method has.
 
 **Layout and text.** On a narrow bar (a content row under about 150 px at normal text size, scaled
-with the text size) the action button goes under the text instead of beside it. Text with unpaired
+with the text size) the action button goes under the text instead of beside it. It starts at the left edge of the text
+(the right edge in right-to-left), and the icon and a centered close button move to the top, next to
+the first line. Text with unpaired
 UTF-16 surrogates (a lone half of an emoji, for example) is repaired: each one is replaced by U+FFFD in
 the title, the message, the action label and the progress label, so `Text` never throws. The
 `windows` theme uses a readable action color in dark mode.

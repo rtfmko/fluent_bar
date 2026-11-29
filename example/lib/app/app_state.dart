@@ -53,9 +53,9 @@ abstract final class AppState {
   ];
 
   static const List<StrategyOption> strategies = <StrategyOption>[
-    StrategyOption('Smart', 'Higher priority first, then in order of arrival. When full, the least important bar is dropped.', SmartQueueStrategy()),
-    StrategyOption('FIFO', 'First in, first out. Priorities are ignored.', FifoQueueStrategy()),
-    StrategyOption('LIFO', 'The newest bar is shown next.', LifoQueueStrategy()),
+    StrategyOption('Smart', 'Higher priority first, then in order of arrival. When full, the least important bar is dropped.', FluentBarSmartQueueStrategy()),
+    StrategyOption('FIFO', 'First in, first out. Priorities are ignored.', FluentBarFifoQueueStrategy()),
+    StrategyOption('LIFO', 'The newest bar is shown next.', FluentBarLifoQueueStrategy()),
     StrategyOption('Random (custom)', 'Your own FluentBarQueueStrategy: see example/lib/custom/random_queue_strategy.dart.', RandomQueueStrategy()),
   ];
 

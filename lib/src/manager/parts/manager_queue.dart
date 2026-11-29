@@ -5,9 +5,25 @@ extension FluentBarManagerQueue on FluentBarManager {
   /// Replaces the config, rebuilds the bars on screen and rebalances the queues. A config equal to
   /// the current one (functions included) changes nothing.
   void updateConfig(FluentBarConfig newConfig) {
-    if (newConfig == _config && newConfig.hasSameFunctionsAs(_config)) return;
+    if (newConfig == _config && newConfig.hasSameFunctionsAs(_config)) {
+      updateDebugLog(newConfig);
+      return;
+    }
 
     _changeQueues(() => _replaceConfig(newConfig));
+  }
+
+  /// Takes only the debug log functions of [source]; nothing is rebuilt and nobody is notified.
+  void updateDebugLog(FluentBarConfig source) {
+    if (source.hasSameDebugLogAs(_config)) return;
+
+    _config = _config.copyWith(
+      debugLogFilter: source.debugLogFilter,
+      debugLogger: source.debugLogger,
+      clearDebugLogFilter: source.debugLogFilter == null,
+      clearDebugLogger: source.debugLogger == null,
+    );
+    _configNotifier.value = _config;
   }
 
   void _replaceConfig(FluentBarConfig newConfig) {
@@ -174,7 +190,7 @@ extension FluentBarManagerQueue on FluentBarManager {
 
     // The queue length is published once at the end; otherwise listeners would see "1 -> 0" for
     // every bar that goes straight to the screen.
-    final QueueOperationResult result = _enqueueViaStrategy(region, newEntry, notify: false, isNew: true);
+    final FluentBarQueueOperationResult result = _enqueueViaStrategy(region, newEntry, notify: false, isNew: true);
     if (!_queueOf(region).contains(newEntry)) {
       _updateQueueNotifier(region);
       return null;
@@ -240,6 +256,7 @@ extension FluentBarManagerQueue on FluentBarManager {
     FluentBarItem<T> item, {
     String Function(R result)? success,
     String Function(Object error)? error,
+    String Function(Object error, StackTrace stackTrace)? onError,
     FluentBarType? successType,
     FluentBarType? errorType,
     OverlayState? overlayState,
@@ -254,7 +271,14 @@ extension FluentBarManagerQueue on FluentBarManager {
     unawaited(
       future.then<void>(
         (R result) => entry.controller.completeProgress(message: success == null ? null : describe('future.success', () => success(result)), type: successType ?? FluentBarType.success),
-        onError: (Object failure) => entry.controller.failProgress(message: error == null ? null : describe('future.error', () => error(failure)), type: errorType),
+        onError: (Object failure, StackTrace stackTrace) => entry.controller.failProgress(
+          message: onError != null
+              ? describe('future.onError', () => onError(failure, stackTrace))
+              : error == null
+              ? null
+              : describe('future.error', () => error(failure)),
+          type: errorType,
+        ),
       ),
     );
 
@@ -508,17 +532,17 @@ extension FluentBarManagerQueue on FluentBarManager {
   /// Puts [incoming] into the queue of [region] through the queue strategy. Entries the strategy
   /// leaves out are dropped; [isNew] says [incoming] was not waiting before, so if it is left out
   /// it never got into the queue and only `queueOverflow` is reported for it.
-  QueueOperationResult _enqueueViaStrategy(FluentBarRegion region, FluentBarEntry<dynamic> incoming, {bool notify = true, bool isNew = false}) =>
+  FluentBarQueueOperationResult _enqueueViaStrategy(FluentBarRegion region, FluentBarEntry<dynamic> incoming, {bool notify = true, bool isNew = false}) =>
       _changeQueues(() => _enqueueInRegion(region, incoming, notify: notify, isNew: isNew));
 
-  QueueOperationResult _enqueueInRegion(FluentBarRegion region, FluentBarEntry<dynamic> incoming, {bool notify = true, bool isNew = false}) {
+  FluentBarQueueOperationResult _enqueueInRegion(FluentBarRegion region, FluentBarEntry<dynamic> incoming, {bool notify = true, bool isNew = false}) {
     final List<FluentBarEntry<dynamic>> regionQueue = _queueOf(region);
-    QueueOperationResult result;
+    FluentBarQueueOperationResult result;
     try {
       result = _config.defaultQueueStrategy.onEnqueue(queue: List<FluentBarEntry<dynamic>>.from(regionQueue), incoming: incoming, config: _config);
     } catch (error, stackTrace) {
       FluentBarErrorHandler.instance.handle(error, FluentBarErrorType.queueEnqueue, stackTrace);
-      result = QueueOperationResult(queue: List<FluentBarEntry<dynamic>>.from(regionQueue)..add(incoming));
+      result = FluentBarQueueOperationResult(queue: List<FluentBarEntry<dynamic>>.from(regionQueue)..add(incoming));
     }
 
     final Set<FluentBarEntry<dynamic>> kept = result.queue.toSet();

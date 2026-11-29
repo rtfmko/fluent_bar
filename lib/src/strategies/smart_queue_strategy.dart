@@ -3,16 +3,16 @@ import 'package:fluent_bar/src/internal.dart';
 /// Shows waiting bars by priority, then in the order they were requested. The default.
 ///
 /// ```dart
-/// FluentBar.patchConfig((config) => config.copyWith(defaultQueueStrategy: const SmartQueueStrategy()));
+/// FluentBar.patchConfig((config) => config.copyWith(defaultQueueStrategy: const FluentBarSmartQueueStrategy()));
 /// ```
-class SmartQueueStrategy implements FluentBarQueueStrategy {
+class FluentBarSmartQueueStrategy implements FluentBarQueueStrategy {
   /// Creates the strategy.
-  const SmartQueueStrategy();
+  const FluentBarSmartQueueStrategy();
 
   static int _weight(FluentBarEntry<dynamic> entry, FluentBarConfig config) => entry.resolvePriority(config).weight + (entry.isForce ? 1000 : 0);
 
   @override
-  QueueOperationResult onEnqueue({required List<FluentBarEntry<dynamic>> queue, required FluentBarEntry<dynamic> incoming, required FluentBarConfig config}) {
+  FluentBarQueueOperationResult onEnqueue({required List<FluentBarEntry<dynamic>> queue, required FluentBarEntry<dynamic> incoming, required FluentBarConfig config}) {
     final List<FluentBarEntry<dynamic>> mutableQueue = <FluentBarEntry<dynamic>>[...queue, incoming];
 
     mutableQueue.sort((FluentBarEntry<dynamic> a, FluentBarEntry<dynamic> b) {
@@ -21,7 +21,7 @@ class SmartQueueStrategy implements FluentBarQueueStrategy {
       return a.sequence.compareTo(b.sequence);
     });
 
-    return QueueOperationResult(queue: mutableQueue, shouldForce: incoming.isForce);
+    return FluentBarQueueOperationResult(queue: mutableQueue, shouldForce: incoming.isForce);
   }
 
   @override
@@ -33,3 +33,7 @@ class SmartQueueStrategy implements FluentBarQueueStrategy {
     return (nextItem, mutableQueue);
   }
 }
+
+/// Deprecated: use [FluentBarSmartQueueStrategy].
+@Deprecated('Use FluentBarSmartQueueStrategy instead')
+typedef SmartQueueStrategy = FluentBarSmartQueueStrategy;
