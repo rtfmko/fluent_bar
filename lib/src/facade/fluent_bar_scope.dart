@@ -17,16 +17,29 @@ class FluentBarScope extends StatefulWidget {
   /// The global config to apply; `null` keeps the current one.
   final FluentBarConfig? config;
 
+  /// Gives the bars the theme of the app, for an app whose theme the library cannot find by itself.
+  ///
+  /// It runs when the scope builds and can depend on inherited widgets; the bars rebuild only when the
+  /// result changes. When it throws, the error is reported and the library finds the values by itself.
+  ///
+  /// ```dart
+  /// FluentBarScope(
+  ///   appTheme: (context) => FluentBarAppTheme(brightness: Theme.of(context).brightness),
+  ///   child: const HomePage(),
+  /// );
+  /// ```
+  final FluentBarAppTheme Function(BuildContext context)? appTheme;
+
   /// Creates a scope around [child].
-  const FluentBarScope({super.key, required this.child, this.config});
+  const FluentBarScope({super.key, required this.child, this.config, this.appTheme});
 
   /// A builder for `MaterialApp.builder` or `CupertinoApp.builder`.
   ///
   /// ```dart
   /// MaterialApp(builder: FluentBarScope.builder(config: const FluentBarConfig()));
   /// ```
-  static TransitionBuilder builder({FluentBarConfig? config}) =>
-      (BuildContext context, Widget? child) => FluentBarScope(config: config, child: child ?? const SizedBox.shrink());
+  static TransitionBuilder builder({FluentBarConfig? config, FluentBarAppTheme Function(BuildContext context)? appTheme}) =>
+      (BuildContext context, Widget? child) => FluentBarScope(config: config, appTheme: appTheme, child: child ?? const SizedBox.shrink());
 
   @override
   State<FluentBarScope> createState() => _FluentBarScopeState();
@@ -36,10 +49,14 @@ class _FluentBarScopeState extends State<FluentBarScope> {
   final GlobalKey<OverlayState> _scopeOverlayKey = GlobalKey<OverlayState>();
   late final OverlayEntry _childEntry;
 
+  /// One widget for the life of the scope: a new one would rebuild every bar whenever the app rebuilds.
+  late final Widget _overlay;
+
   @override
   void initState() {
     super.initState();
     _childEntry = OverlayEntry(builder: (BuildContext context) => widget.child);
+    _overlay = Overlay(key: _scopeOverlayKey, initialEntries: <OverlayEntry>[_childEntry]);
 
     final FluentBarManager manager = FluentBarManager.instance;
     if (!manager.isInitialized) {
@@ -98,8 +115,9 @@ class _FluentBarScopeState extends State<FluentBarScope> {
   }
 
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
-    child: Overlay(key: _scopeOverlayKey, initialEntries: <OverlayEntry>[_childEntry]),
+  Widget build(BuildContext context) => FluentBarAppThemeProvider(
+    // Without a function of its own the scope passes on what a provider above it gives.
+    appTheme: widget.appTheme ?? FluentBarInheritedAppTheme.of,
+    child: Directionality(textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr, child: _overlay),
   );
 }

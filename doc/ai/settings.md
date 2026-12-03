@@ -1,21 +1,22 @@
 # Global config and overriding settings
 
-Version: 1.1.0. Read this to set defaults for every bar, or to find which level (bar, type, config) a value comes from.
+Version: 1.2.0. Read this to set defaults for every bar, or to find which level (bar, type, config) a value comes from.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Global config (`FluentBarConfig`)
 
 | Group | Fields (default) |
 |---|---|
-| Place | `defaultPosition` (top), `enableMultiRegion` (true), `defaultUseSafeArea` (true), `topInset`, `bottomInset` (null = measured), `defaultRelocationStrategy` (queueNext), `defaultPositionBuilder` |
-| Look | `defaultTheme`, `themeStyle` (auto), `defaultThemeMode` (system), `defaultShowIcons` (true), `defaultEntranceAnimation` (slide), `defaultTransitionDuration` (300 ms), `defaultReverseTransitionDuration` (250 ms), `defaultDisableAnimations` (false), `respectSystemReduceMotion` (true), `defaultTransitionBuilder`, `defaultBuilder` |
+| Place | `defaultPosition` (top), `enableMultiRegion` (true), `defaultUseSafeArea` (true), `defaultTopInset`, `defaultBottomInset` (null = measured), `defaultRelocationStrategy` (queueNext), `defaultPositionBuilder` |
+| Look | `defaultTheme`, `themeStyle` (auto), `defaultThemeMode` (system), `defaultShowIcon` (true), `defaultEntranceAnimation` (slide), `defaultTransitionDuration` (300 ms), `defaultReverseTransitionDuration` (250 ms), `defaultDisableAnimations` (false), `respectSystemReduceMotion` (true), `defaultTransitionBuilder`, `defaultBuilder` |
 | Lifetime | `defaultDuration` (4 s), `defaultShowTimeoutBar` (false), `defaultTimeoutBarPosition` (bottom), `defaultTimeoutBarDirection` (forward), `defaultTimeoutUpdateInterval` (`FluentBarUpdateRate.medium`) |
 | Gestures | `defaultIsSwipeEnabled` (true), `defaultDismissOnTap` (true), `defaultPauseOnTouch` (true), `defaultDismissDirection`, `enableHaptics` (true), `defaultShowCloseButton` (false), `closeButtonLabel` (null = the app localization; reset with `clearCloseButtonLabel`), `defaultSemantics` (announce) |
-| Queue | `defaultQueueStrategy` (smart), `maxQueueLength` (15, per region), `defaultDuplicatePolicy` (update), `duplicateComparator` |
-| Other | `progressTheme`, `typeOverrides`, `disabledAnalyticsEvents`, `debugLogFilter`, `debugLogger` (what is printed in debug builds, see [errors.md](errors.md)) |
+| Queue | `queueStrategy` (smart), `maxQueueLength` (15, per region), `defaultDuplicatePolicy` (update), `duplicateComparator` |
+| Text and icon | `defaultTitleStyle`, `defaultMessageStyle`, `defaultActionStyle` (merged over the theme), `defaultIconColor`, `defaultTimeoutBarColor` |
+| Other | `defaultProgressTheme`, `typeOverrides`, `disabledAnalyticsEvents`, `debugLogFilter`, `debugLogger` (what is printed in debug builds, see [errors.md](errors.md)) |
 
-`copyWith(null)` keeps a value; to clear one use the flags `clearTopInset`, `clearBottomInset`,
-`clearDefaultTheme`, `clearTypeOverrides`, `clearDuplicateComparator`, `clearDefaultBuilder`,
+`copyWith(null)` keeps a value; to clear one use the flags `clearDefaultTopInset`, `clearDefaultBottomInset`,
+`clearDefaultTheme`, `clearDefaultTimeoutBarColor`, `clearDefaultIconColor`, `clearDefaultTitleStyle`, `clearDefaultMessageStyle`, `clearDefaultActionStyle`, `clearTypeOverrides`, `clearDuplicateComparator`, `clearDefaultBuilder`,
 `clearDefaultPositionBuilder`, `clearDefaultTransitionBuilder`, `clearCloseButtonLabel`, `clearDebugLogFilter`, `clearDebugLogger`. Listen with `FluentBar.configNotifier`.
 
 ## Overriding settings (where a value comes from)
@@ -58,38 +59,42 @@ Every setting and its three places. Read a row left to right; the first filled p
 | Pause on touch | `.pauseOnTouch()` | `behavior.pauseOnTouch` | `pauseOnTouch` | `defaultPauseOnTouch` |
 | Screen reader | `.withSemantics()` | `behavior.semantics` | `semantics` | `defaultSemantics` |
 | Safe area | `.withoutSafeArea()` | `behavior.useSafeArea` | `useSafeArea` | `defaultUseSafeArea` |
-| Insets | `.withInsets()` | `behavior.topInset`, `bottomInset` | `topInset`, `bottomInset` | `topInset`, `bottomInset` (then measured) |
+| Insets | `.withInsets()` | `behavior.topInset`, `bottomInset` | `topInset`, `bottomInset` | `defaultTopInset`, `defaultBottomInset` (then measured) |
 | Priority | `.withPriority()` | `behavior.priority` | `priority` (`normal`) | - |
 | Duplicate policy | `.withDuplicatePolicy()` | `behavior.duplicatePolicy` | `duplicatePolicy` | `defaultDuplicatePolicy` |
 | Relocation strategy | `.withRelocationStrategy()` | `behavior.relocationStrategy` | `relocationStrategy` | `defaultRelocationStrategy` |
 | Haptic | `.withHaptic()` | `behavior.haptic` | `haptic` | - (`enableHaptics` switches all) |
 | Countdown update rate | - | `behavior.timeoutUpdateInterval` | `timeoutUpdateInterval` | `defaultTimeoutUpdateInterval` |
-| Icon shown | `.withoutIcon()`, `.withIcon()` | `appearance.showIcon` | `showIcon` | `defaultShowIcons` |
+| Icon shown | `.withoutIcon()`, `.withIcon()` | `appearance.showIcon` | `showIcon` | `defaultShowIcon` |
 | Icon | `.withIcon()` | `appearance.icon` | `icon` | theme `defaultIcon` |
+| Icon color | `.withIconColor()`, `.withIcon(…, color:)` | `appearance.iconColor` | `iconColor` | `defaultIconColor`, then theme `iconColor` |
+| Icon size | `.withIcon(…, size:)` | `appearance.iconSize` | - | theme `iconSize` |
+| Text style | `.withTextStyle(title:, message:, action:)` | `appearance.titleStyle`, `messageStyle`, `actionStyle` | `titleStyle`, `messageStyle`, `actionStyle` | `defaultTitleStyle`, `defaultMessageStyle`, `defaultActionStyle`, then theme (merged field by field) |
 | Background | `.withBackground()` | `appearance.backgroundColor` | `backgroundColor` | theme `backgroundColor` |
 | Close button | `.withCloseButton()`, `.withoutCloseButton()` | `appearance.showCloseButton` | `showCloseButton` | `defaultShowCloseButton` |
 | Close icon | `.withCloseButton(icon:)` | `appearance.closeIcon` | `closeIcon` | theme `closeIcon` |
 | Countdown line | `.withTimeoutBar()`, `.withoutTimeoutBar()` | `appearance.showTimeoutBar` | `showTimeoutBar` | `defaultShowTimeoutBar` |
 | Countdown line place | `.withTimeoutBar(position:)` | `appearance.timeoutBarPosition` | `timeoutBarPosition` | `defaultTimeoutBarPosition` |
 | Countdown line direction | `.withTimeoutBar(direction:)` | `appearance.timeoutBarDirection` | `timeoutBarDirection` | `defaultTimeoutBarDirection` |
+| Countdown line color | `.withTimeoutBar(color:)` | `appearance.timeoutBarColor` | `timeoutBarColor` | `defaultTimeoutBarColor`, then theme `timeoutBarColor` |
 | Light / dark | `.dark()`, `.light()`, `.withThemeMode()` | `appearance.themeMode` | `themeMode` | `defaultThemeMode` |
 | Theme | `.withTheme()` | `appearance.theme` | - | `defaultTheme` (then `themeStyle`) |
 | Entrance animation | `.withEntrance()` | `appearance.entranceAnimation` | `entranceAnimation` | `defaultEntranceAnimation` |
 | Enter / leave duration | - | `appearance.transitionDuration`, `reverseTransitionDuration` | the same names | `defaultTransitionDuration`, `defaultReverseTransitionDuration` |
 | No animations | `.withoutAnimations()` | `appearance.disableAnimations` | `disableAnimations` | `defaultDisableAnimations` |
-| Progress look | `.withLinearProgress()`, `.withCircularProgress()` | `appearance.progressTheme` | `progressTheme` | `progressTheme` (merged field by field) |
+| Progress look | `.withLinearProgress()`, `.withCircularProgress()` | `appearance.progressTheme` | `progressTheme` | `defaultProgressTheme` (merged field by field) |
 | Content builder | `.withContent()` | `appearance.builder` | `builder` | `defaultBuilder` |
 | Position builder | - | `behavior.positionBuilder` | `positionBuilder` | `defaultPositionBuilder` |
 | Transition builder | - | `appearance.transitionBuilder` | `transitionBuilder` | `defaultTransitionBuilder` |
 | Effect builder | - | `appearance.customEffectBuilder` | `customEffectBuilder` | - |
 
-A type has three more getters, not in the table: `timeoutBarColor`, `customHaptic` and
-`customProgressCompletedHaptic`. `haptic`, `progressCompletedHaptic` and `priority` have no config
+A type has two more getters, not in the table: `customHaptic` and `customProgressCompletedHaptic`. `haptic`, `progressCompletedHaptic` and `priority` have no config
 level: bar, then type, then their default (`none`, `none`, `normal`).
 
-Visual details that only a theme knows (`padding`, `margin`, `decoration`, `constraints`, text
-styles, line limits, alignment, overflow) resolve bar → theme: `FluentBarAppearance(…)` for one
-bar, `FluentBarTheme.x.copyWith(…)` for all.
+Visual details that only a theme knows resolve bar → theme. `FluentBarAppearance(…)` has `padding`,
+`margin`, `decoration`, `constraints`, line limits, alignment and overflow for one bar. Text styles and the
+icon color resolve bar → type → config → theme; text styles are merged level over level (`TextStyle(color: …)`
+changes only the color). Anything else of all bars: `FluentBarTheme.x.copyWith(…)` as `defaultTheme`.
 
 Choose the level by how many bars need the value:
 
@@ -101,8 +106,8 @@ Choose the level by how many bars need the value:
 | One bar | the `.with…()` chain or `FluentBarOptions(behavior:, appearance:)` |
 | A bar already on screen | `entry.patchBehavior(…)`, `patchAppearance(…)`, `update(…)`, `controller.updateDuration(…)` |
 | Look of a theme | `FluentBarTheme.x.copyWith(…)` as `defaultTheme` or `.withTheme(…)` |
-| One visual detail of one bar | `withBackground`, `withIcon`, or `FluentBarAppearance(padding, margin, decoration, constraints, …)`; these beat the theme |
-| Progress indicator | `progressTheme` on the config, the type or the bar - merged field by field |
+| One visual detail of one bar | `withBackground`, `withIcon`, `withIconColor`, `withTextStyle`, or `FluentBarAppearance(padding, margin, decoration, constraints, …)`; these beat the theme |
+| Progress indicator | `defaultProgressTheme` on the config, `progressTheme` on the type or the bar - merged field by field |
 
 Details that are easy to get wrong:
 

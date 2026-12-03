@@ -12,7 +12,7 @@ class RandomQueueStrategy extends FluentBarQueueStrategy {
 
     bool shouldForce = false;
     if (updatedQueue.length >= config.maxQueueLength) {
-      if (incoming.isForce) {
+      if (incoming.isForced) {
         shouldForce = true;
       } else {
         return FluentBarQueueOperationResult(queue: updatedQueue, shouldForce: false);

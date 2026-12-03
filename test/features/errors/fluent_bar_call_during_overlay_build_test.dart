@@ -26,7 +26,7 @@ void main() {
     'close another bar': () => FluentBar.close('other'),
     'closeAll': FluentBar.closeAll,
     'closeActive': FluentBar.closeActive,
-    'dismissAndClear': FluentBar.dismissAndClear,
+    'closeAll without animation': () => unawaited(FluentBar.closeAll(skipAnimation: true)),
   };
 
   for (final Duration transition in <Duration>[Duration.zero, const Duration(milliseconds: 300)]) {

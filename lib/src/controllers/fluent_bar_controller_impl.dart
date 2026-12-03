@@ -257,8 +257,8 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
     // the previous one.
     // Not while the handler of the tapped button runs: a button it puts in place appears under
     // the same finger, and the second half of a double tap must not reach it.
-    final FluentBarActions<T>? before = _itemNotifier.value.actions;
-    final FluentBarActions<T>? after = next.actions;
+    final FluentBarAction<T>? before = _itemNotifier.value.action;
+    final FluentBarAction<T>? after = next.action;
     final bool isAnotherButton = before?.label != after?.label || _widgetIdentity(before?.child) != _widgetIdentity(after?.child) || (before?.builder == null) != (after?.builder == null);
     if (isAnotherButton && !_isActionRunning) _sinceLastAction = null;
 
@@ -355,7 +355,7 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
   bool _isCancellingProgress = false;
   bool _isProgressCanceled = false;
 
-  bool get _removesActionWithProgress => _itemNotifier.value.actions?.removeWhenProgressEnds ?? false;
+  bool get _removesActionWithProgress => _itemNotifier.value.action?.removeWhenProgressEnds ?? false;
 
   @override
   void beginProgressCancel() => _isCancellingProgress = true;
@@ -383,7 +383,7 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
       uuid: _itemNotifier.value.uuid,
       progressState: newProgress,
       clearProgressState: newProgress == null,
-      clearActions: (completedNow && (newItem.actions?.removeWhenProgressEnds ?? false)) || (newProgress != null && _retryAction != null && identical(newItem.actions, _retryAction)),
+      clearAction: (completedNow && (newItem.action?.removeWhenProgressEnds ?? false)) || (newProgress != null && _retryAction != null && identical(newItem.action, _retryAction)),
     );
     _updateCount++;
 
@@ -486,14 +486,14 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
   void patchBehavior(FluentBarBehavior Function(FluentBarBehavior current) update) {
     if (_isDisposed) return;
     final FluentBarBehavior? updated = _patch(() => update(_itemNotifier.value.behavior), 'patchBehavior');
-    if (updated != null) updateBehavior(behavior: updated);
+    if (updated != null) rebindItem(_itemNotifier.value.copyWith(behavior: updated), resetTimer: false);
   }
 
   @override
   void makePersistent() => updateDuration(null);
 
   @override
-  void removeAction() => updateActions(null);
+  void removeAction() => updateAction(null);
 
   @override
   void patchAppearance(FluentBarAppearance<dynamic> Function(FluentBarAppearance<T> current) update) {
@@ -513,7 +513,8 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
       );
       return;
     }
-    updateAppearance(updated);
+    _updateCount++;
+    _setItem(_itemNotifier.value.copyWith(appearance: updated));
   }
 
   /// Runs the callback of a patch method; a throw is reported and leaves the bar unchanged.
@@ -603,11 +604,14 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
   }
 
   @override
-  void updateActions(FluentBarActions<T>? actions) {
+  void updateActions(FluentBarAction<T>? action) => updateAction(action);
+
+  @override
+  void updateAction(FluentBarAction<T>? action) {
     if (_isDisposed) return;
     _updateCount++;
     final bool answered = _stopAwaitingAnswer();
-    _setItem(_itemNotifier.value.copyWith(actions: actions, clearActions: actions == null));
+    _setItem(_itemNotifier.value.copyWith(action: action, clearAction: action == null));
     if (answered) _applyItemBudget(reset: true);
   }
 
@@ -631,7 +635,7 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
     // A stopped task may still send what was on its way; a finished one is let through.
     if (_isProgressCanceled || (_isCancellingProgress && !newProgressState.isCompleted)) return;
     _stopAwaitingAnswer();
-    if (_showsRetry) _setItem(_itemNotifier.value.copyWith(clearActions: true));
+    if (_showsRetry) _setItem(_itemNotifier.value.copyWith(clearAction: true));
     final FluentBarProgressState? oldState = _progressStateNotifier.value;
 
     _taskProgressNotifier.value = newProgressState.progress;
@@ -645,7 +649,7 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
         message: completedMessage ?? _itemNotifier.value.message,
         title: completedTitle ?? _itemNotifier.value.title,
         type: completedType ?? _itemNotifier.value.type,
-        clearActions: _removesActionWithProgress,
+        clearAction: _removesActionWithProgress,
       );
       _setItem(updatedItem);
       _handleProgressCompletion(updatedItem);
@@ -775,7 +779,7 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
   }
 
   @override
-  void cancelProgress({String? fallbackMessage, FluentBarType? fallbackType, bool dismiss = false}) {
+  void cancelProgress({String? message, String? title, FluentBarType? type, String? fallbackMessage, FluentBarType? fallbackType, bool dismiss = false}) {
     if (_isDisposed) return;
     // The progress has already ended (completed or failed), or there was none: nothing to cancel.
     if (_progressStateNotifier.value == null) {
@@ -789,7 +793,7 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
     if (dismiss) {
       close(reason: FluentBarDismissReason.manual);
     } else {
-      _endProgress(message: fallbackMessage, type: fallbackType);
+      _endProgress(message: message ?? fallbackMessage, title: title, type: type ?? fallbackType);
     }
   }
 
@@ -830,9 +834,9 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
     _progressOutcome = FluentBarProgressOutcome.failed;
     _owner.notifyProgressFailed(_itemNotifier.value);
 
-    final FluentBarActions<T>? retry = label == null
+    final FluentBarAction<T>? retry = label == null
         ? null
-        : FluentBarActions<T>(
+        : FluentBarAction<T>(
             label: label,
             closeOnAction: false,
             analyticsName: 'retry',
@@ -844,7 +848,7 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
 
     _retryAction = retry;
     _awaitsAnswer = isPersistent ?? retry != null;
-    _endProgress(message: message, title: title, type: type ?? FluentBarType.error, actions: retry, isPersistent: isPersistent == false ? false : null);
+    _endProgress(message: message, title: title, type: type ?? FluentBarType.error, action: retry, isPersistent: isPersistent == false ? false : null);
   }
 
   void _retry(FutureOr<void> Function()? onRetry) {
@@ -858,9 +862,9 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
   }
 
   /// The Retry button put by [failProgress], to take it away when the progress goes on without a tap.
-  FluentBarActions<T>? _retryAction;
+  FluentBarAction<T>? _retryAction;
 
-  bool get _showsRetry => _retryAction != null && identical(_itemNotifier.value.actions, _retryAction);
+  bool get _showsRetry => _retryAction != null && identical(_itemNotifier.value.action, _retryAction);
 
   /// Whether a failed bar is held on screen until the user answers: a tap on Retry, another
   /// button, a new progress or duration, or the same id shown again. It is a state of the bar,
@@ -879,7 +883,7 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
   /// Removes the indicator and starts the usual countdown; texts and type change only if given.
   ///
   /// [isPersistent] `false` lets a bar that was persistent leave by its timer.
-  void _endProgress({String? message, String? title, FluentBarType? type, FluentBarActions<T>? actions, bool? isPersistent}) {
+  void _endProgress({String? message, String? title, FluentBarType? type, FluentBarAction<T>? action, bool? isPersistent}) {
     _isCancellingProgress = false;
     _setItem(
       _itemNotifier.value.copyWith(
@@ -888,8 +892,8 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
         type: type,
         isPersistent: isPersistent,
         clearProgressState: true,
-        actions: actions,
-        clearActions: actions == null && _removesActionWithProgress,
+        action: action,
+        clearAction: action == null && _removesActionWithProgress,
       ),
     );
     _taskProgressNotifier.value = null;

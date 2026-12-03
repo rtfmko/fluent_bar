@@ -41,7 +41,7 @@ void main() {
       expect(empty.thickness, 4.0);
       expect(empty.size, 24.0);
       expect(empty.showText, isFalse);
-      expect(empty.textAlign, FluentBarProgressTextAlign.right);
+      expect(empty.textAlign, FluentBarProgressTextAlign.end);
       expect(empty.textEffect, FluentBarProgressTextEffect.count);
       expect(empty.textEffectDuration, const Duration(milliseconds: 300));
       expect(empty.successIconDuration, isNull);
@@ -56,13 +56,13 @@ void main() {
 
       final FluentBarProgressTheme lower = FluentBarProgressTheme(
         style: FluentBarProgressStyle.circular,
-        position: FluentBarProgressPosition.left,
+        position: FluentBarProgressPosition.start,
         trackDecoration: const BoxDecoration(color: Colors.black),
         progressColor: Colors.blue,
         thickness: 9,
         size: 40,
         showText: true,
-        textAlign: FluentBarProgressTextAlign.left,
+        textAlign: FluentBarProgressTextAlign.start,
         textEffect: FluentBarProgressTextEffect.roll,
         textEffectDuration: const Duration(seconds: 1),
         successIconColor: Colors.green,
@@ -91,7 +91,7 @@ void main() {
 
     test('a bar built with the chain picks up global and type settings it did not set itself', () {
       const FluentBarConfig config = FluentBarConfig(
-        progressTheme: FluentBarProgressTheme(thickness: 10, textEffect: FluentBarProgressTextEffect.roll, showText: true, progressColor: Colors.blue),
+        defaultProgressTheme: FluentBarProgressTheme(thickness: 10, textEffect: FluentBarProgressTextEffect.roll, showText: true, progressColor: Colors.blue),
       );
       final FluentBarType type = FluentBarType.info.copyWith(progressTheme: const FluentBarProgressTheme(progressColor: Colors.orange));
 
@@ -176,7 +176,7 @@ void main() {
       int custom = 0;
 
       FluentBar.success<void>('On').withId('on').show();
-      FluentBar.info<void>('Custom').withId('custom').atBottom().copyWith(callbacks: FluentBarCallbacks<void>(haptic: () => custom++)).show();
+      FluentBar.info<void>('Custom').withId('custom').atBottom().copyWith(callbacks: FluentBarCallbacks<void>(customHaptic: () => custom++)).show();
       await settle(tester);
       expect(haptics, isNotEmpty);
       expect(custom, 1);
@@ -190,7 +190,7 @@ void main() {
           .withId('custom_off')
           .atBottom()
           .copyWith(
-            callbacks: FluentBarCallbacks<void>(haptic: () => custom++, progressCompletedHaptic: () => custom++),
+            callbacks: FluentBarCallbacks<void>(customHaptic: () => custom++, customProgressCompletedHaptic: () => custom++),
           )
           .show();
       await settle(tester);
@@ -262,7 +262,7 @@ void main() {
     group('in place of the icon', () {
       Future<void> showInIcon(WidgetTester tester, FluentBarProgressState state, {bool isCircular = false, String Function(FluentBarProgressState state)? labelBuilder}) async {
         await boot(tester);
-        if (labelBuilder != null) FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(progressTheme: c.progressTheme.copyWith(labelBuilder: labelBuilder)));
+        if (labelBuilder != null) FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(defaultProgressTheme: c.defaultProgressTheme.copyWith(labelBuilder: labelBuilder)));
         final FluentBarItem<void> item = FluentBar.info<void>('Message').withId('layout');
         (isCircular ? item.withCircularProgress(state: state, showText: true) : item.withLinearProgress(state: state, showText: true, position: FluentBarProgressPosition.replaceIcon)).show();
         await settle(tester);
@@ -370,7 +370,7 @@ void main() {
       const FluentBarProgressTheme theme = FluentBarProgressTheme(successIconDuration: Duration(seconds: 2));
 
       await pumpIndicator(tester, notifier, theme);
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.byType(FluentBarLineIndicator), findsOneWidget);
 
       notifier.value = const FluentBarProgressState.value(1.0);
       await tester.pump();
@@ -386,7 +386,12 @@ void main() {
       notifier.value = const FluentBarProgressState.value(0.1);
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.byType(FluentBarLineIndicator), findsOneWidget);
+
+      notifier.value = const FluentBarProgressState.value(1.0);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(const Key('success')), findsOneWidget, reason: 'the second success is shown too');
     });
 
     testWidgets('afterSuccess takes the place of the icon; turning the duration off restores it', (WidgetTester tester) async {
@@ -421,7 +426,7 @@ void main() {
           .withDuration(const Duration(seconds: 30))
           .show()!;
       await settle(tester);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(FluentBarRingIndicator), findsOneWidget);
 
       entry.completeProgress();
       await settle(tester);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fluent_bar/fluent_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -133,7 +135,7 @@ void main() {
       expect(reasons['closed']!.isByCode, isTrue);
       expect(reasons['timed']!.isAutomatic, isTrue);
 
-      FluentBar.dismissAndClear();
+      unawaited(FluentBar.closeAll(skipAnimation: true));
       await tester.pump(const Duration(seconds: 1));
     });
 
@@ -153,7 +155,7 @@ void main() {
       FluentBar.info<void>('Two').persistent().show();
       FluentBar.info<void>('Three').persistent().show();
       await tester.pump();
-      FluentBar.dismissAndClear();
+      unawaited(FluentBar.closeAll(skipAnimation: true));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 
@@ -196,7 +198,7 @@ void main() {
       expect(of(first).isDismissed, isTrue);
       expect(of(first).isOnScreen, isFalse);
 
-      FluentBar.dismissAndClear();
+      unawaited(FluentBar.closeAll(skipAnimation: true));
       await tester.pump(const Duration(seconds: 1));
     });
   });

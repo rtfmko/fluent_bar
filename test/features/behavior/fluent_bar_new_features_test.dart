@@ -2,8 +2,27 @@ import 'package:clock/clock.dart';
 import 'package:fluent_bar/src/internal.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+class _BindingBeforeRunApp implements WidgetsBinding {
+  _BindingBeforeRunApp(this._binding);
+
+  final WidgetsBinding _binding;
+
+  @override
+  Element? get rootElement => null;
+
+  @override
+  void addPostFrameCallback(FrameCallback callback, {String debugLabel = 'callback'}) => _binding.addPostFrameCallback(callback, debugLabel: debugLabel);
+
+  @override
+  void ensureVisualUpdate() => _binding.ensureVisualUpdate();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   final FluentBarManager manager = FluentBarManager.instance;
@@ -170,7 +189,7 @@ void main() {
       final TestGesture gesture = await tester.startGesture(tester.getCenter(find.text('Hold me')));
       await tester.pump(const Duration(seconds: 5));
 
-      entry!.controller.updateBehavior(behavior: const FluentBarBehavior(pauseOnTouch: false));
+      entry!.controller.patchBehavior((FluentBarBehavior current) => const FluentBarBehavior(pauseOnTouch: false));
       await tester.pump();
       await tester.pump(const Duration(seconds: 5));
 
@@ -251,16 +270,16 @@ void main() {
       final FluentBarEntry<void>? entry = FluentBar.show<void>(
         message: 'With action',
         isPersistent: true,
-        options: const FluentBarOptions<void>(actions: FluentBarActions<void>(label: 'UNDO', closeOnAction: false)),
+        options: const FluentBarOptions<void>(action: FluentBarAction<void>(label: 'UNDO', closeOnAction: false)),
       );
       await shown(tester);
 
-      expect(tester.getSemantics(find.byType(FluentBarAction<void>)), matchesSemantics(label: 'UNDO', isButton: true, hasEnabledState: true, isEnabled: true, hasTapAction: true));
+      expect(tester.getSemantics(find.byType(FluentBarActionButton<void>)), matchesSemantics(label: 'UNDO', isButton: true, hasEnabledState: true, isEnabled: true, hasTapAction: true));
 
       entry!.controller.setLoading(isLoading: true);
       await tester.pump();
       // ignore: deprecated_member_use
-      expect(tester.getSemantics(find.byType(FluentBarAction<void>)), containsSemantics(isButton: true, hasEnabledState: true, isEnabled: false));
+      expect(tester.getSemantics(find.byType(FluentBarActionButton<void>)), containsSemantics(isButton: true, hasEnabledState: true, isEnabled: false));
 
       entry.controller.setLoading(isLoading: false);
       await cleanup(tester);
@@ -361,7 +380,7 @@ void main() {
 
     testWidgets('success, failure and cancellation are three different outcomes', (WidgetTester tester) async {
       final (FluentBarEntry<String> a, List<String> callsA) = await progressBar(tester, const FluentBarProgressValue(0.1));
-      a.controller.cancelProgress(fallbackMessage: 'Stopped');
+      a.controller.cancelProgress(message: 'Stopped');
       expect(callsA, <String>['canceled']);
       expect(a.item.type, FluentBarType.info, reason: 'cancel keeps the type unless told otherwise');
       expect(events, contains(FluentBarAnalyticsEvent.progressCanceled));
@@ -403,12 +422,16 @@ void main() {
     });
   });
 
-  group('FluentBar.future', () {
+  group('showFuture', () {
     testWidgets('success: the loading bar turns into a success bar with the built message and times out', (WidgetTester tester) async {
       await boot(tester);
       final Completer<int> work = Completer<int>();
 
-      final Future<int> returned = FluentBar.future<int>(work.future, loading: 'Saving…', title: 'Profile', id: 'save', success: (int count) => 'Saved $count items', error: (Object e) => 'Failed');
+      final Future<int> returned = FluentBar.info<void>(
+        'Saving…',
+        title: 'Profile',
+        id: 'save',
+      ).showFuture<int>(work.future, success: (int count) => 'Saved $count items', onError: (Object e, StackTrace stackTrace) => 'Failed');
       await shown(tester);
 
       expect(returned, same(work.future));
@@ -439,7 +462,7 @@ void main() {
       final Completer<int> work = Completer<int>();
       Object? caught;
 
-      final Future<int> returned = FluentBar.future<int>(work.future, loading: 'Saving…', error: (Object e) => 'Failed: $e');
+      final Future<int> returned = FluentBar.info<void>('Saving…').showFuture<int>(work.future, onError: (Object e, StackTrace stackTrace) => 'Failed: $e');
       unawaited(returned.then<void>((_) {}, onError: (Object e) => caught = e));
       await shown(tester);
       final FluentBarEntry<dynamic> entry = FluentBar.topActiveItem!;
@@ -461,14 +484,11 @@ void main() {
       final Completer<void> ok = Completer<void>();
       final Completer<void> bad = Completer<void>();
 
-      unawaited(FluentBar.future<void>(ok.future, loading: 'Working', successType: FluentBarType.info));
+      unawaited(FluentBar.info<void>('Working').showFuture<void>(ok.future, successType: FluentBarType.info));
       unawaited(
-        FluentBar.future<void>(
-          bad.future,
-          loading: 'Working below',
-          errorType: FluentBarType.warning,
-          options: const FluentBarOptions<void>(behavior: FluentBarBehavior(position: FluentBarPosition.bottom)),
-        ).then<void>((_) {}, onError: (Object _) {}),
+        FluentBar.info<void>(
+          'Working below',
+        ).copyWith(behavior: const FluentBarBehavior(position: FluentBarPosition.bottom)).showFuture<void>(bad.future, errorType: FluentBarType.warning).then<void>((_) {}, onError: (Object _) {}),
       );
       await shown(tester);
 
@@ -488,14 +508,12 @@ void main() {
       final Completer<int> ok = Completer<int>();
       final Completer<int> bad = Completer<int>();
 
-      unawaited(FluentBar.future<int>(ok.future, loading: 'Top', success: (int r) => throw Exception('success builder')));
+      unawaited(FluentBar.info<void>('Top').showFuture<int>(ok.future, success: (int r) => throw Exception('success builder')));
       unawaited(
-        FluentBar.future<int>(
-          bad.future,
-          loading: 'Bottom',
-          error: (Object e) => throw Exception('error builder'),
-          options: const FluentBarOptions<void>(behavior: FluentBarBehavior(position: FluentBarPosition.bottom)),
-        ).then<void>((_) {}, onError: (Object _) {}),
+        FluentBar.info<void>('Bottom')
+            .copyWith(behavior: const FluentBarBehavior(position: FluentBarPosition.bottom))
+            .showFuture<int>(bad.future, onError: (Object e, StackTrace stackTrace) => throw Exception('error builder'))
+            .then<void>((_) {}, onError: (Object _) {}),
       );
       await shown(tester);
 
@@ -516,7 +534,7 @@ void main() {
     testWidgets('a bar closed before the future completes is simply left alone', (WidgetTester tester) async {
       await boot(tester);
       final Completer<int> work = Completer<int>();
-      unawaited(FluentBar.future<int>(work.future, loading: 'Saving…', success: (int r) => 'Saved'));
+      unawaited(FluentBar.info<void>('Saving…').showFuture<int>(work.future, success: (int r) => 'Saved'));
       await shown(tester);
 
       await FluentBar.closeAll(skipAnimation: true);
@@ -535,7 +553,7 @@ void main() {
       FluentBar.show<void>(message: 'Queued', isPersistent: true);
       final Completer<int> work = Completer<int>();
 
-      final Future<int> returned = FluentBar.future<int>(work.future, loading: 'No room');
+      final Future<int> returned = FluentBar.info<void>('No room').showFuture<int>(work.future);
       work.complete(5);
 
       expect(returned, same(work.future));
@@ -548,15 +566,13 @@ void main() {
       final Completer<void> work = Completer<void>();
 
       unawaited(
-        FluentBar.future<void>(
-          work.future,
-          loading: 'Step',
-          options: const FluentBarOptions<void>(
-            progressState: FluentBarProgressFraction(1, 3),
-            meta: <String, dynamic>{'k': 1},
-            behavior: FluentBarBehavior(position: FluentBarPosition.bottom),
-          ),
-        ),
+        FluentBar.info<void>('Step')
+            .copyWith(
+              progressState: const FluentBarProgressFraction(1, 3),
+              meta: const <String, dynamic>{'k': 1},
+              behavior: const FluentBarBehavior(position: FluentBarPosition.bottom),
+            )
+            .showFuture<void>(work.future),
       );
       await shown(tester);
 
@@ -658,22 +674,22 @@ void main() {
     });
 
     testWidgets('config.bottomInset is a fixed value that replaces the measured one', (WidgetTester tester) async {
-      await boot(tester, config: const FluentBarConfig(bottomInset: 100));
+      await boot(tester, config: const FluentBarConfig(defaultBottomInset: 100));
       showBottom('Bottom');
       await shown(tester);
       final double withConfigOnly = tester.getRect(find.text('Bottom')).bottom;
 
-      await tester.pumpWidget(app(config: const FluentBarConfig(bottomInset: 100), bottomNavigationBar: navBar(height: 40)));
+      await tester.pumpWidget(app(config: const FluentBarConfig(defaultBottomInset: 100), bottomNavigationBar: navBar(height: 40)));
       await tester.pump();
       await tester.pump();
       expect(tester.getRect(find.text('Bottom')).bottom, closeTo(withConfigOnly, 0.5), reason: 'a smaller panel changes nothing');
 
-      await tester.pumpWidget(app(config: const FluentBarConfig(bottomInset: 100), bottomNavigationBar: navBar(height: 160)));
+      await tester.pumpWidget(app(config: const FluentBarConfig(defaultBottomInset: 100), bottomNavigationBar: navBar(height: 160)));
       await tester.pump();
       await tester.pump();
       expect(tester.getRect(find.text('Bottom')).bottom, closeTo(withConfigOnly, 0.5), reason: 'a larger panel changes nothing either: the config value is explicit');
 
-      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(clearBottomInset: true));
+      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(clearDefaultBottomInset: true));
       await tester.pump();
       await tester.pump();
       expect(tester.getRect(find.text('Bottom')).bottom, closeTo(withConfigOnly - 60, 0.5));
@@ -754,6 +770,22 @@ void main() {
 
       await tester.pump(const Duration(milliseconds: 1));
       expect(FluentBar.topQueueLength, 1);
+      await cleanup(tester);
+    });
+
+    testWidgets('a bar that waits for runApp is not reported as a missing setup', (WidgetTester tester) async {
+      manager.resetForTesting();
+      await tester.pumpWidget(const SizedBox());
+      addTearDown(() => FluentBarManager.bindingLookup = FluentBarManager.defaultBindingLookup);
+      FluentBarManager.bindingLookup = () => _BindingBeforeRunApp(WidgetsBinding.instance);
+      errors.clear();
+
+      FluentBar.show<void>(message: 'Early', isPersistent: true);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(FluentBar.topQueueLength, 1);
+      expect(errors, isEmpty);
       await cleanup(tester);
     });
 

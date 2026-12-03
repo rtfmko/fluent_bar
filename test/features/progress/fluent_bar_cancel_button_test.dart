@@ -62,7 +62,7 @@ void main() {
 
     expect(find.text('Download cancelled'), findsOneWidget);
     expect(entry.item.type.kind, FluentBarType.warning);
-    expect(entry.item.actions, isNull);
+    expect(entry.item.action, isNull);
     expect(find.text('Cancel'), findsNothing);
 
     await tester.pump(const Duration(seconds: 3));
@@ -97,7 +97,7 @@ void main() {
 
     expect(find.text('The map is ready'), findsOneWidget);
     expect(find.text('Download cancelled'), findsNothing);
-    expect(entry.item.actions, isNull);
+    expect(entry.item.action, isNull);
 
     await tester.pump(const Duration(seconds: 3));
     await tester.pump(const Duration(seconds: 3));
@@ -121,7 +121,7 @@ void main() {
     await settle(tester);
 
     expect(events, contains(FluentBarAnalyticsEvent.progressCanceled));
-    expect(entry.item.actions, isNull);
+    expect(entry.item.action, isNull);
 
     await cleanup(tester);
   });
@@ -163,7 +163,7 @@ void main() {
     await settle(tester);
 
     expect(opened, 0);
-    expect(entry.item.actions, isNull);
+    expect(entry.item.action, isNull);
 
     await cleanup(tester);
   });
@@ -173,7 +173,7 @@ void main() {
       'the last value arrives': (FluentBarEntry<void> entry) => entry.updateValue(1, completedMessage: 'Done', completedType: FluentBarType.success),
       'completeProgress': (FluentBarEntry<void> entry) => entry.completeProgress(message: 'Done', type: FluentBarType.success),
       'failProgress': (FluentBarEntry<void> entry) => entry.failProgress(message: 'Failed'),
-      'cancelProgress from code': (FluentBarEntry<void> entry) => entry.cancelProgress(fallbackMessage: 'Stopped'),
+      'cancelProgress from code': (FluentBarEntry<void> entry) => entry.cancelProgress(message: 'Stopped'),
       'a re-show with the same id completes it': (FluentBarEntry<void> entry) => FluentBar.info<void>('Done').withId('job').withLinearProgress(value: 1).show(),
     };
 
@@ -187,7 +187,7 @@ void main() {
         ending.value(entry);
         await settle(tester);
 
-        expect(entry.item.actions, isNull);
+        expect(entry.item.action, isNull);
         expect(find.text('Cancel'), findsNothing);
 
         await cleanup(tester);
@@ -203,8 +203,8 @@ void main() {
       await settle(tester);
 
       expect(find.text('Open'), findsOneWidget);
-      expect(const FluentBarActions<void>(label: 'x').removeWhenProgressEnds, isFalse);
-      expect(const FluentBarActions<void>(label: 'x', removeWhenProgressEnds: true), isNot(const FluentBarActions<void>(label: 'x')));
+      expect(const FluentBarAction<void>(label: 'x').removeWhenProgressEnds, isFalse);
+      expect(const FluentBarAction<void>(label: 'x', removeWhenProgressEnds: true), isNot(const FluentBarAction<void>(label: 'x')));
 
       await cleanup(tester);
     });
@@ -307,6 +307,34 @@ void main() {
       await cleanup(tester);
     });
 
+    for (final MapEntry<String, void Function(FluentBarEntry<void> entry)> ending in <String, void Function(FluentBarEntry<void> entry)>{
+      'finishes': (FluentBarEntry<void> entry) => entry.completeProgress(message: 'Done'),
+      'fails': (FluentBarEntry<void> entry) => entry.failProgress(message: 'Failed'),
+      'is shown again without progress': (FluentBarEntry<void> entry) => FluentBar.info<void>('Saved').withId('task').persistent().show(),
+    }.entries) {
+      testWidgets('a task that ${ending.key} while it is being stopped leaves the bar free for a new progress', (WidgetTester tester) async {
+        await boot(tester);
+        final Completer<void> stopping = Completer<void>();
+        final FluentBarEntry<void> entry = FluentBar.info<void>(
+          'Downloading',
+        ).withId('task').persistent().withLinearProgress(value: 0.3).withCancelButton('Cancel', onCancel: () => stopping.future, canceledMessage: 'Cancelled').show()!;
+        await settle(tester);
+
+        await tester.tap(find.text('Cancel'));
+        await tester.pump();
+        ending.value(entry);
+        await tester.pump();
+        stopping.complete();
+        await settle(tester);
+
+        entry.updateValue(0.4);
+        await settle(tester);
+        expect(entry.item.progressState, const FluentBarProgressState.value(0.4));
+
+        await cleanup(tester);
+      });
+    }
+
     testWidgets('when the task could not be stopped the bar follows the progress again', (WidgetTester tester) async {
       await boot(tester);
       final List<FluentBarException> errors = <FluentBarException>[];
@@ -333,7 +361,7 @@ void main() {
       final FluentBarEntry<void> entry = FluentBar.info<void>('Uploading').persistent().withLinearProgress(value: 0.5).show()!;
       await settle(tester);
 
-      entry.cancelProgress(fallbackMessage: 'Paused');
+      entry.cancelProgress(message: 'Paused');
       entry.updateValue(0.2);
       await settle(tester);
 

@@ -9,7 +9,7 @@ class _LiquidGlassBarTheme extends _CupertinoBarTheme {
   @override
   BoxDecoration boxDecoration(BuildContext context, FluentBarType type, FluentBarTheme theme, {FluentBarThemeMode? themeMode}) {
     final bool dark = _dark(context, type, themeMode);
-    final Color baseColor = type.backgroundColor ?? (dark ? CupertinoColors.systemBackground.darkColor : CupertinoColors.systemBackground.color);
+    final Color baseColor = type.backgroundColor ?? (FluentBarColors.systemBackground(dark: dark));
 
     return BoxDecoration(
       gradient: LinearGradient(
@@ -21,19 +21,19 @@ class _LiquidGlassBarTheme extends _CupertinoBarTheme {
         ],
       ),
       borderRadius: theme.borderRadius(context, type, themeMode: themeMode),
-      border: Border.all(color: CupertinoColors.white.withValues(alpha: dark ? 0.2 : 0.4), width: 1.0),
+      border: Border.all(color: FluentBarColors.white.withValues(alpha: dark ? 0.2 : 0.4), width: 1.0),
     );
   }
 
   @override
   BoxDecoration? actionDecoration(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) {
     final bool dark = _dark(context, type, themeMode);
-    final Color greyColor = dark ? CupertinoColors.systemGrey6.darkColor : CupertinoColors.systemGrey6.color;
+    final Color greyColor = FluentBarColors.systemGrey6(dark: dark);
 
     return BoxDecoration(
       color: greyColor.withValues(alpha: 0.4),
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: CupertinoColors.white.withValues(alpha: dark ? 0.15 : 0.2), width: 0.5),
+      border: Border.all(color: FluentBarColors.white.withValues(alpha: dark ? 0.15 : 0.2), width: 0.5),
     );
   }
 
@@ -45,7 +45,7 @@ class _LiquidGlassBarTheme extends _CupertinoBarTheme {
       decoration: BoxDecoration(
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: CupertinoColors.systemGrey.withValues(alpha: dark ? 0.3 : 0.15),
+            color: FluentBarColors.systemGrey.withValues(alpha: dark ? 0.3 : 0.15),
             blurRadius: 24,
             offset: const Offset(0, 8),
             spreadRadius: -2,

@@ -53,14 +53,27 @@ class FluentBarAppearance<T> {
   /// Where the countdown line sits inside the bar.
   final FluentBarTimeoutBarPosition? timeoutBarPosition;
 
+  /// The color of the countdown line; it replaces the color from the type, the config and the theme.
+  final Color? timeoutBarColor;
+
   /// A custom icon.
   final Widget? icon;
 
   /// The size of the icon.
   final double? iconSize;
 
-  /// The color of the icon.
+  /// The color of the icon; it replaces the color from the type, the config and the theme.
   final Color? iconColor;
+
+  /// The style of the title, merged over the style from the theme, the config and the type:
+  /// `TextStyle(color: …)` changes only the color.
+  final TextStyle? titleStyle;
+
+  /// The style of the message, merged over the style from the theme, the config and the type.
+  final TextStyle? messageStyle;
+
+  /// The style of the action label, merged over the style from the theme, the config and the type.
+  final TextStyle? actionStyle;
 
   /// The background color; it also removes a gradient that comes from the theme.
   final Color? backgroundColor;
@@ -72,7 +85,7 @@ class FluentBarAppearance<T> {
   final BoxConstraints? constraints;
 
   /// The size limits of the action button.
-  final BoxConstraints? actionsConstraints;
+  final BoxConstraints? actionConstraints;
 
   /// How the title is aligned.
   final TextAlign? titleTextAlign;
@@ -125,13 +138,18 @@ class FluentBarAppearance<T> {
     this.progressTheme,
     this.entranceAnimation,
     this.timeoutBarPosition,
+    this.timeoutBarColor,
     this.icon,
     this.iconSize,
     this.iconColor,
+    this.titleStyle,
+    this.messageStyle,
+    this.actionStyle,
     this.backgroundColor,
     this.decoration,
     this.constraints,
-    this.actionsConstraints,
+    BoxConstraints? actionConstraints,
+    @Deprecated('Use actionConstraints instead') BoxConstraints? actionsConstraints,
     this.titleTextAlign,
     this.messageTextAlign,
     this.actionTextAlign,
@@ -144,7 +162,11 @@ class FluentBarAppearance<T> {
     this.builder,
     this.transitionBuilder,
     this.customEffectBuilder,
-  });
+  }) : actionConstraints = actionConstraints ?? actionsConstraints;
+
+  /// Deprecated: use [actionConstraints].
+  @Deprecated('Use actionConstraints instead')
+  BoxConstraints? get actionsConstraints => actionConstraints;
 
   /// A copy with the given fields replaced; `null` keeps a field.
   FluentBarAppearance<T> copyWith({
@@ -161,13 +183,18 @@ class FluentBarAppearance<T> {
     FluentBarProgressTheme? progressTheme,
     FluentBarEntranceAnimation? entranceAnimation,
     FluentBarTimeoutBarPosition? timeoutBarPosition,
+    Color? timeoutBarColor,
     Widget? icon,
     double? iconSize,
     Color? iconColor,
+    TextStyle? titleStyle,
+    TextStyle? messageStyle,
+    TextStyle? actionStyle,
     Color? backgroundColor,
     BoxDecoration? decoration,
     BoxConstraints? constraints,
-    BoxConstraints? actionsConstraints,
+    BoxConstraints? actionConstraints,
+    @Deprecated('Use actionConstraints instead') BoxConstraints? actionsConstraints,
     TextAlign? titleTextAlign,
     TextAlign? messageTextAlign,
     TextAlign? actionTextAlign,
@@ -194,13 +221,17 @@ class FluentBarAppearance<T> {
     progressTheme: progressTheme ?? this.progressTheme,
     entranceAnimation: entranceAnimation ?? this.entranceAnimation,
     timeoutBarPosition: timeoutBarPosition ?? this.timeoutBarPosition,
+    timeoutBarColor: timeoutBarColor ?? this.timeoutBarColor,
     icon: icon ?? this.icon,
     iconSize: iconSize ?? this.iconSize,
     iconColor: iconColor ?? this.iconColor,
+    titleStyle: titleStyle ?? this.titleStyle,
+    messageStyle: messageStyle ?? this.messageStyle,
+    actionStyle: actionStyle ?? this.actionStyle,
     backgroundColor: backgroundColor ?? this.backgroundColor,
     decoration: decoration ?? this.decoration,
     constraints: constraints ?? this.constraints,
-    actionsConstraints: actionsConstraints ?? this.actionsConstraints,
+    actionConstraints: actionConstraints ?? actionsConstraints ?? this.actionConstraints,
     titleTextAlign: titleTextAlign ?? this.titleTextAlign,
     messageTextAlign: messageTextAlign ?? this.messageTextAlign,
     actionTextAlign: actionTextAlign ?? this.actionTextAlign,
@@ -233,13 +264,17 @@ class FluentBarAppearance<T> {
           progressTheme == other.progressTheme &&
           entranceAnimation == other.entranceAnimation &&
           timeoutBarPosition == other.timeoutBarPosition &&
+          timeoutBarColor == other.timeoutBarColor &&
           icon == other.icon &&
           iconSize == other.iconSize &&
           iconColor == other.iconColor &&
+          titleStyle == other.titleStyle &&
+          messageStyle == other.messageStyle &&
+          actionStyle == other.actionStyle &&
           backgroundColor == other.backgroundColor &&
           decoration == other.decoration &&
           constraints == other.constraints &&
-          actionsConstraints == other.actionsConstraints &&
+          actionConstraints == other.actionConstraints &&
           titleTextAlign == other.titleTextAlign &&
           messageTextAlign == other.messageTextAlign &&
           actionTextAlign == other.actionTextAlign &&
@@ -265,13 +300,17 @@ class FluentBarAppearance<T> {
     progressTheme,
     entranceAnimation,
     timeoutBarPosition,
+    timeoutBarColor,
     icon,
     iconSize,
     iconColor,
+    titleStyle,
+    messageStyle,
+    actionStyle,
     backgroundColor,
     decoration,
     constraints,
-    actionsConstraints,
+    actionConstraints,
     titleTextAlign,
     messageTextAlign,
     actionTextAlign,

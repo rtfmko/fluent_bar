@@ -28,14 +28,17 @@ class FakeFluentBarController<T> extends Fake implements FluentBarInternalContro
   double? triggeredEffectIntensity;
   Duration? triggeredEffectDuration;
 
+  final List<(String, num?, Duration?, bool)> effects = <(String, num?, Duration?, bool)>[];
+
   FluentBarProgressState? updatedProgress;
   String? cancelFallbackMessage;
+  bool? cancelDismiss;
 
   String? updatedTitle;
   String? updatedMessage;
   T? updatedPayload;
 
-  FluentBarActions<T>? updatedActions;
+  FluentBarAction<T>? updatedActions;
 
   @override
   void pause() => isPaused = true;
@@ -61,29 +64,34 @@ class FakeFluentBarController<T> extends Fake implements FluentBarInternalContro
   @override
   void shake({double intensity = 8.0, Duration duration = const Duration(milliseconds: 400), bool repeat = false}) {
     shakeIntensity = intensity;
+    effects.add(('shake', intensity, duration, repeat));
   }
 
   @override
   void bounce({double scale = 0.1, Duration duration = const Duration(milliseconds: 400), bool repeat = false}) {
     bounceScale = scale;
+    effects.add(('bounce', scale, duration, repeat));
   }
 
   @override
   void pulse({double scale = 1.05, Duration duration = const Duration(milliseconds: 600), bool repeat = false}) {
     pulseScale = scale;
     pulseDuration = duration;
+    effects.add(('pulse', scale, duration, repeat));
   }
 
   @override
   void heartbeat({double scale = 1.15, Duration duration = const Duration(milliseconds: 800), bool repeat = false}) {
     heartbeatScale = scale;
     heartbeatDuration = duration;
+    effects.add(('heartbeat', scale, duration, repeat));
   }
 
   @override
   void customEffect({double intensity = 1.0, Duration duration = const Duration(milliseconds: 500), bool repeat = false}) {
     customEffectIntensity = intensity;
     customEffectDuration = duration;
+    effects.add(('customEffect', intensity, duration, repeat));
   }
 
   @override
@@ -91,6 +99,7 @@ class FakeFluentBarController<T> extends Fake implements FluentBarInternalContro
     triggeredEffectType = type;
     triggeredEffectIntensity = intensity;
     triggeredEffectDuration = duration;
+    effects.add((type.name, intensity, duration, repeat));
   }
 
   @override
@@ -99,8 +108,9 @@ class FakeFluentBarController<T> extends Fake implements FluentBarInternalContro
   }
 
   @override
-  void cancelProgress({String? fallbackMessage, FluentBarType? fallbackType, bool dismiss = false}) {
-    cancelFallbackMessage = fallbackMessage;
+  void cancelProgress({String? message, String? title, FluentBarType? type, String? fallbackMessage, FluentBarType? fallbackType, bool dismiss = false}) {
+    cancelFallbackMessage = message;
+    cancelDismiss = dismiss;
   }
 
   @override
@@ -111,7 +121,7 @@ class FakeFluentBarController<T> extends Fake implements FluentBarInternalContro
   }
 
   @override
-  void updateActions(FluentBarActions<T>? actions) {
+  void updateAction(FluentBarAction<T>? actions) {
     updatedActions = actions;
   }
 }
@@ -196,6 +206,29 @@ void main() {
       expect(fakeController.triggeredEffectDuration, const Duration(milliseconds: 100));
     });
 
+    test('a shortcut called without arguments passes the defaults of the controller', () {
+      entry
+        ..shake()
+        ..bounce()
+        ..pulse()
+        ..heartbeat()
+        ..customEffect()
+        ..triggerEffect(FluentBarEffect.pulse)
+        ..updateDuration(const Duration(seconds: 3))
+        ..cancelProgress();
+
+      expect(fakeController.effects, <(String, num?, Duration?, bool)>[
+        ('shake', 8.0, const Duration(milliseconds: 400), false),
+        ('bounce', 0.1, const Duration(milliseconds: 400), false),
+        ('pulse', 1.05, const Duration(milliseconds: 600), false),
+        ('heartbeat', 1.15, const Duration(milliseconds: 800), false),
+        ('customEffect', 1.0, const Duration(milliseconds: 500), false),
+        ('pulse', null, null, false),
+      ]);
+      expect(fakeController.resetTimer, isFalse);
+      expect(fakeController.cancelDismiss, isFalse);
+    });
+
     test('updateDuration, addDuration and subtractDuration delegate to the controller', () {
       entry.updateDuration(const Duration(seconds: 4), resetTimer: true);
       expect(fakeController.newDuration, const Duration(seconds: 4));
@@ -225,7 +258,7 @@ void main() {
     });
 
     test('cancelProgress delegates correctly', () {
-      entry.cancelProgress(fallbackMessage: 'Canceled');
+      entry.cancelProgress(message: 'Canceled');
       expect(fakeController.cancelFallbackMessage, 'Canceled');
     });
 
@@ -235,71 +268,58 @@ void main() {
       expect(fakeController.updatedMessage, 'New Message');
     });
 
-    test('updateActions delegates correctly', () {
-      const FluentBarActions<void> actions = FluentBarActions<void>();
-      entry.updateActions(actions);
+    test('updateAction delegates correctly', () {
+      const FluentBarAction<void> actions = FluentBarAction<void>();
+      entry.updateAction(actions);
       expect(fakeController.updatedActions, actions);
     });
   });
 
-  group('FluentBarItemExt & Entry show/force Extensions Tests', () {
-    testWidgets('FluentBarItemExt show and force call FluentBar static methods correctly', (WidgetTester tester) async {
+  group('show and force', () {
+    Future<FluentBarEntry<void>> boot(WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
           navigatorObservers: <NavigatorObserver>[FluentBarObserver.instance],
           home: const Scaffold(body: SizedBox()),
         ),
       );
-
-      final FluentBarItem<void> item = FluentBarItem<void>(message: 'Item Extension Test', type: FluentBarType.info);
-
-      final FluentBarEntry<void>? entryFromItemShow = item.show();
-      await tester.pump();
-
-      expect(entryFromItemShow, isNotNull);
-      expect(find.text('Item Extension Test'), findsOneWidget);
-
-      entryFromItemShow?.close();
+      final FluentBarEntry<void> front = FluentBar.info<void>('front').persistent().show()!;
       await tester.pumpAndSettle();
+      return front;
+    }
 
-      final FluentBarEntry<void>? entryFromItemForce = item.force();
-      await tester.pump();
+    testWidgets('a shown draft waits for the bar on screen, a forced one replaces it', (WidgetTester tester) async {
+      final FluentBarEntry<void> front = await boot(tester);
 
-      expect(entryFromItemForce, isNotNull);
-      expect(find.text('Item Extension Test'), findsOneWidget);
+      final FluentBarEntry<void> waiting = FluentBar.info<void>('waiting').persistent().show()!;
+      await tester.pumpAndSettle();
+      expect(find.text('waiting'), findsNothing);
+      expect(FluentBar.topQueue, <FluentBarEntry<dynamic>>[waiting]);
 
-      entryFromItemForce?.close();
+      final FluentBarEntry<void> forced = FluentBar.info<void>('forced').persistent().force()!;
+      await tester.pumpAndSettle();
+      expect(find.text('forced'), findsOneWidget);
+      expect(find.text('front'), findsNothing);
+      expect(FluentBar.topActiveItem, same(forced));
+      expect(front.controller.stateNotifier.value.isDismissed, isTrue);
+      expect(FluentBar.topQueue, <FluentBarEntry<dynamic>>[waiting]);
+
+      await FluentBar.closeAll(skipAnimation: true);
       await tester.pumpAndSettle();
     });
 
-    testWidgets('FluentBarEntryActionsX show and force delegate to FluentBarManager correctly', (WidgetTester tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          navigatorObservers: <NavigatorObserver>[FluentBarObserver.instance],
-          home: const Scaffold(body: SizedBox()),
-        ),
-      );
-
-      final FluentBarEntry<void> entry = FluentBarEntry<void>(
-        item: FluentBarItem<void>(message: 'Entry Extension Test', type: FluentBarType.info),
-      );
-
-      final FluentBarEntry<void>? shownEntry = entry.show();
-      await tester.pump();
-
-      expect(shownEntry, isNotNull);
-      expect(find.text('Entry Extension Test'), findsOneWidget);
-
-      shownEntry?.close();
+    testWidgets('a waiting entry is brought forward with force', (WidgetTester tester) async {
+      final FluentBarEntry<void> front = await boot(tester);
+      final FluentBarEntry<void> waiting = FluentBar.info<void>('waiting').persistent().show()!;
       await tester.pumpAndSettle();
 
-      final FluentBarEntry<void> forcedEntry = entry.force();
-      await tester.pump();
+      expect(waiting.force(), same(waiting));
+      await tester.pumpAndSettle();
+      expect(FluentBar.topActiveItem, same(waiting));
+      expect(FluentBar.topQueue, isEmpty);
+      expect(front.controller.stateNotifier.value.isDismissed, isTrue);
 
-      expect(forcedEntry, isNotNull);
-      expect(find.text('Entry Extension Test'), findsOneWidget);
-
-      forcedEntry.close();
+      await FluentBar.closeAll(skipAnimation: true);
       await tester.pumpAndSettle();
     });
   });

@@ -107,7 +107,7 @@ void main() {
     'closeActive': FluentBar.closeActive,
     'closeAll': FluentBar.closeAll,
     'clearQueue': FluentBar.clearQueue,
-    'dismissAndClear': FluentBar.dismissAndClear,
+    'closeAll without animation': () => unawaited(FluentBar.closeAll(skipAnimation: true)),
     'update': () => visible.update(title: 'New title', message: 'New message'),
     'updateContent with a type': () => visible.controller.updateContent(type: FluentBarType.error),
     'updateValue': () => visible.updateValue(0.7),
@@ -132,7 +132,7 @@ void main() {
     'shake': () => visible.shake(),
     'force a queued bar': () => FluentBar.forceQueued(id: 'queued'),
     'force': () => FluentBar.force<void>(FluentBar.error<void>('Forced')),
-    'setPriority': () => FluentBar.setPriority(id: 'queued', newPriority: FluentBarPriority.critical),
+    'setPriority': () => FluentBar.setPriority(id: 'queued', priority: FluentBarPriority.critical),
     'queued.update': () => queued.update(message: 'Changed while waiting'),
   };
 

@@ -192,7 +192,7 @@ void main() {
       expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
       await settle(tester);
 
-      FluentBar.dismissAndClear();
+      unawaited(FluentBar.closeAll(skipAnimation: true));
       turnOnReduceMotion(tester);
       await settle(tester);
       final FluentBarEntry<void> calm = FluentBar.info<void>('Calm').withId('b').persistent().show()!;
@@ -280,7 +280,7 @@ void main() {
       expect(backgroundOf(tester, 'Message'), const Color(0xFF263238));
 
       for (final FluentBarTheme theme in <FluentBarTheme>[FluentBarTheme.material, const _ColorlessTheme(), FluentBarTheme.minimal, const _ColorlessTheme()]) {
-        entry.controller.updateAppearance(entry.item.appearance.copyWith(theme: theme));
+        entry.controller.patchAppearance((FluentBarAppearance<void> current) => entry.item.appearance.copyWith(theme: theme));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
         expect(tester.takeException(), isNull);
@@ -298,8 +298,10 @@ void main() {
       await settle(tester);
       expect(tester.widget<Container>(ancestorOf('Toast', Container).first).constraints!.maxWidth, 320);
 
-      toast.controller.updateAppearance(toast.item.appearance.copyWith(constraints: const BoxConstraints()));
-      withAction.controller.updateAppearance(withAction.item.appearance.copyWith(actionsConstraints: const BoxConstraints(), constraints: const BoxConstraints(minWidth: 200)));
+      toast.controller.patchAppearance((FluentBarAppearance<void> current) => toast.item.appearance.copyWith(constraints: const BoxConstraints()));
+      withAction.controller.patchAppearance(
+        (FluentBarAppearance<void> current) => withAction.item.appearance.copyWith(actionConstraints: const BoxConstraints(), constraints: const BoxConstraints(minWidth: 200)),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
@@ -317,7 +319,7 @@ void main() {
 
       BoxDecoration shown() => tester.widget<Container>(ancestorOf('Decorated', Container).first).decoration! as BoxDecoration;
       Future<void> apply(BoxDecoration decoration) async {
-        entry.controller.updateAppearance(entry.item.appearance.copyWith(decoration: decoration));
+        entry.controller.patchAppearance((FluentBarAppearance<void> current) => entry.item.appearance.copyWith(decoration: decoration));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
         expect(tester.takeException(), isNull);
@@ -477,7 +479,7 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
     }
 
-    double shown(WidgetTester tester) => tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value!;
+    double shown(WidgetTester tester) => tester.widget<FluentBarLineIndicator>(find.byType(FluentBarLineIndicator)).value!;
 
     Future<void> expectJump(WidgetTester tester, double to, Duration expected) async {
       progress.value = FluentBarProgressState.value(to);
@@ -542,7 +544,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 2));
       await tester.pump();
-      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.byType(FluentBarLineIndicator), findsNothing);
 
       progress.value = const FluentBarProgressState.value(0.2);
       await tester.pump();

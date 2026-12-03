@@ -188,7 +188,7 @@ void main() {
       final SemanticsHandle handle = tester.ensureSemantics();
       await boot(
         tester,
-        config: const FluentBarConfig(defaultTransitionDuration: Duration.zero, progressTheme: FluentBarProgressTheme(announceUpdates: true)),
+        config: const FluentBarConfig(defaultTransitionDuration: Duration.zero, defaultProgressTheme: FluentBarProgressTheme(announceUpdates: true)),
       );
       FluentBar.info<void>('Uploading').withLinearProgress(value: 0.42, showText: true).show();
       await settle(tester);

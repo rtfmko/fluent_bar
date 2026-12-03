@@ -229,10 +229,8 @@ void main() {
     testWidgets('a leaving action keeps its state while it fades out', (WidgetTester tester) async {
       await boot(tester);
       _probeInits = 0;
-      final FluentBarActions<void> actions = FluentBarActions<void>(
-        builder: (BuildContext context, FluentBarController<void> controller, FluentBarType type, FluentBarThemeMode mode) => const _Probe(),
-      );
-      final FluentBarEntry<void> entry = FluentBar.info<void>('With an action').persistent().copyWith(actions: actions).show()!;
+      final FluentBarAction<void> actions = FluentBarAction<void>(builder: (BuildContext context, FluentBarController<void> controller, FluentBarType type, FluentBarThemeMode mode) => const _Probe());
+      final FluentBarEntry<void> entry = FluentBar.info<void>('With an action').persistent().copyWith(action: actions).show()!;
       await settle(tester);
       expect(_probeInits, 1);
 
@@ -319,7 +317,7 @@ void main() {
       await settle(tester);
 
       final List<bool> hadButton = <bool>[];
-      void onItem() => hadButton.add(entry.controller.itemNotifier.value.actions != null);
+      void onItem() => hadButton.add(entry.controller.itemNotifier.value.action != null);
       entry.controller.itemNotifier.addListener(onItem);
 
       FluentBar.info<void>('Done').withId('job').withLinearProgress(value: 1).show();
@@ -346,7 +344,7 @@ void main() {
 
       expect(cancels, 1);
       expect(entry.item.message, 'Not sent');
-      expect(entry.item.actions, isNull);
+      expect(entry.item.action, isNull);
       expect(events, isNot(contains(FluentBarAnalyticsEvent.progressCanceled)));
 
       entry.updateValue(0.3);

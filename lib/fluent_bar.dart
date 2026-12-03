@@ -16,6 +16,7 @@ export 'src/interfaces/interfaces.dart';
 export 'src/models/fluent_bar_models.dart';
 export 'src/models/fluent_item_helpers/fluent_item_helpers.dart';
 export 'src/strategies/strategies.dart';
+export 'src/widgets/fluent_bar_app_theme_provider.dart' hide FluentBarInheritedAppTheme;
 export 'src/widgets/fluent_bar_bottom_inset.dart';
 export 'src/widgets/fluent_bar_close_button.dart';
 export 'src/widgets/fluent_bar_owner.dart';

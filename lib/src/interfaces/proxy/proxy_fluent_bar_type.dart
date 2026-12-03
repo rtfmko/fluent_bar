@@ -18,6 +18,10 @@ class _ProxyFluentBarType extends FluentBarType {
   final FluentBarThemeMode? overriddenThemeMode;
   final Color? overriddenBackgroundColor;
   final Color? overriddenTimeoutBarColor;
+  final Color? overriddenIconColor;
+  final TextStyle? overriddenTitleStyle;
+  final TextStyle? overriddenMessageStyle;
+  final TextStyle? overriddenActionStyle;
   final Duration? overriddenDuration;
   final Duration? overriddenTransitionDuration;
   final Duration? overriddenReverseTransitionDuration;
@@ -59,6 +63,10 @@ class _ProxyFluentBarType extends FluentBarType {
     this.overriddenThemeMode,
     this.overriddenBackgroundColor,
     this.overriddenTimeoutBarColor,
+    this.overriddenIconColor,
+    this.overriddenTitleStyle,
+    this.overriddenMessageStyle,
+    this.overriddenActionStyle,
     this.overriddenDuration,
     this.overriddenTransitionDuration,
     this.overriddenReverseTransitionDuration,
@@ -136,6 +144,20 @@ class _ProxyFluentBarType extends FluentBarType {
 
   @override
   Color? get timeoutBarColor => overriddenTimeoutBarColor ?? baseType.timeoutBarColor;
+
+  @override
+  Color? get iconColor => overriddenIconColor ?? baseType.iconColor;
+
+  @override
+  TextStyle? get titleStyle => _merge(baseType.titleStyle, overriddenTitleStyle);
+
+  @override
+  TextStyle? get messageStyle => _merge(baseType.messageStyle, overriddenMessageStyle);
+
+  @override
+  TextStyle? get actionStyle => _merge(baseType.actionStyle, overriddenActionStyle);
+
+  static TextStyle? _merge(TextStyle? base, TextStyle? override) => base == null ? override : base.merge(override);
 
   @override
   Duration? get duration => overriddenDuration ?? baseType.duration;

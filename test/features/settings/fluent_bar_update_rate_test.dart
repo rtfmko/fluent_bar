@@ -9,6 +9,8 @@ void main() {
 
       expect(rateZero.interval.inMilliseconds, 5);
       expect(rateNegative.interval.inMilliseconds, 5);
+      expect(FluentBarUpdateRate(const Duration(milliseconds: 2)).interval.inMilliseconds, 5);
+      expect(FluentBarUpdateRate(const Duration(milliseconds: 6)).interval.inMilliseconds, 6);
     });
 
     test('should clamp intervals above maximum to 1000 milliseconds', () {

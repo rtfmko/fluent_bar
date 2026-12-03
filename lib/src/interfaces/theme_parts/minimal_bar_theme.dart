@@ -13,7 +13,7 @@ class _MinimalBarTheme extends FluentBarTheme {
     return BoxDecoration(
       color: theme.backgroundColor(context, type, themeMode: themeMode),
       borderRadius: theme.borderRadius(context, type, themeMode: themeMode),
-      border: Border.all(color: dark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.08), width: 1.0),
+      border: Border.all(color: dark ? FluentBarColors.white.withValues(alpha: 0.1) : FluentBarColors.black.withValues(alpha: 0.08), width: 1.0),
     );
   }
 
@@ -28,19 +28,19 @@ class _MinimalBarTheme extends FluentBarTheme {
   @override
   TextStyle titleStyle(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) {
     final bool dark = _dark(context, type, themeMode);
-    return TextStyle(color: dark ? Colors.white : Colors.black87, fontWeight: FontWeight.w600, fontSize: 13);
+    return TextStyle(color: dark ? FluentBarColors.white : FluentBarColors.black87, fontWeight: FontWeight.w600, fontSize: 13);
   }
 
   @override
   TextStyle messageStyle(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) {
     final bool dark = _dark(context, type, themeMode);
-    return TextStyle(color: dark ? Colors.white70 : Colors.black54, fontSize: 12);
+    return TextStyle(color: dark ? FluentBarColors.white70 : FluentBarColors.black54, fontSize: 12);
   }
 
   @override
   TextStyle actionStyle(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) {
     final bool dark = _dark(context, type, themeMode);
-    return TextStyle(color: dark ? Colors.white : Colors.black, fontWeight: FontWeight.w600, fontSize: 12);
+    return TextStyle(color: dark ? FluentBarColors.white : FluentBarColors.black, fontWeight: FontWeight.w600, fontSize: 12);
   }
 
   @override

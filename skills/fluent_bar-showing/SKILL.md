@@ -3,7 +3,7 @@ name: fluent_bar-showing
 description: Use when showing, updating, finding or closing a fluent_bar notification (snackbar, toast, banner, loading bar), adding an action or close button, or waiting for a bar to end.
 ---
 
-Version: 1.1.0
+Version: 1.2.0
 
 # Show and change bars
 
@@ -18,7 +18,7 @@ Version: 1.1.0
 7. Do not wrap `show()` in try/catch. Callbacks are guarded.
 8. `show` returns `null` only when the bar was dropped (the queue is full).
 9. An omitted or `null` argument keeps a value. To remove one, use `clearTitle: true`, `removeAction()` or `makePersistent()`.
-10. To change one setting of a shown bar use `patchBehavior` or `patchAppearance`. `updateBehavior` and `updateAppearance` replace the whole object.
+10. To change one setting of a shown bar use `patchBehavior` or `patchAppearance` and return a copy of the given object; a new object replaces all the settings.
 11. Use the getters of enums (`state.isOnScreen`, `reason.isByUser`) instead of `==`.
 
 ## Show
@@ -127,7 +127,7 @@ A bar is a live region and is read out when it appears or when its text changes.
 
 ## More
 
-- [Showing a bar](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/showing.md)
-- [Changing a bar after it is shown](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/live-bars.md)
-- [Every per-bar option](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/options.md)
-- [Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/troubleshooting.md)
+- [Showing a bar](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/showing.md)
+- [Changing a bar after it is shown](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/live-bars.md)
+- [Every per-bar option](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/options.md)
+- [Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/troubleshooting.md)

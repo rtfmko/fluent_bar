@@ -1,13 +1,13 @@
 # fluent_bar: guide for AI assistants
 
 Version 2.0 will publish a list of guarantees: what the library promises whatever the app does.
-Version 1.1.0 meets them in part, so rely on the behaviour described in these files.
+Version 1.2.0 meets them in part, so rely on the behaviour described in these files.
 
 This file is written for an AI coding assistant. Read it in full, then open only the file in
 `doc/ai/` that your task needs. Everything here matches the public API of the package; when in
 doubt, read the source in `lib/src/` rather than guessing.
 
-- Version: 1.1.0. The installed version is in the `pubspec.lock` of the app (entry `fluent_bar:`,
+- Version: 1.2.0. The installed version is in the `pubspec.lock` of the app (entry `fluent_bar:`,
   field `version`). If the versions differ, make sure you are reading `AI_GUIDE.md` from the root of
   the installed package (the path from `.dart_tool/package_config.json`) and use that one; if you
   already are, `pubspec.lock` changed without `flutter pub get`, so tell the user to run it. Do not
@@ -66,9 +66,9 @@ The package also ships Agent Skills in `skills/`, built from this guide: `fluent
    `.fraction(5, 3)`) is ignored and reported as an `invalidCall` warning; clamp first. (`withLinearProgress(value:)` clamps for you.)
 10. **A bar with unfinished progress never times out.** Finish it with `completeProgress`,
     `failProgress` or `cancelProgress`; then the normal countdown starts.
-11. **`copyWith(appearance: …)` / `copyWith(behavior: …)` and `updateAppearance` / `updateBehavior`
-    replace the whole object.** To change one setting use a `.with…()` method on a draft and
-    `patchAppearance` / `patchBehavior` on a shown bar. `null` never removes a value: use the
+11. **`copyWith(appearance: …)` / `copyWith(behavior: …)` replace the whole object.** To change one
+    setting use a `.with…()` method on a draft and `patchAppearance` / `patchBehavior` on a shown bar,
+    and return a copy of the object they give. `null` never removes a value: use the
     `clear…` flags, `removeAction()` or `makePersistent()`.
 12. Do not import from `package:fluent_bar/src/…` in application code.
 13. **Use the getters of the enums instead of comparing values.** A state, an analytics event,

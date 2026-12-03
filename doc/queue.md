@@ -1,10 +1,10 @@
 # Queue and duplicates
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/README.md)
 
 ## Regions and the queue
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/queue.gif" width="300" alt="Five bars shown one after another"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.2.0/doc/media/queue.gif" width="300" alt="Five bars shown one after another"></p>
 
 The screen has **two regions**, and each one shows **one bar at a time** and keeps its own queue:
 
@@ -50,7 +50,7 @@ What to expect:
   is requested; a waiting bar has no countdown yet.
 - Bars requested before the overlay exists (for example in `main()`) wait and appear later.
 
-**Other strategies**, set with `defaultQueueStrategy`: `FluentBarFifoQueueStrategy` (in the order of
+**Other strategies**, set with `queueStrategy`: `FluentBarFifoQueueStrategy` (in the order of
 requests, priorities ignored, forced bars first), `FluentBarLifoQueueStrategy` (newest first), or your own:
 
 ```dart
@@ -63,7 +63,7 @@ class NewestFirstStrategy extends FluentBarQueueStrategy {
     required List<FluentBarEntry<dynamic>> queue,
     required FluentBarEntry<dynamic> incoming,
     required FluentBarConfig config,
-  }) => FluentBarQueueOperationResult(queue: [incoming, ...queue].take(config.maxQueueLength).toList(), shouldForce: incoming.isForce);
+  }) => FluentBarQueueOperationResult(queue: [incoming, ...queue].take(config.maxQueueLength).toList(), shouldForce: incoming.isForced);
 
   // Returns the bar to show next and the rest of the queue.
   @override
@@ -73,11 +73,11 @@ class NewestFirstStrategy extends FluentBarQueueStrategy {
   }) => queue.isEmpty ? (null, queue) : (queue.first, queue.sublist(1));
 }
 
-FluentBar.patchConfig((config) => config.copyWith(defaultQueueStrategy: const NewestFirstStrategy()));
+FluentBar.patchConfig((config) => config.copyWith(queueStrategy: const NewestFirstStrategy()));
 ```
 
 Look into the queue or change it: `FluentBar.activeItems`, `allQueue`, `allQueueLengthNotifier`,
-`FluentBar.setPriority(id: …, newPriority: …)`, `FluentBar.forceQueued(id: …)`,
+`FluentBar.setPriority(id: …, priority: …)`, `FluentBar.forceQueued(id: …)`,
 `FluentBar.clearQueue()`.
 
 > **Demo:** [Queue & duplicates → Queue settings](https://rtfmko.github.io/fluent_bar/#/queue/settings) (`queue/settings`) · [Queue & duplicates → Fill the queue](https://rtfmko.github.io/fluent_bar/#/queue/fill) (`queue/fill`) · [Queue & duplicates → Jump the queue](https://rtfmko.github.io/fluent_bar/#/queue/jump) (`queue/jump`) · [Monitor → Queues right now](https://rtfmko.github.io/fluent_bar/#/monitor/queues) (`monitor/queues`)<br>
@@ -160,7 +160,7 @@ FluentBar.info<void>('I booked a table').withTitle('Alex').withMeta({'chat': 'al
 
 ## Bars of one screen
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/tags.gif" width="300" alt="Three checkout bars disappear when the checkout panel leaves the screen"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.2.0/doc/media/tags.gif" width="300" alt="Three checkout bars disappear when the checkout panel leaves the screen"></p>
 
 Bars live above every screen, so a bar outlives the screen that showed it. Usually that is the
 point: "Saved" should still be there after the form closes. A bar that makes sense only on its

@@ -3,7 +3,7 @@ import 'package:fluent_bar/src/internal.dart';
 /// Shows the most recently requested bar first.
 ///
 /// ```dart
-/// FluentBar.patchConfig((config) => config.copyWith(defaultQueueStrategy: const FluentBarLifoQueueStrategy()));
+/// FluentBar.patchConfig((config) => config.copyWith(queueStrategy: const FluentBarLifoQueueStrategy()));
 /// ```
 class FluentBarLifoQueueStrategy implements FluentBarQueueStrategy {
   /// Creates the strategy.
@@ -15,7 +15,7 @@ class FluentBarLifoQueueStrategy implements FluentBarQueueStrategy {
 
     mutableQueue.insert(0, incoming);
 
-    return FluentBarQueueOperationResult(queue: mutableQueue, shouldForce: incoming.isForce);
+    return FluentBarQueueOperationResult(queue: mutableQueue, shouldForce: incoming.isForced);
   }
 
   @override

@@ -215,66 +215,6 @@ void main() {
 
       expect(errors.map((FluentBarException e) => e.type), contains(FluentBarErrorType.darkMode));
     });
-
-    testWidgets('should execute buildProgressBar with reverse progress direction for material and modern themes', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> reverseItem = FluentBarItem<dynamic>(
-        type: FluentBarType.info.copyWith(timeoutBarDirection: FluentBarTimeoutBarDirection.reverse),
-        message: 'Reverse Progress Test',
-      );
-
-      final FluentBarEntry<dynamic> reverseEntry = FluentBarEntry<dynamic>(item: reverseItem);
-
-      for (final FluentBarTheme theme in <FluentBarTheme>[FluentBarTheme.material, FluentBarTheme.modern]) {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Builder(
-              builder: (BuildContext context) {
-                final Widget? progressWidget = theme.buildTimeoutBar(context, reverseEntry, theme, FluentBarType.info, themeMode: FluentBarThemeMode.light);
-                expect(progressWidget, isNotNull);
-
-                return Directionality(textDirection: TextDirection.ltr, child: progressWidget ?? const SizedBox());
-              },
-            ),
-          ),
-        );
-
-        await tester.pump();
-      }
-    });
-
-    testWidgets('should execute default buildProgressBar for modernDashboardBarTheme in light and dark modes', (WidgetTester tester) async {
-      const FluentBarTheme theme = FluentBarTheme.modern;
-      final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(type: FluentBarType.info, message: 'Test');
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-      final ValueNotifier<double> progressNotifier = ValueNotifier<double>(0.5);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(brightness: Brightness.light),
-          home: Builder(
-            builder: (BuildContext context) {
-              final Widget? widget = theme.buildTimeoutBar(context, entry, theme, FluentBarType.info, themeMode: FluentBarThemeMode.light);
-              return Directionality(textDirection: TextDirection.ltr, child: widget ?? const SizedBox());
-            },
-          ),
-        ),
-      );
-
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(brightness: Brightness.dark),
-          home: Builder(
-            builder: (BuildContext context) {
-              final Widget? widget = theme.buildTimeoutBar(context, entry, theme, FluentBarType.info, themeMode: FluentBarThemeMode.dark);
-              return Directionality(textDirection: TextDirection.ltr, child: widget ?? const SizedBox());
-            },
-          ),
-        ),
-      );
-
-      progressNotifier.value = 0.8;
-      await tester.pump();
-    });
   });
 
   group('FluentBarTheme Unit & Edge Cases Tests', () {

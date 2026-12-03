@@ -76,6 +76,18 @@ class _SafeFluentBarType extends FluentBarType {
   Color? get timeoutBarColor => _read('timeoutBarColor', (FluentBarType t) => t.timeoutBarColor);
 
   @override
+  Color? get iconColor => _read('iconColor', (FluentBarType t) => t.iconColor);
+
+  @override
+  TextStyle? get titleStyle => _read('titleStyle', (FluentBarType t) => t.titleStyle);
+
+  @override
+  TextStyle? get messageStyle => _read('messageStyle', (FluentBarType t) => t.messageStyle);
+
+  @override
+  TextStyle? get actionStyle => _read('actionStyle', (FluentBarType t) => t.actionStyle);
+
+  @override
   Duration? get duration => _read('duration', (FluentBarType t) => t.duration);
 
   @override

@@ -5,7 +5,7 @@ A showcase app for the `fluent_bar` package. Every screen covers one topic and s
 | Screen | Code | What it shows |
 |---|---|---|
 | Quick start | `start` | One-liners (`showSuccess`, `showError`...), presets (`snack`, `toast`, `banner`, `loading`), recipes, the `.with...()` chain, typed payload, closing bars |
-| Progress & futures | `progress` | Linear / circular progress, text effects, three ways to update, complete / fail / cancel, a Cancel button, fail and retry, downloads in bytes, `FluentBar.future` |
+| Progress & futures | `progress` | Linear / circular progress, text effects, three ways to update, complete / fail / cancel, a Cancel button, fail and retry, downloads in bytes, `showFuture` |
 | Behavior & gestures | `behavior` | Positions, `FluentBarTopInset` / `FluentBarBottomInset`, live relocation, pause on touch, the close button, actions with loaders, screen readers, controlling a live bar, attention effects |
 | Queue & duplicates | `queue` | Queue strategies (incl. a custom one), priorities, forcing, duplicate policies, tags and `FluentBarOwner`, live view of both queues |
 | Overriding settings | `overrides` | "Who wins?": one setting on three levels (the bar, its type, the config) with the winner highlighted, and where to put a setting |

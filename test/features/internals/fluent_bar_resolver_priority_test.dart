@@ -86,7 +86,7 @@ void main() {
       expectPriority<bool>(
         localEntry: entryOf(type: type, appearance: const FluentBarAppearance<void>(showIcon: true)),
         type: type,
-        config: const FluentBarConfig(defaultShowIcons: true),
+        config: const FluentBarConfig(defaultShowIcon: true),
         resolve: (FluentBarEntry<void> e, FluentBarConfig c) => e.resolveShowIcon(c),
         local: true,
         fromType: false,
@@ -136,7 +136,7 @@ void main() {
     });
 
     test('position', () {
-      final FluentBarType type = FluentBarType.info.copyWith(position: FluentBarPosition.left);
+      final FluentBarType type = FluentBarType.info.copyWith(position: FluentBarPosition.centerLeft);
       expectPriority<FluentBarPosition>(
         localEntry: entryOf(
           type: type,
@@ -146,7 +146,7 @@ void main() {
         config: const FluentBarConfig(defaultPosition: FluentBarPosition.bottom),
         resolve: (FluentBarEntry<void> e, FluentBarConfig c) => e.resolvePosition(c),
         local: FluentBarPosition.center,
-        fromType: FluentBarPosition.left,
+        fromType: FluentBarPosition.centerLeft,
         global: FluentBarPosition.bottom,
       );
     });
@@ -260,7 +260,7 @@ void main() {
           appearance: const FluentBarAppearance<void>(progressTheme: localTheme),
         ),
         type: type,
-        config: const FluentBarConfig(progressTheme: globalTheme),
+        config: const FluentBarConfig(defaultProgressTheme: globalTheme),
         resolve: (FluentBarEntry<void> e, FluentBarConfig c) => e.resolveProgressTheme(c),
         local: localTheme,
         fromType: typeTheme,
@@ -312,7 +312,7 @@ void main() {
       expect(
         entryOf(
           type: type,
-          callbacks: FluentBarCallbacks<void>(haptic: localCallback),
+          callbacks: FluentBarCallbacks<void>(customHaptic: localCallback),
         ).resolveHapticCallback(config),
         localCallback,
       );
@@ -334,7 +334,7 @@ void main() {
 
       FluentBarItem<void> item({FluentBarBehavior? behavior, FluentBarCallbacks<void>? callbacks}) => FluentBarItem<void>(message: 'Test', type: type, behavior: behavior, callbacks: callbacks);
 
-      expect(item(callbacks: FluentBarCallbacks<void>(progressCompletedHaptic: localCallback)).resolveProgressCompletedHapticCallback(config), localCallback);
+      expect(item(callbacks: FluentBarCallbacks<void>(customProgressCompletedHaptic: localCallback)).resolveProgressCompletedHapticCallback(config), localCallback);
       final FluentBarItem<void> localType = item(behavior: const FluentBarBehavior(progressCompletedHaptic: FluentBarHapticType.light));
       expect(localType.resolveProgressCompletedHapticCallback(config), typeCallback);
       expect(localType.resolveProgressCompletedHaptic(config), FluentBarHapticType.light);
@@ -466,7 +466,7 @@ void main() {
 
       String? resolved(FluentBarEntry<void> entry, FluentBarConfig config) => textOf(entry.resolveProgressBuilder(config)?.call(context, notifier));
 
-      final FluentBarConfig fullConfig = FluentBarConfig(progressTheme: FluentBarProgressTheme(progressBuilder: builderOf('config')));
+      final FluentBarConfig fullConfig = FluentBarConfig(defaultProgressTheme: FluentBarProgressTheme(progressBuilder: builderOf('config')));
       final FluentBarType fullType = FluentBarType.info.copyWith(progressTheme: FluentBarProgressTheme(progressBuilder: builderOf('type')));
 
       final FluentBarEntry<void> local = entryOf(
@@ -559,15 +559,15 @@ void main() {
       );
       expect(directional.resolveBorderRadius(context, theme, mode, config), const BorderRadius.only(topLeft: Radius.circular(7)));
 
-      const FluentBarActions<void> plainActions = FluentBarActions<void>(label: 'OK');
+      const FluentBarAction<void> plainActions = FluentBarAction<void>(label: 'OK');
       expect(plainActions.resolveActionMaxLines(context, theme, FluentBarType.info, themeMode: mode), 4);
       expect(plainActions.resolveActionOverflow(context, theme, FluentBarType.info, themeMode: mode), TextOverflow.fade);
 
-      const FluentBarActions<void> localActions = FluentBarActions<void>(label: 'OK', maxActionLines: 2, actionOverflow: TextOverflow.clip, actionLoaderColor: Colors.teal);
+      const FluentBarAction<void> localActions = FluentBarAction<void>(label: 'OK', maxLines: 2, overflow: TextOverflow.clip, loaderColor: Colors.teal);
       expect(localActions.resolveActionMaxLines(context, theme, FluentBarType.info, themeMode: mode), 2);
       expect(localActions.resolveActionOverflow(context, theme, FluentBarType.info, themeMode: mode), TextOverflow.clip);
 
-      FluentBarItem<void> itemWith(FluentBarActions<void> actions) => FluentBarItem<void>(message: 'Test', type: FluentBarType.info, actions: actions);
+      FluentBarItem<void> itemWith(FluentBarAction<void> actions) => FluentBarItem<void>(message: 'Test', type: FluentBarType.info, action: actions);
       expect(itemWith(plainActions).resolveActionLoaderColor(context, theme, FluentBarType.info, mode), Colors.orange);
       expect(itemWith(localActions).resolveActionLoaderColor(context, theme, FluentBarType.info, mode), Colors.teal);
     });

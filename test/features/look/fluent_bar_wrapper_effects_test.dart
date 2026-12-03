@@ -80,6 +80,40 @@ void main() {
       });
     }
 
+    const Duration length = Duration(milliseconds: 800);
+    for (final (String name, void Function(FluentBarController<void>) trigger, int peakMs, double peak) in <(String, void Function(FluentBarController<void>), int, double)>[
+      ('bounce', (FluentBarController<void> c) => c.bounce(scale: 0.3, duration: length), 400, 1.3),
+      ('pulse', (FluentBarController<void> c) => c.pulse(scale: 1.4, duration: length), 400, 1.4),
+      ('heartbeat', (FluentBarController<void> c) => c.heartbeat(scale: 1.4, duration: length), 200, 1.4),
+    ]) {
+      testWidgets('$name starts at the size of the bar and reaches the given size', (WidgetTester tester) async {
+        final FluentBarEntry<void> entry = entryOf();
+        await pumpShown(tester, entry);
+
+        trigger(entry.controller);
+        await tester.pump();
+        await tester.pump();
+        expect(scale(tester), closeTo(1, 0.01));
+        await tester.pump(Duration(milliseconds: peakMs));
+        expect(scale(tester), closeTo(peak, 0.01));
+        await tester.pumpAndSettle();
+        expect(scale(tester), 1);
+      });
+    }
+
+    testWidgets('shake starts in place and reaches the given distance', (WidgetTester tester) async {
+      final FluentBarEntry<void> entry = entryOf();
+      await pumpShown(tester, entry);
+
+      entry.controller.shake(intensity: 10, duration: length);
+      await tester.pump();
+      await tester.pump();
+      expect(shift(tester), closeTo(0, 0.1));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(shift(tester), closeTo(10, 0.1));
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('a repeating effect keeps playing until another effect replaces it', (WidgetTester tester) async {
       final FluentBarEntry<void> entry = entryOf();
       await pumpShown(tester, entry);
@@ -180,7 +214,7 @@ void main() {
       await pumpShown(tester, entry);
       expect(find.ancestor(of: find.text('Bar'), matching: find.byType(ScaleTransition)), findsNothing);
 
-      entry.controller.updateAppearance(const FluentBarAppearance<void>(entranceAnimation: FluentBarEntranceAnimation.scale));
+      entry.controller.patchAppearance((FluentBarAppearance<void> current) => const FluentBarAppearance<void>(entranceAnimation: FluentBarEntranceAnimation.scale));
       await tester.pump();
 
       expect(tester.takeException(), isNull);

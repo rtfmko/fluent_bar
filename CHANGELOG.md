@@ -1,3 +1,48 @@
+## 1.2.0
+
+Works with every Flutter from 3.32: with Material and Cupertino of the SDK, with `material_ui` and `cupertino_ui`, and without any of them. The library no longer imports Material or Cupertino. Code written for 1.1.0 compiles without changes, except a class of the app that implements `FluentBarController` itself (see Deprecated).
+
+### Added
+
+* `appTheme` on `FluentBarScope` and `FluentBarScope.builder`, and `FluentBarAppTheme`: give the bars the brightness, text style, platform and close label of an app whose theme the library cannot find by itself. A field left out is found by the library.
+* `FluentBarAppThemeProvider` does the same in an app without a `FluentBarScope`.
+* The label of the close button is translated into the languages of Material also in apps without `MaterialLocalizations`.
+* The color of text, icons and the countdown line on every level, without a theme of your own: `withTextStyle(title:, message:, action:)`, `withIconColor()` and `withTimeoutBar(color:)` on a bar, `titleStyle`, `messageStyle`, `actionStyle` and `timeoutBarColor` in `FluentBarAppearance`, `titleStyle`, `messageStyle`, `actionStyle` and `iconColor` on `FluentBarType` (next to its `timeoutBarColor`), `defaultTitleStyle`, `defaultMessageStyle`, `defaultActionStyle`, `defaultIconColor` and `defaultTimeoutBarColor` in `FluentBarConfig`. They resolve bar, then type, then config, then theme; a text style is merged over the one below, so `TextStyle(color: …)` changes only the color.
+* `FluentBarAction`, `FluentBarPosition.centerLeft` and `centerRight`, `FluentBarProgressPosition.start` and `end`, `FluentBarProgressTextAlign.start` and `end`, `FluentBarConfig.defaultProgressTheme`, `defaultTopInset`, `defaultBottomInset`, `defaultShowIcon` and `queueStrategy`.
+* New names for the action and the rest of the API, see Deprecated. `cancelProgress` also takes a `title`.
+
+### Fixed
+
+* In an app on `material_ui` or `cupertino_ui` without the compatibility bridge, a bar follows the brightness of the app instead of the system. On `material_ui` it also takes the font of the app.
+* A rebuild of the app no longer rebuilds the bars on screen through `FluentBarScope`.
+* A long action on a narrow screen leaves the text some room instead of running over the edge of the bar.
+* A `reverseTransitionDuration` changed on a bar that is on screen is used when the bar leaves.
+* Text a custom content leaves unstyled is readable on a dark bar in an app without a Material theme.
+
+### Changed
+
+* The `timeoutBarColor` of a type now beats the `timeoutBarColor` of a theme (set with `copyWith` or in a subclass), as the other settings of a type do. Built-in themes do not set it, so they look the same.
+* Progress indicators are drawn by the library and look as before. A test that looks for `CircularProgressIndicator` or `LinearProgressIndicator` inside a bar finds `FluentBarTaskProgressWidget` instead, and a `ProgressIndicatorTheme` of the app no longer changes them (`FluentBarProgressTheme` does).
+
+### Deprecated
+
+Removed in 2.0. The old names work until then; see [Migrations](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/migrations.md).
+
+* `FluentBar.dismissAndClear`: use `closeAll(skipAnimation: true)`. `FluentBar.showItem`: use `item.show()`.
+* `FluentBarActions`: use `FluentBarAction`.
+* `FluentBarPosition.left` and `right`: use `centerLeft` and `centerRight`. `left` and `right` of `FluentBarProgressPosition` and `FluentBarProgressTextAlign`: use `start` and `end` (they were already mirrored in right-to-left languages).
+* `FluentBarConfig.progressTheme`, `topInset`, `bottomInset` (with `clearTopInset`, `clearBottomInset`): use `defaultProgressTheme`, `defaultTopInset`, `defaultBottomInset`. `defaultQueueStrategy`: use `queueStrategy`.
+* `FluentBarController.updateBehavior` and `updateAppearance`: use `patchBehavior` and `patchAppearance`. The `overlayState` of `force` on the controller, `closeActive`, `closeLatest` and `closeAll`: leave it out.
+* `maxActionLines`, `actionOverflow`, `actionLoaderColor` and `actionLoadingWidget` of `FluentBarAction`: use `maxLines`, `overflow`, `loaderColor` and `loadingWidget`.
+* `actions` of a bar and of `FluentBarOptions` (with `clearActions`): use `action` and `clearAction`. `updateActions`: use `updateAction`. `actionsConstraints` of `FluentBarAppearance` and of a theme: use `actionConstraints`.
+* `isForce` of `FluentBarBehavior` and of the entry: use `isForced`, which is nullable in the behavior.
+* `cancelProgress(fallbackMessage:, fallbackType:)`: use `message` and `type`. `setPriority(newPriority:)`: use `priority`; a call without a priority is reported as `invalidCall` and changes nothing.
+* `haptic` and `progressCompletedHaptic` of `FluentBarCallbacks`: use `customHaptic` and `customProgressCompletedHaptic`, as in a type.
+* `FluentBarConfig.defaultShowIcons`: use `defaultShowIcon`.
+* A class that implements `FluentBarController` itself gets `updateAction` and new parameters of `cancelProgress` to add.
+
+The `clear...` flags of `copyWith` stay in 2.0. What else changes in 2.0 is listed in Migrations.
+
 ## 1.1.0
 
 ### Added

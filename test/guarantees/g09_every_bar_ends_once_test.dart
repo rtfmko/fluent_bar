@@ -209,13 +209,13 @@ void main() {
         await harness.cleanup(tester);
       });
 
-      testWidgets('dismissAndClear, for the shown bars', (WidgetTester tester) async {
+      testWidgets('closeAll without animation, for the shown bars', (WidgetTester tester) async {
         await harness.boot(tester);
         final _Ends ends = _Ends();
         final List<FluentBarEntry<void>> entries = <FluentBarEntry<void>>[_bar(ends, 't0').show()!, _bar(ends, 'b0').atBottom().show()!];
         await harness.settle(tester);
 
-        FluentBar.dismissAndClear();
+        unawaited(FluentBar.closeAll(skipAnimation: true));
         await _drain(tester, harness);
         checkInvariants(tester, harness);
 
@@ -391,7 +391,7 @@ void main() {
           await harness.cleanup(tester);
         });
 
-        testWidgets('on dismissAndClear', (WidgetTester tester) async {
+        testWidgets('on closeAll without animation', (WidgetTester tester) async {
           await harness.boot(tester);
           final _Ends ends = _Ends();
           final List<FluentBarEntry<void>> entries = <FluentBarEntry<void>>[
@@ -402,7 +402,7 @@ void main() {
           ];
           await harness.settle(tester);
 
-          FluentBar.dismissAndClear();
+          unawaited(FluentBar.closeAll(skipAnimation: true));
           await _drain(tester, harness);
           checkInvariants(tester, harness);
 
@@ -666,7 +666,7 @@ void main() {
         entry.controller.updateContent(message: 'again', type: FluentBarType.error);
         entry.patchBehavior((FluentBarBehavior b) => b.copyWith(position: FluentBarPosition.bottom));
         entry.patchAppearance((FluentBarAppearance<void> a) => a.copyWith(backgroundColor: Colors.red));
-        entry.updateActions(null);
+        entry.updateAction(null);
         entry.removeAction();
         entry.makePersistent();
         entry.updateDuration(const Duration(seconds: 1), resetTimer: true);
@@ -676,7 +676,7 @@ void main() {
         entry.updateFraction(1, 2);
         entry.completeProgress(message: 'done');
         entry.failProgress(message: 'failed');
-        entry.cancelProgress(fallbackMessage: 'canceled');
+        entry.cancelProgress(message: 'canceled');
         await _drain(tester, harness);
         checkInvariants(tester, harness);
 

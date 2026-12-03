@@ -41,7 +41,7 @@ class FluentBarAnalyticsPayload {
     'type_name': FluentBarType.guard(item.type).name,
     'preset': ?item.preset,
     if (item.tags.isNotEmpty) 'tags': item.tags.join(','),
-    'action_name': ?item.actions?.analyticsName,
+    'action_name': ?item.action?.analyticsName,
     'position': ?item.behavior.position?.name,
     'pause_reason': ?pauseReason?.name,
     'previous_position': ?previousPosition?.name,

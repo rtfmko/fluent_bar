@@ -1,10 +1,10 @@
 # Analytics
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/README.md)
 
 ## Analytics and metrics
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.1.0/doc/media/monitor.png" width="300" alt="The lifecycle, metrics and raw analytics of one bar"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.2.0/doc/media/monitor.png" width="300" alt="The lifecycle, metrics and raw analytics of one bar"></p>
 
 One listener receives everything that happens to every bar:
 
@@ -42,7 +42,7 @@ FluentBar.addAnalyticsListener((payload) {
 
 Bars that never reached the screen report metrics too - dropped by a full queue, or closed while
 waiting - with `wasVisible: false` and the time they spent in the queue. A bar that waited and is
-removed (by a close call, `clearQueue`, `dismissAndClear` or its `FluentBarOwner`) gets one `dismissed`
+removed (by a close call, `clearQueue` or its `FluentBarOwner`) gets one `dismissed`
 event and its `onDismiss`, like a bar that was on screen. A waiting bar pushed out of a full queue
 (by a forced bar, a lower `maxQueueLength` or a queue strategy) gets `queueOverflow` and then
 `dismissed` with the reason `dropped`, and its `onDismiss`. A bar that does not fit when it is shown
@@ -110,4 +110,4 @@ For one bar use its own callbacks instead: `.onShow(…)`, `.onTap(…)`, `.onDi
 ## Errors
 
 What happens when your code throws, every error type and how to send the reports to a crash
-reporter: [Errors](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/errors.md).
+reporter: [Errors](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/errors.md).

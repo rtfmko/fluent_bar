@@ -15,6 +15,7 @@ analyzer:
     - build/**
     - android/**
     - ios/**
+    - tool/theme_compat/**
     - '**/*.g.dart'
 
 linter:

@@ -55,7 +55,7 @@ void main() {
     ),
   )!;
 
-  void moveTo(FluentBarEntry<void> entry, FluentBarPosition position) => entry.controller.updateBehavior(behavior: entry.currentItem.behavior.copyWith(position: position));
+  void moveTo(FluentBarEntry<void> entry, FluentBarPosition position) => entry.controller.patchBehavior((FluentBarBehavior current) => entry.currentItem.behavior.copyWith(position: position));
 
   bool isAtBottom(WidgetTester tester, String message) => tester.getCenter(find.text(message)).dy > 300;
 
@@ -216,6 +216,33 @@ void main() {
     });
   }
 
+  testWidgets('queueNext: the bar plays its whole exit animation, and its time does not run out meanwhile', (WidgetTester tester) async {
+    await boot(
+      tester,
+      config: const FluentBarConfig(defaultTransitionDuration: Duration(milliseconds: 400), defaultReverseTransitionDuration: Duration(milliseconds: 400)),
+    );
+    final FluentBarEntry<void> moved = show('Moved', duration: const Duration(seconds: 2));
+    show('Snack', bottom: true);
+    await settle(tester);
+    await tester.pump(const Duration(milliseconds: 1500));
+    expect(moved.controller.remainingDurationNotifier.value, lessThan(const Duration(milliseconds: 200)));
+
+    moveTo(moved, FluentBarPosition.bottom);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Moved'), findsOneWidget, reason: 'the exit animation is still running');
+    expect(FluentBar.topActiveItem, same(moved));
+
+    await settle(tester);
+    expect(find.text('Moved'), findsNothing);
+    expect(moved.controller.stateNotifier.value, FluentBarLifecycleState.queued);
+    expect(FluentBar.bottomQueue.single, same(moved));
+    expect(dismissed, isEmpty);
+    expect(errors, isEmpty);
+
+    await cleanup(tester);
+  });
+
   testWidgets('queueNext: a bar closed for real while it was leaving is not re-queued', (WidgetTester tester) async {
     await boot(tester);
     final FluentBarEntry<void> moved = show('Moved');
@@ -224,7 +251,7 @@ void main() {
 
     moveTo(moved, FluentBarPosition.bottom);
     await tester.pump();
-    FluentBar.dismissAndClear();
+    unawaited(FluentBar.closeAll(skipAnimation: true));
     await settle(tester);
 
     expect(FluentBar.activeItems, isEmpty);

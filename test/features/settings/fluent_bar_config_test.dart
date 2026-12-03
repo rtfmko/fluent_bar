@@ -7,7 +7,7 @@ void main() {
       const FluentBarConfig config = FluentBarConfig();
 
       expect(config.enableMultiRegion, isTrue);
-      expect(config.defaultShowIcons, isTrue);
+      expect(config.defaultShowIcon, isTrue);
       expect(config.defaultDisableAnimations, isFalse);
       expect(config.defaultUseSafeArea, isTrue);
       expect(config.defaultShowTimeoutBar, isFalse);
@@ -19,7 +19,7 @@ void main() {
       expect(config.defaultPosition, FluentBarPosition.top);
       expect(config.defaultDismissDirection, isNull);
       expect(config.defaultTimeoutBarPosition, FluentBarTimeoutBarPosition.bottom);
-      expect(config.defaultQueueStrategy, isA<FluentBarSmartQueueStrategy>());
+      expect(config.queueStrategy, isA<FluentBarSmartQueueStrategy>());
       expect(config.defaultRelocationStrategy, FluentBarRelocationStrategy.queueNext);
       expect(config.defaultTimeoutUpdateInterval, FluentBarUpdateRate.medium);
       expect(config.themeStyle, FluentBarThemeStyle.auto);
@@ -28,7 +28,7 @@ void main() {
       expect(config.defaultThemeMode, FluentBarThemeMode.system);
       expect(config.defaultTimeoutBarDirection, FluentBarTimeoutBarDirection.forward);
       expect(config.defaultEntranceAnimation, FluentBarEntranceAnimation.slide);
-      expect(config.progressTheme, const FluentBarProgressTheme());
+      expect(config.defaultProgressTheme, const FluentBarProgressTheme());
       expect(config.typeOverrides, isNull);
       expect(config.duplicateComparator, isNull);
       expect(config.defaultPositionBuilder, isNull);
@@ -55,7 +55,7 @@ void main() {
 
       final FluentBarConfig modified = const FluentBarConfig().copyWith(
         enableMultiRegion: false,
-        defaultShowIcons: false,
+        defaultShowIcon: false,
         defaultDisableAnimations: true,
         defaultUseSafeArea: false,
         defaultShowTimeoutBar: true,
@@ -67,7 +67,7 @@ void main() {
         defaultPosition: FluentBarPosition.bottom,
         defaultDismissDirection: DismissDirection.down,
         defaultTimeoutBarPosition: FluentBarTimeoutBarPosition.top,
-        defaultQueueStrategy: queue,
+        queueStrategy: queue,
         defaultRelocationStrategy: FluentBarRelocationStrategy.ignore,
         defaultTimeoutUpdateInterval: FluentBarUpdateRate.fps60,
         themeStyle: FluentBarThemeStyle.cupertino,
@@ -76,7 +76,7 @@ void main() {
         defaultThemeMode: FluentBarThemeMode.dark,
         defaultTimeoutBarDirection: FluentBarTimeoutBarDirection.reverse,
         defaultEntranceAnimation: FluentBarEntranceAnimation.flip3d,
-        progressTheme: progressTheme,
+        defaultProgressTheme: progressTheme,
         typeOverrides: overrides,
         duplicateComparator: comparator,
         defaultPositionBuilder: position,
@@ -85,7 +85,7 @@ void main() {
       );
 
       expect(modified.enableMultiRegion, isFalse);
-      expect(modified.defaultShowIcons, isFalse);
+      expect(modified.defaultShowIcon, isFalse);
       expect(modified.defaultDisableAnimations, isTrue);
       expect(modified.defaultUseSafeArea, isFalse);
       expect(modified.defaultShowTimeoutBar, isTrue);
@@ -97,7 +97,7 @@ void main() {
       expect(modified.defaultPosition, FluentBarPosition.bottom);
       expect(modified.defaultDismissDirection, DismissDirection.down);
       expect(modified.defaultTimeoutBarPosition, FluentBarTimeoutBarPosition.top);
-      expect(modified.defaultQueueStrategy, same(queue));
+      expect(modified.queueStrategy, same(queue));
       expect(modified.defaultRelocationStrategy, FluentBarRelocationStrategy.ignore);
       expect(modified.defaultTimeoutUpdateInterval, FluentBarUpdateRate.fps60);
       expect(modified.themeStyle, FluentBarThemeStyle.cupertino);
@@ -149,7 +149,7 @@ void main() {
       expect(modified.defaultThemeMode, FluentBarThemeMode.dark);
       expect(modified.defaultTimeoutBarDirection, FluentBarTimeoutBarDirection.reverse);
       expect(modified.defaultEntranceAnimation, FluentBarEntranceAnimation.flip3d);
-      expect(modified.progressTheme, progressTheme);
+      expect(modified.defaultProgressTheme, progressTheme);
       expect(modified.typeOverrides, overrides);
       expect(modified.duplicateComparator, comparator);
       expect(modified.defaultPositionBuilder, position);

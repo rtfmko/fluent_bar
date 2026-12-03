@@ -16,7 +16,7 @@ import 'package:fluent_bar/src/internal.dart';
 /// FluentBar.show(message: 'Done', type: FluentBarType.success, options: const FluentBarOptions(behavior: FluentBarBehavior(position: FluentBarPosition.bottom)));
 ///
 /// final FluentBarItem<void> item = FluentBarItem<void>(type: FluentBarType.info, message: 'Saved');
-/// FluentBar.showItem(item);
+/// item.show();
 /// ```
 ///
 /// Naming rule: `showX(...)` shows at once and returns a [FluentBarEntry];
@@ -104,7 +104,7 @@ class FluentBar {
     preset: 'snack',
     behavior: const FluentBarBehavior(position: FluentBarPosition.bottom),
     appearance: FluentBarAppearance<T>(showIcon: false, showCloseButton: false),
-    actions: _action<T>(action, onAction),
+    action: _action<T>(action, onAction),
   );
 
   /// A short hint: compact, without an icon, disappears by itself and cannot be dismissed by hand.
@@ -152,12 +152,12 @@ class FluentBar {
     preset: 'banner',
     behavior: const FluentBarBehavior(position: FluentBarPosition.top, isSwipeEnabled: false, dismissOnTap: false),
     appearance: FluentBarAppearance<T>(showCloseButton: false),
-    actions: _action<T>(action, onAction),
+    action: _action<T>(action, onAction),
   );
 
   /// A loading bar: stays while the work is in progress. Finish it with `completeProgress()` or
   /// `failProgress()` on the returned entry; after that it closes by the usual timer.
-  /// If the work is a `Future`, [future] is simpler.
+  /// If the work is a `Future`, end the chain with `showFuture` instead.
   static FluentBarItem<T> loading<T>(String message, {String? title, FluentBarType type = FluentBarType.info, bool linear = false, String? id, T? payload}) => FluentBarItem<T>(
     type: type,
     message: message,
@@ -174,8 +174,8 @@ class FluentBar {
     ),
   );
 
-  static FluentBarActions<T>? _action<T>(String? label, FutureOr<void> Function(FluentBarController<T> controller, T? payload)? onPressed) =>
-      label == null ? null : FluentBarActions<T>(label: label, onPressed: onPressed);
+  static FluentBarAction<T>? _action<T>(String? label, FutureOr<void> Function(FluentBarController<T> controller, T? payload)? onPressed) =>
+      label == null ? null : FluentBarAction<T>(label: label, onPressed: onPressed);
 
   /// The full call: any type and any settings through [options].
   static FluentBarEntry<T>? show<T>({
@@ -202,7 +202,7 @@ class FluentBar {
       meta: opts.meta,
       tags: opts.tags,
       behavior: opts.behavior,
-      actions: opts.actions,
+      action: opts.action,
       appearance: opts.appearance,
       callbacks: opts.callbacks,
       progressState: opts.progressState,
@@ -211,12 +211,10 @@ class FluentBar {
     return FluentBarManager.instance.show(item, overlayState: overlayState);
   }
 
-  /// Shows a ready [item].
-  ///
-  /// ```dart
-  /// final item = FluentBar.info('Hello').atBottom();
-  /// FluentBar.showItem(item);
-  /// ```
+  static FluentBarEntry<T>? _show<T>(FluentBarItem<T> item, {OverlayState? overlayState}) => FluentBarManager.instance.show(item, overlayState: overlayState);
+
+  /// Deprecated: use `item.show()`. Shows a ready [item].
+  @Deprecated('Use item.show() instead')
   static FluentBarEntry<T>? showItem<T>(FluentBarItem<T> item, {OverlayState? overlayState}) => FluentBarManager.instance.show(item, overlayState: overlayState);
 
   /// Shows an info bar.
@@ -274,7 +272,7 @@ class FluentBar {
     String? id,
     T? payload,
     OverlayState? overlayState,
-  }) => showItem<T>(
+  }) => _show<T>(
     snack<T>(message, action: action, onAction: onAction, type: type, duration: duration, id: id, payload: payload),
     overlayState: overlayState,
   );
@@ -288,7 +286,7 @@ class FluentBar {
     String? id,
     T? payload,
     OverlayState? overlayState,
-  }) => showItem<T>(
+  }) => _show<T>(
     toast<T>(message, type: type, duration: duration, position: position, id: id, payload: payload),
     overlayState: overlayState,
   );
@@ -303,29 +301,22 @@ class FluentBar {
     String? id,
     T? payload,
     OverlayState? overlayState,
-  }) => showItem<T>(
+  }) => _show<T>(
     banner<T>(message, title: title, action: action, onAction: onAction, type: type, id: id, payload: payload),
     overlayState: overlayState,
   );
 
   /// See [loading].
   static FluentBarEntry<T>? showLoading<T>(String message, {String? title, FluentBarType type = FluentBarType.info, bool linear = false, String? id, T? payload, OverlayState? overlayState}) =>
-      showItem<T>(
+      _show<T>(
         loading<T>(message, title: title, type: type, linear: linear, id: id, payload: payload),
         overlayState: overlayState,
       );
 
+  /// Deprecated: use `FluentBar.loading(...).showFuture(...)`.
+  ///
   /// Shows a loading bar for the time of [future] and turns it into the outcome: on success the
   /// type [successType] and the text from [success], on failure [errorType] and the text from [error].
-  ///
-  /// ```dart
-  /// final User user = await FluentBar.future(
-  ///   api.saveProfile(),
-  ///   loading: 'Saving...',
-  ///   success: (User user) => 'Profile of ${user.name} saved',
-  ///   error: (Object e) => 'Could not save',
-  /// );
-  /// ```
   ///
   /// Returns the same [future]: the caller gets the result and the error as usual.
   /// Without [success] or [error] the text stays and only the type changes.
@@ -353,7 +344,7 @@ class FluentBar {
       meta: opts.meta,
       tags: opts.tags,
       behavior: opts.behavior,
-      actions: opts.actions,
+      action: opts.action,
       appearance: opts.appearance,
       callbacks: opts.callbacks,
       progressState: opts.progressState ?? const FluentBarProgressState.indeterminate(),
@@ -401,8 +392,12 @@ class FluentBar {
   /// await FluentBar.closeActive();
   /// await FluentBar.closeActive(position: FluentBarPosition.bottom);
   /// ```
-  static Future<void> closeActive({FluentBarPosition? position, FluentBarDismissReason reason = FluentBarDismissReason.manual, OverlayState? overlayState, bool skipAnimation = false}) async =>
-      FluentBarManager.instance.dismissActive(position: position, reason: reason, overlayState: overlayState, skipAnimation: skipAnimation);
+  static Future<void> closeActive({
+    FluentBarPosition? position,
+    FluentBarDismissReason reason = FluentBarDismissReason.manual,
+    @Deprecated('Use closeActive() without it: the next bar is shown in the overlay of the app') OverlayState? overlayState,
+    bool skipAnimation = false,
+  }) async => FluentBarManager.instance.dismissActive(position: position, reason: reason, overlayState: overlayState, skipAnimation: skipAnimation);
 
   /// Closes the bar that appeared on screen last ([lastActiveItem]); does nothing when no bar is
   /// on screen. A queued bar of its region is shown next.
@@ -410,35 +405,42 @@ class FluentBar {
   /// ```dart
   /// await FluentBar.closeLatest();
   /// ```
-  static Future<void> closeLatest({FluentBarDismissReason reason = FluentBarDismissReason.manual, OverlayState? overlayState, bool skipAnimation = false}) async =>
-      FluentBarManager.instance.dismissLatest(reason: reason, overlayState: overlayState, skipAnimation: skipAnimation);
+  static Future<void> closeLatest({
+    FluentBarDismissReason reason = FluentBarDismissReason.manual,
+    @Deprecated('Use closeLatest() without it: the next bar is shown in the overlay of the app') OverlayState? overlayState,
+    bool skipAnimation = false,
+  }) async => FluentBarManager.instance.dismissLatest(reason: reason, overlayState: overlayState, skipAnimation: skipAnimation);
 
   /// Clears the queue and closes the bars on screen with their exit animation.
   ///
   /// ```dart
   /// await FluentBar.closeAll();
   /// ```
-  static Future<void> closeAll({FluentBarDismissReason reason = FluentBarDismissReason.manual, OverlayState? overlayState, bool skipAnimation = false}) async =>
-      FluentBarManager.instance.dismissAll(reason: reason, overlayState: overlayState, skipAnimation: skipAnimation);
+  static Future<void> closeAll({
+    FluentBarDismissReason reason = FluentBarDismissReason.manual,
+    @Deprecated('Use closeAll() without it: the next bar is shown in the overlay of the app') OverlayState? overlayState,
+    bool skipAnimation = false,
+  }) async => FluentBarManager.instance.dismissAll(reason: reason, overlayState: overlayState, skipAnimation: skipAnimation);
 
   /// Removes the waiting bars. Shown ones stay on screen.
   static void clearQueue() => FluentBarManager.instance.clearQueue();
 
-  /// Removes everything at once, the queue and the shown bars, without the exit animation.
-  /// For a normal animated close use [closeAll].
+  /// Deprecated: use `closeAll(skipAnimation: true)`. Removes everything at once, the queue and the
+  /// shown bars, without the exit animation.
+  @Deprecated('Use closeAll(skipAnimation: true) instead')
   static void dismissAndClear() => FluentBarManager.instance.dismissAndClear();
 
   /// Changes the priority of a queued bar found by [id] or by [item].
   ///
   /// ```dart
-  /// FluentBar.setPriority(id: 'sync', newPriority: FluentBarPriority.high);
+  /// FluentBar.setPriority(id: 'sync', priority: FluentBarPriority.high);
   /// ```
-  static void setPriority({String? id, FluentBarItem<dynamic>? item, required FluentBarPriority newPriority}) =>
-      FluentBarManager.instance.updateItemPriority(id: id, item: item, newPriority: newPriority);
+  static void setPriority({String? id, FluentBarItem<dynamic>? item, FluentBarPriority? priority, @Deprecated('Use priority instead') FluentBarPriority? newPriority}) =>
+      FluentBarManager.instance.updateItemPriority(id: id, item: item, priority: priority ?? newPriority);
 
   /// Deprecated: use [setPriority]. Changes the priority of a queued bar found by [id] or by [item].
   @Deprecated('Use setPriority instead')
-  static void updateItemPriority({String? id, FluentBarItem<dynamic>? item, required FluentBarPriority newPriority}) => setPriority(id: id, item: item, newPriority: newPriority);
+  static void updateItemPriority({String? id, FluentBarItem<dynamic>? item, required FluentBarPriority newPriority}) => setPriority(id: id, item: item, priority: newPriority);
 
   /// Shows [item] out of turn, replacing the bar on screen.
   ///

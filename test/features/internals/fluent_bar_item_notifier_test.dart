@@ -16,7 +16,7 @@ void main() {
     message: 'Message',
     isPersistent: true,
     callbacks: FluentBarCallbacks<String>(onTap: tapA),
-    actions: FluentBarActions<String>(label: 'Undo', onPressed: pressA),
+    action: FluentBarAction<String>(label: 'Undo', onPressed: pressA),
     appearance: FluentBarAppearance<String>(builder: builderA),
     behavior: FluentBarBehavior(positionBuilder: positionA),
   );
@@ -75,7 +75,7 @@ void main() {
       expect(
         notificationsFor(
           base().copyWith(
-            actions: FluentBarActions<String>(label: 'Undo', onPressed: pressA),
+            action: FluentBarAction<String>(label: 'Undo', onPressed: pressA),
           ),
         ),
         0,
@@ -86,7 +86,7 @@ void main() {
       expect(
         notificationsFor(
           base().copyWith(
-            actions: FluentBarActions<String>(label: 'Undo', onPressed: pressB),
+            action: FluentBarAction<String>(label: 'Undo', onPressed: pressB),
           ),
         ),
         1,
@@ -94,7 +94,7 @@ void main() {
       expect(
         notificationsFor(
           base().copyWith(
-            actions: FluentBarActions<String>(label: 'Undo', onPressed: pressA, child: const Text('x')),
+            action: FluentBarAction<String>(label: 'Undo', onPressed: pressA, child: const Text('x')),
           ),
         ),
         1,
@@ -102,7 +102,7 @@ void main() {
       expect(
         notificationsFor(
           base().copyWith(
-            actions: FluentBarActions<String>(label: 'Undo', onPressed: pressA, actionLoadingWidget: const SizedBox()),
+            action: FluentBarAction<String>(label: 'Undo', onPressed: pressA, loadingWidget: const SizedBox()),
           ),
         ),
         1,
@@ -110,7 +110,7 @@ void main() {
     });
 
     test('removing the actions notifies', () {
-      expect(notificationsFor(base().copyWith(clearActions: true)), 1);
+      expect(notificationsFor(base().copyWith(clearAction: true)), 1);
     });
   });
 

@@ -38,9 +38,9 @@ void main() {
       FluentBar.showInfo<void>('B', id: 'b', isPersistent: true);
       FluentBar.showInfo<void>('C', id: 'c', isPersistent: true);
 
-      FluentBar.setPriority(id: 'b', newPriority: FluentBarPriority.critical);
+      FluentBar.setPriority(id: 'b', priority: FluentBarPriority.critical);
       final List<String?> viaNew = ids(FluentBar.topQueue);
-      FluentBar.setPriority(id: 'b', newPriority: FluentBarPriority.low);
+      FluentBar.setPriority(id: 'b', priority: FluentBarPriority.low);
       FluentBar.updateItemPriority(id: 'b', newPriority: FluentBarPriority.critical);
 
       expect(ids(FluentBar.topQueue), viaNew);
@@ -54,7 +54,7 @@ void main() {
       final FluentBarEntry<void> viaOld = FluentBar.forceItem<void>(FluentBar.error<void>('Forced old').persistent());
 
       expect(viaOld.item.message, 'Forced old');
-      expect(viaOld.isForce, viaNew.isForce);
+      expect(viaOld.isForced, viaNew.isForced);
       expect(viaOld.item.type, viaNew.item.type);
       expect(FluentBar.topQueue.first, same(viaOld));
     });

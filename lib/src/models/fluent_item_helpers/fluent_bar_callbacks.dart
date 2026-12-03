@@ -13,10 +13,10 @@ import 'package:fluent_bar/src/internal.dart';
 /// ```
 class FluentBarCallbacks<T> {
   /// A custom haptic played when the bar appears, instead of the built-in one.
-  final FutureOr<void> Function()? haptic;
+  final FutureOr<void> Function()? customHaptic;
 
   /// A custom haptic played when the progress completes, instead of the built-in one.
-  final FutureOr<void> Function()? progressCompletedHaptic;
+  final FutureOr<void> Function()? customProgressCompletedHaptic;
 
   /// Called when the bar appears on screen.
   final void Function(FluentBarItem<T> item)? onShow;
@@ -37,12 +37,34 @@ class FluentBarCallbacks<T> {
   final void Function(FluentBarItem<T> item)? onProgressFailed;
 
   /// Creates a set of callbacks.
-  const FluentBarCallbacks({this.haptic, this.progressCompletedHaptic, this.onShow, this.onTap, this.onDismiss, this.onProgressCompleted, this.onProgressCanceled, this.onProgressFailed});
+  const FluentBarCallbacks({
+    FutureOr<void> Function()? customHaptic,
+    @Deprecated('Use customHaptic instead') FutureOr<void> Function()? haptic,
+    FutureOr<void> Function()? customProgressCompletedHaptic,
+    @Deprecated('Use customProgressCompletedHaptic instead') FutureOr<void> Function()? progressCompletedHaptic,
+    this.onShow,
+    this.onTap,
+    this.onDismiss,
+    this.onProgressCompleted,
+    this.onProgressCanceled,
+    this.onProgressFailed,
+  }) : customHaptic = customHaptic ?? haptic,
+       customProgressCompletedHaptic = customProgressCompletedHaptic ?? progressCompletedHaptic;
+
+  /// Deprecated: use [customHaptic].
+  @Deprecated('Use customHaptic instead')
+  FutureOr<void> Function()? get haptic => customHaptic;
+
+  /// Deprecated: use [customProgressCompletedHaptic].
+  @Deprecated('Use customProgressCompletedHaptic instead')
+  FutureOr<void> Function()? get progressCompletedHaptic => customProgressCompletedHaptic;
 
   /// A copy with the given callbacks replaced; `null` keeps a callback.
   FluentBarCallbacks<T> copyWith({
-    FutureOr<void> Function()? haptic,
-    FutureOr<void> Function()? progressCompletedHaptic,
+    FutureOr<void> Function()? customHaptic,
+    @Deprecated('Use customHaptic instead') FutureOr<void> Function()? haptic,
+    FutureOr<void> Function()? customProgressCompletedHaptic,
+    @Deprecated('Use customProgressCompletedHaptic instead') FutureOr<void> Function()? progressCompletedHaptic,
     void Function(FluentBarItem<T> item)? onShow,
     void Function(T? payload)? onTap,
     void Function(FluentBarItem<T> item, FluentBarMetrics metrics)? onDismiss,
@@ -50,8 +72,8 @@ class FluentBarCallbacks<T> {
     void Function(FluentBarItem<T> item)? onProgressCanceled,
     void Function(FluentBarItem<T> item)? onProgressFailed,
   }) => FluentBarCallbacks<T>(
-    haptic: haptic ?? this.haptic,
-    progressCompletedHaptic: progressCompletedHaptic ?? this.progressCompletedHaptic,
+    customHaptic: customHaptic ?? haptic ?? this.customHaptic,
+    customProgressCompletedHaptic: customProgressCompletedHaptic ?? progressCompletedHaptic ?? this.customProgressCompletedHaptic,
     onShow: onShow ?? this.onShow,
     onTap: onTap ?? this.onTap,
     onDismiss: onDismiss ?? this.onDismiss,

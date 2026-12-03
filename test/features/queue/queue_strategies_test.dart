@@ -4,11 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const FluentBarConfig config = FluentBarConfig();
 
-  FluentBarEntry<void> entry(String message, {FluentBarPriority? priority, bool isForce = false, FluentBarType type = FluentBarType.info}) => FluentBarEntry<void>(
+  FluentBarEntry<void> entry(String message, {FluentBarPriority? priority, bool isForced = false, FluentBarType type = FluentBarType.info}) => FluentBarEntry<void>(
     item: FluentBarItem<void>(
       type: type,
       message: message,
-      behavior: FluentBarBehavior(priority: priority, isForce: isForce),
+      behavior: FluentBarBehavior(priority: priority, isForced: isForced),
     ),
   );
 
@@ -58,7 +58,7 @@ void main() {
       });
 
       test('keeps every element: nothing is lost or duplicated', () {
-        final List<FluentBarEntry<void>> entries = <FluentBarEntry<void>>[entry('A'), entry('B', priority: FluentBarPriority.high), entry('C', isForce: true)];
+        final List<FluentBarEntry<void>> entries = <FluentBarEntry<void>>[entry('A'), entry('B', priority: FluentBarPriority.high), entry('C', isForced: true)];
         final List<FluentBarEntry<dynamic>> queue = enqueueAll(strategy, entries);
 
         expect(queue, unorderedEquals(entries));
@@ -71,7 +71,7 @@ void main() {
         final FluentBarQueueOperationResult plain = strategy.onEnqueue(queue: queue, incoming: entry('Plain'), config: config);
         expect(plain.shouldForce, isFalse);
 
-        final FluentBarQueueOperationResult forced = strategy.onEnqueue(queue: queue, incoming: entry('Forced', isForce: true), config: config);
+        final FluentBarQueueOperationResult forced = strategy.onEnqueue(queue: queue, incoming: entry('Forced', isForced: true), config: config);
         expect(forced.shouldForce, isTrue);
         expect(forced.queue.first.currentItem.message, 'Forced');
       });
@@ -155,8 +155,8 @@ void main() {
     test('a forced element outranks even critical priority; forced ones keep their order', () {
       final List<FluentBarEntry<dynamic>> queue = enqueueAll(strategy, <FluentBarEntry<void>>[
         entry('Critical', priority: FluentBarPriority.critical),
-        entry('Forced 1', isForce: true, priority: FluentBarPriority.low),
-        entry('Forced 2', isForce: true, priority: FluentBarPriority.low),
+        entry('Forced 1', isForced: true, priority: FluentBarPriority.low),
+        entry('Forced 2', isForced: true, priority: FluentBarPriority.low),
       ]);
 
       expect(messages(queue), <String>['Forced 1', 'Forced 2', 'Critical']);

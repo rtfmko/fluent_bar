@@ -58,11 +58,11 @@ void main() {
       progressState: const FluentBarProgressState.value(0.4),
       appearance: base.appearance.copyWith(
         progressTheme: FluentBarProgressTheme(
-          position: FluentBarProgressPosition.left,
+          position: FluentBarProgressPosition.start,
           progressBuilder: (BuildContext context, ValueListenable<FluentBarProgressState?> notifier) => LayoutBuilder(builder: measure),
         ),
       ),
-      actions: FluentBarActions<void>(builder: (BuildContext context, FluentBarController<void> controller, FluentBarType type, FluentBarThemeMode mode) => LayoutBuilder(builder: measure)),
+      action: FluentBarAction<void>(builder: (BuildContext context, FluentBarController<void> controller, FluentBarType type, FluentBarThemeMode mode) => LayoutBuilder(builder: measure)),
     );
     await show(tester, item);
 
@@ -76,7 +76,7 @@ void main() {
     await show(
       tester,
       base.copyWith(
-        actions: FluentBarActions<void>(
+        action: FluentBarAction<void>(
           builder: (BuildContext context, FluentBarController<void> controller, FluentBarType type, FluentBarThemeMode mode) => const SizedBox(
             width: 60,
             child: Column(children: <Widget>[Expanded(child: Text('Go'))]),
@@ -96,14 +96,14 @@ void main() {
       tester,
       base
           .copyWith(
-            actions: FluentBarActions<void>(child: _Probe(() => inits++), label: 'x'),
+            action: FluentBarAction<void>(child: _Probe(() => inits++), label: 'x'),
           )
           .withCloseButton(),
       size: const Size(230, 300),
     );
     final double withClose = tester.getRect(find.text('probe')).top;
 
-    entry.controller.updateAppearance(entry.item.appearance.copyWith(showCloseButton: false));
+    entry.controller.patchAppearance((FluentBarAppearance<void> current) => entry.item.appearance.copyWith(showCloseButton: false));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     final double withoutClose = tester.getRect(find.text('probe')).top;

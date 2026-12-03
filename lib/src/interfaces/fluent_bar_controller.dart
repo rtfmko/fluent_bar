@@ -66,19 +66,16 @@ abstract class FluentBarController<T> {
   /// ```
   void updateContent({String? title, String? message, T? payload, FluentBarType? type, bool clearTitle = false});
 
-  /// Changes some settings of the behavior and keeps the rest.
+  /// Changes some settings of the behavior and keeps the rest. Return a new [FluentBarBehavior] to replace all of them.
   ///
   /// ```dart
   /// controller.patchBehavior((behavior) => behavior.copyWith(position: FluentBarPosition.bottom));
   /// ```
   void patchBehavior(FluentBarBehavior Function(FluentBarBehavior current) update);
 
-  /// Replaces the whole behavior: settings missing from [behavior] go back to the type and the
-  /// config. To change one setting use [patchBehavior].
-  ///
-  /// ```dart
-  /// controller.updateBehavior(behavior: const FluentBarBehavior(position: FluentBarPosition.bottom));
-  /// ```
+  /// Deprecated: use [patchBehavior], and [updateDuration] or [makePersistent] for `isPersistent`.
+  /// Replaces the whole behavior: settings missing from [behavior] go back to the type and the config.
+  @Deprecated('Use patchBehavior, updateDuration or makePersistent instead')
   void updateBehavior({FluentBarBehavior? behavior, bool? isPersistent});
 
   /// Sets a new lifetime; `null` makes the bar persistent. With [resetTimer] the countdown starts over.
@@ -98,30 +95,32 @@ abstract class FluentBarController<T> {
   /// Replaces the action button; `null` removes it.
   ///
   /// ```dart
-  /// controller.updateActions(FluentBarActions(label: 'Retry', onPressed: (controller, _) => retry()));
+  /// controller.updateAction(FluentBarAction(label: 'Retry', onPressed: (controller, _) => retry()));
   /// ```
-  void updateActions(FluentBarActions<T>? actions);
+  void updateAction(FluentBarAction<T>? action);
 
-  /// Removes the action button. The same as `updateActions(null)`.
+  /// Deprecated: use [updateAction].
+  @Deprecated('Use updateAction instead')
+  void updateActions(FluentBarAction<T>? actions);
+
+  /// Removes the action button. The same as `updateAction(null)`.
   ///
   /// ```dart
   /// controller.removeAction();
   /// ```
   void removeAction();
 
-  /// Changes some settings of the look and keeps the rest. Return a copy of `current`.
+  /// Changes some settings of the look and keeps the rest. Return a copy of `current`, or a new
+  /// [FluentBarAppearance] of the same type to replace all of them.
   ///
   /// ```dart
   /// controller.patchAppearance((appearance) => appearance.copyWith(backgroundColor: Colors.teal));
   /// ```
   void patchAppearance(FluentBarAppearance<dynamic> Function(FluentBarAppearance<T> current) update);
 
-  /// Replaces the whole look: settings missing from [appearance] go back to the type, the theme
-  /// and the config. To change one setting use [patchAppearance].
-  ///
-  /// ```dart
-  /// controller.updateAppearance(const FluentBarAppearance(backgroundColor: Colors.teal));
-  /// ```
+  /// Deprecated: use [patchAppearance]. Replaces the whole look: settings missing from [appearance] go
+  /// back to the type, the theme and the config.
+  @Deprecated('Use patchAppearance instead')
   void updateAppearance(FluentBarAppearance<T> appearance);
 
   /// Updates the progress.
@@ -138,7 +137,7 @@ abstract class FluentBarController<T> {
   /// ```dart
   /// controller.force();
   /// ```
-  void force({OverlayState? overlayState});
+  void force({@Deprecated('Use force() without it: the bar is shown in the overlay of the app') OverlayState? overlayState});
 
   /// Runs an action the way the action button does: it shows the loader, holds the
   /// countdown, ignores repeated calls and closes the bar first if [closeOnAction] is set.
@@ -166,15 +165,22 @@ abstract class FluentBarController<T> {
   /// ```
   void setLoading({required bool isLoading, bool? dismissOnTap, bool? isSwipeEnabled, bool pauseTimeoutTimer = true});
 
-  /// Cancels the progress; with [dismiss] the bar is closed as well. Fires `onProgressCanceled`.
+  /// Cancels the progress: the bar takes the new texts and type (if given); with [dismiss] it is closed as well. Fires `onProgressCanceled`.
   ///
   /// A bar whose progress has already ended, or that has none, has nothing to cancel: the call
   /// changes nothing and fires nothing, only [dismiss] still closes the bar.
   ///
   /// ```dart
-  /// controller.cancelProgress(fallbackMessage: 'Cancelled', fallbackType: FluentBarType.warning);
+  /// controller.cancelProgress(message: 'Cancelled', type: FluentBarType.warning);
   /// ```
-  void cancelProgress({String? fallbackMessage, FluentBarType? fallbackType, bool dismiss = false});
+  void cancelProgress({
+    String? message,
+    String? title,
+    FluentBarType? type,
+    @Deprecated('Use message instead') String? fallbackMessage,
+    @Deprecated('Use type instead') FluentBarType? fallbackType,
+    bool dismiss = false,
+  });
 
   /// Completes the progress with success: the indicator turns into the success icon, the bar takes
   /// the new texts and type (if given) and starts the usual countdown; a persistent bar stays.

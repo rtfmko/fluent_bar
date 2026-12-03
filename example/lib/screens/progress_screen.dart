@@ -396,7 +396,7 @@ FluentBar.success('All photos are in the cloud').withId('upload').withProgress(c
         code: '''
 entry.completeProgress(message: 'Uploaded', type: FluentBarType.success);
 entry.failProgress(message: 'Upload failed');          // switches to the error type
-entry.cancelProgress(fallbackMessage: 'Upload cancelled', fallbackType: FluentBarType.warning);
+entry.cancelProgress(message: 'Upload cancelled', type: FluentBarType.warning);
 entry.cancelProgress(dismiss: true);                   // cancel and close at once
 
 // Each outcome has its own callback:
@@ -428,7 +428,7 @@ FluentBar.loading('Uploading').copyWith(
                   'Cancel',
                   icon: Icons.block,
                   tone: DemoTone.warning,
-                  onPressed: () => _stop((FluentBarEntry<dynamic> e) => e.cancelProgress(fallbackMessage: 'Upload cancelled', fallbackType: FluentBarType.warning)),
+                  onPressed: () => _stop((FluentBarEntry<dynamic> e) => e.cancelProgress(message: 'Upload cancelled', type: FluentBarType.warning)),
                 ),
                 DemoButton('Cancel & close', onPressed: () => _stop((FluentBarEntry<dynamic> e) => e.cancelProgress(dismiss: true))),
               ],
@@ -461,7 +461,7 @@ FluentBar.info('Downloading the map')
     .show();
 
 // Your own button can leave with the progress too:
-const FluentBarActions<void>(label: 'Pause', removeWhenProgressEnds: true);''',
+const FluentBarAction<void>(label: 'Pause', removeWhenProgressEnds: true);''',
         child: DemoWrap(
           children: <Widget>[
             DemoButton(
@@ -614,7 +614,7 @@ FluentBar.show(
 // The track, the text and the success icon are yours too:
 FluentBarProgressTheme(
   showText: true,
-  textAlign: FluentBarProgressTextAlign.left,
+  textAlign: FluentBarProgressTextAlign.start,
   textEffect: FluentBarProgressTextEffect.pop,
   textEffectDuration: const Duration(milliseconds: 450),
   trackDecoration: BoxDecoration(border: Border.all(color: Colors.lightGreenAccent)),
@@ -657,7 +657,7 @@ FluentBarProgressTheme(
                         showText: true,
                         thickness: 10,
                         progressColor: Colors.lightGreenAccent,
-                        textAlign: FluentBarProgressTextAlign.left,
+                        textAlign: FluentBarProgressTextAlign.start,
                         textEffect: FluentBarProgressTextEffect.pop,
                         textEffectDuration: const Duration(milliseconds: 450),
                         trackDecoration: BoxDecoration(

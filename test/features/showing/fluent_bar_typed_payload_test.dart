@@ -94,7 +94,7 @@ void main() {
       payload: 'data',
       isPersistent: true,
       options: FluentBarOptions<String>(
-        actions: FluentBarActions<String>(label: 'UNDO', closeOnAction: false, onPressed: (FluentBarController<String> controller, String? payload) => received = payload),
+        action: FluentBarAction<String>(label: 'UNDO', closeOnAction: false, onPressed: (FluentBarController<String> controller, String? payload) => received = payload),
       ),
     );
     await tester.pump();
@@ -124,7 +124,7 @@ void main() {
       isPersistent: true,
       options: FluentBarOptions<int>(
         behavior: const FluentBarBehavior(position: FluentBarPosition.bottom),
-        actions: FluentBarActions<int>(
+        action: FluentBarAction<int>(
           builder: (BuildContext context, FluentBarController<int> controller, FluentBarType type, FluentBarThemeMode mode) => Text('Action ${controller.itemNotifier.value.payload}'),
         ),
       ),

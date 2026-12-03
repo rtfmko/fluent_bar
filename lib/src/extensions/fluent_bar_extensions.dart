@@ -14,7 +14,7 @@ extension FluentBarItemExt<T> on FluentBarItem<T> {
   /// final entry = FluentBar.info('Saving').persistent().show();
   /// entry?.close();
   /// ```
-  FluentBarEntry<T>? show({OverlayState? overlayState}) => FluentBar.showItem(this, overlayState: overlayState);
+  FluentBarEntry<T>? show({OverlayState? overlayState}) => FluentBarManager.instance.show(this, overlayState: overlayState);
 
   /// Shows the bar out of turn, replacing the one on screen.
   ///
@@ -67,7 +67,11 @@ extension FluentBarItemExt<T> on FluentBarItem<T> {
 /// ```
 extension FluentBarItemActionsX<T> on FluentBarEntry<T> {
   /// Whether the bar is shown out of turn.
-  bool get isForce => currentItem.behavior.isForce;
+  bool get isForced => currentItem.behavior.isForced ?? false;
+
+  /// Deprecated: use [isForced].
+  @Deprecated('Use isForced instead')
+  bool get isForce => isForced;
 
   /// Shows the current content of this entry again as a bar.
   ///
@@ -136,9 +140,13 @@ extension FluentBarItemActionsX<T> on FluentBarEntry<T> {
   /// Replaces the action button; `null` removes it.
   ///
   /// ```dart
-  /// entry.updateActions(null);
+  /// entry.updateAction(null);
   /// ```
-  void updateActions(FluentBarActions<T>? actions) => controller.updateActions(actions);
+  void updateAction(FluentBarAction<T>? action) => controller.updateAction(action);
+
+  /// Deprecated: use [updateAction].
+  @Deprecated('Use updateAction instead')
+  void updateActions(FluentBarAction<T>? actions) => updateAction(actions);
 
   /// Updates the progress. The `completed...` arguments apply at the moment it reaches the end.
   void updateProgress(FluentBarProgressState state, {String? completedMessage, String? completedTitle, FluentBarType? completedType}) =>
@@ -186,13 +194,19 @@ extension FluentBarItemActionsX<T> on FluentBarEntry<T> {
   void failProgress({String? message, String? title, FluentBarType? type, String? retryLabel, FutureOr<void> Function()? onRetry, bool? isPersistent}) =>
       controller.failProgress(message: message, title: title, type: type, retryLabel: retryLabel, onRetry: onRetry, isPersistent: isPersistent);
 
-  /// Cancels the progress; with [dismiss] the bar is closed as well.
+  /// Cancels the progress: the bar takes the new texts and type (if given); with [dismiss] it is closed as well.
   ///
   /// ```dart
-  /// entry.cancelProgress(fallbackMessage: 'Upload cancelled', fallbackType: FluentBarType.warning);
+  /// entry.cancelProgress(message: 'Upload cancelled', type: FluentBarType.warning);
   /// ```
-  void cancelProgress({String? fallbackMessage, FluentBarType? fallbackType, bool dismiss = false}) =>
-      controller.cancelProgress(fallbackMessage: fallbackMessage, fallbackType: fallbackType, dismiss: dismiss);
+  void cancelProgress({
+    String? message,
+    String? title,
+    FluentBarType? type,
+    @Deprecated('Use message instead') String? fallbackMessage,
+    @Deprecated('Use type instead') FluentBarType? fallbackType,
+    bool dismiss = false,
+  }) => controller.cancelProgress(message: message ?? fallbackMessage, title: title, type: type ?? fallbackType, dismiss: dismiss);
 
   /// Shows this bar out of turn, replacing the one on screen.
   ///

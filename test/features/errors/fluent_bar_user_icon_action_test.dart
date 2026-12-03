@@ -53,7 +53,7 @@ void main() {
     await show(
       tester,
       base.copyWith(
-        actions: FluentBarActions<void>(child: Builder(builder: (BuildContext context) => throw StateError('action'))),
+        action: FluentBarAction<void>(child: Builder(builder: (BuildContext context) => throw StateError('action'))),
       ),
     );
 

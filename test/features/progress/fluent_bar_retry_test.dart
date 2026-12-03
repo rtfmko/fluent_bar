@@ -243,7 +243,7 @@ void main() {
 
       entry.failProgress(message: 'Download failed');
       await settle(tester);
-      expect(entry.item.actions, isNull);
+      expect(entry.item.action, isNull);
 
       await wait(tester, 3);
       expect(FluentBar.activeItems, isEmpty);
@@ -273,7 +273,7 @@ void main() {
       await boot(tester);
       final Map<String, Object?> tapped = <String, Object?>{};
       void record(FluentBarAnalyticsPayload payload) {
-        if (payload.event == FluentBarAnalyticsEvent.actionTapped) tapped[payload.item.actions?.label ?? '?'] = payload.toFlatMap()['action_name'];
+        if (payload.event == FluentBarAnalyticsEvent.actionTapped) tapped[payload.item.action?.label ?? '?'] = payload.toFlatMap()['action_name'];
       }
 
       manager.addAnalyticsListener(record);
@@ -281,11 +281,11 @@ void main() {
 
       final FluentBarEntry<void> entry = download();
       await settle(tester);
-      expect(entry.item.actions!.analyticsName, 'cancel');
+      expect(entry.item.action!.analyticsName, 'cancel');
 
       entry.failProgress(message: 'Download failed', retryLabel: 'Retry', onRetry: () {});
       await settle(tester);
-      expect(entry.item.actions!.analyticsName, 'retry');
+      expect(entry.item.action!.analyticsName, 'retry');
       await tester.tap(find.text('Retry'));
       await settle(tester);
 
@@ -297,18 +297,18 @@ void main() {
 
       expect(tapped['Retry'], 'retry');
       expect(tapped['Undo'], 'undo_order');
-      expect(FluentBar.find('plain')!.item.actions!.analyticsName, isNull);
+      expect(FluentBar.find('plain')!.item.action!.analyticsName, isNull);
       expect(FluentBarAnalyticsPayload(event: FluentBarAnalyticsEvent.shown, item: FluentBar.find('plain')!.item).toFlatMap().containsKey('action_name'), isFalse);
 
       await cleanup(tester);
     });
 
     test('the name takes part in equality and survives copyWith', () {
-      const FluentBarActions<void> undo = FluentBarActions<void>(label: 'Undo', analyticsName: 'undo');
+      const FluentBarAction<void> undo = FluentBarAction<void>(label: 'Undo', analyticsName: 'undo');
 
-      expect(undo, isNot(const FluentBarActions<void>(label: 'Undo')));
+      expect(undo, isNot(const FluentBarAction<void>(label: 'Undo')));
       expect(undo.copyWith(label: 'Annuler').analyticsName, 'undo');
-      expect(undo.hashCode, const FluentBarActions<void>(label: 'Undo', analyticsName: 'undo').hashCode);
+      expect(undo.hashCode, const FluentBarAction<void>(label: 'Undo', analyticsName: 'undo').hashCode);
     });
   });
 
@@ -332,7 +332,7 @@ void main() {
         expect(errors.single.severity.isWarning, isTrue);
         expect(find.text('Failed'), findsOneWidget);
         expect(find.text('Retry'), findsNothing);
-        expect(entry.item.actions, isNull);
+        expect(entry.item.action, isNull);
         expect(entry.internalController.isAwaitingAnswer, isFalse, reason: 'without a button nothing waits for an answer');
         expect(tester.takeException(), isNull);
 
@@ -351,7 +351,7 @@ void main() {
 
       await tester.tap(find.text('Open'));
       await tester.pump();
-      entry.controller.updateActions(FluentBarActions<void>(label: 'Save', closeOnAction: false, onPressed: (_, _) => saved++));
+      entry.controller.updateAction(FluentBarAction<void>(label: 'Save', closeOnAction: false, onPressed: (_, _) => saved++));
       await settle(tester);
 
       await tester.tap(find.text('Save'));

@@ -4,7 +4,7 @@ class _CupertinoBarTheme extends FluentBarTheme {
   const _CupertinoBarTheme();
 
   @override
-  Widget closeIcon(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) => const Icon(CupertinoIcons.xmark);
+  Widget closeIcon(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) => const Icon(FluentBarIcons.cupertinoClose);
 
   @override
   BorderRadius borderRadius(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) => BorderRadius.circular(16);
@@ -16,7 +16,7 @@ class _CupertinoBarTheme extends FluentBarTheme {
     return BoxDecoration(
       color: theme.backgroundColor(context, type, themeMode: themeMode),
       borderRadius: theme.borderRadius(context, type, themeMode: themeMode),
-      boxShadow: <BoxShadow>[BoxShadow(color: dark ? CupertinoColors.black.withValues(alpha: 0.4) : CupertinoColors.systemGrey2.withValues(alpha: 0.5), blurRadius: 16, offset: const Offset(0, 6))],
+      boxShadow: <BoxShadow>[BoxShadow(color: dark ? FluentBarColors.black.withValues(alpha: 0.4) : FluentBarColors.systemGrey2.withValues(alpha: 0.5), blurRadius: 16, offset: const Offset(0, 6))],
     );
   }
 
@@ -25,7 +25,7 @@ class _CupertinoBarTheme extends FluentBarTheme {
     if (type.backgroundColor != null) return type.backgroundColor!;
 
     final bool dark = _dark(context, type, themeMode);
-    return dark ? CupertinoColors.systemBackground.darkColor.withValues(alpha: 0.85) : CupertinoColors.systemBackground.color.withValues(alpha: 0.85);
+    return FluentBarColors.systemBackground(dark: dark).withValues(alpha: 0.85);
   }
 
   @override
@@ -34,28 +34,36 @@ class _CupertinoBarTheme extends FluentBarTheme {
 
     final double effectiveSize = overrideSize ?? iconSize(context, type, themeMode: themeMode);
 
-    if (type.kind == FluentBarType.success) return Icon(CupertinoIcons.check_mark_circled, size: effectiveSize);
-    if (type.kind == FluentBarType.error) return Icon(CupertinoIcons.clear_thick_circled, size: effectiveSize);
-    if (type.kind == FluentBarType.warning) return Icon(CupertinoIcons.exclamationmark_triangle, size: effectiveSize);
-    return Icon(CupertinoIcons.info, size: effectiveSize);
+    if (type.kind == FluentBarType.success) return Icon(FluentBarIcons.cupertinoSuccess, size: effectiveSize);
+    if (type.kind == FluentBarType.error) return Icon(FluentBarIcons.cupertinoError, size: effectiveSize);
+    if (type.kind == FluentBarType.warning) return Icon(FluentBarIcons.cupertinoWarning, size: effectiveSize);
+    return Icon(FluentBarIcons.cupertinoInfo, size: effectiveSize);
   }
 
   @override
   TextStyle titleStyle(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) {
     final bool dark = _dark(context, type, themeMode);
-    return TextStyle(color: dark ? CupertinoColors.label.darkColor : CupertinoColors.label.color, fontWeight: FontWeight.w600, fontSize: 14);
+    return TextStyle(
+      color: FluentBarColors.label(dark: dark),
+      fontWeight: FontWeight.w600,
+      fontSize: 14,
+    );
   }
 
   @override
   TextStyle messageStyle(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) {
     final bool dark = _dark(context, type, themeMode);
-    return TextStyle(color: dark ? CupertinoColors.secondaryLabel.darkColor : CupertinoColors.secondaryLabel.color, fontSize: 13);
+    return TextStyle(color: FluentBarColors.secondaryLabel(dark: dark), fontSize: 13);
   }
 
   @override
   TextStyle actionStyle(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) {
     final bool dark = _dark(context, type, themeMode);
-    return TextStyle(color: dark ? CupertinoColors.activeBlue.darkColor : CupertinoColors.activeBlue.color, fontWeight: FontWeight.w600, fontSize: 14);
+    return TextStyle(
+      color: FluentBarColors.activeBlue(dark: dark),
+      fontWeight: FontWeight.w600,
+      fontSize: 14,
+    );
   }
 
   @override

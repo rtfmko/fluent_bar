@@ -3,14 +3,14 @@ name: fluent_bar-testing
 description: Use when writing or fixing widget tests of an app that shows fluent_bar bars (finding a bar on screen, resetting the library between tests, controlling countdown time, or bars that leak between test cases).
 ---
 
-Version: 1.1.0
+Version: 1.2.0
 
 # Test an app that uses fluent_bar
 
 ## Rules
 
 1. Import the helpers from `package:fluent_bar/testing.dart`, in tests only. `FluentBarTester` is not exported from `package:fluent_bar/fluent_bar.dart`.
-2. Call `FluentBarTester.reset()` in `setUp` (or `tearDown`). Do not use `FluentBar.dismissAndClear()` for this. Without a reset, bars, config, error handlers and analytics listeners leak between test cases.
+2. Call `FluentBarTester.reset()` in `setUp` (or `tearDown`). Do not use `FluentBar.closeAll(skipAnimation: true)` for this. Without a reset, bars, config, error handlers and analytics listeners leak between test cases.
 3. Find a bar with `find.byWidgetPredicate(FluentBarTester.isBar(...))`. Do not search for the bar widget class or for private widgets.
 4. Pump with explicit durations. A timed bar keeps a countdown, so `pumpAndSettle` can run until the bar is gone or time out. Use `pump()` and `pump(duration)`.
 5. A bar appears after a frame. Call `await tester.pump()` after the action that shows it.
@@ -113,5 +113,5 @@ It ends the bars on screen and in the queue at once (their `onDismiss` runs), re
 
 ## More
 
-- [Testing in the setup guide](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/setup.md)
-- [Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/troubleshooting.md)
+- [Testing in the setup guide](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/setup.md)
+- [Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/troubleshooting.md)

@@ -329,7 +329,7 @@ FluentBarProgressTheme(
             'Any widget in place of the default action button. You get the controller, so your buttons can update or close the bar. Call controller.handleAction to keep what the default button does: the loader, the paused countdown and protection from double taps.',
         code: '''
 // Your own button, the standard handling.
-FluentBarActions(
+FluentBarAction(
   builder: (context, controller, type, mode) => ValueListenableBuilder<bool>(
     valueListenable: controller.isActionExecutingNotifier,
     builder: (context, isBusy, _) => OutlinedButton(
@@ -340,7 +340,7 @@ FluentBarActions(
 )
 
 FluentBar.info('2 new messages').copyWith(
-  actions: FluentBarActions(
+  action: FluentBarAction(
     builder: (context, controller, type, mode) => Row(children: [
       IconButton(icon: const Icon(Icons.reply), onPressed: () => controller.updateContent(message: 'Reply sent')),
       IconButton(icon: const Icon(Icons.close), onPressed: controller.close),
@@ -357,7 +357,7 @@ FluentBar.info('2 new messages').copyWith(
                   .persistent()
                   .dismissOnTap(false)
                   .copyWith(
-                    actions: FluentBarActions<void>(
+                    action: FluentBarAction<void>(
                       builder: (BuildContext context, FluentBarController<void> controller, FluentBarType type, FluentBarThemeMode mode) => ValueListenableBuilder<bool>(
                         valueListenable: controller.isActionExecutingNotifier,
                         builder: (BuildContext context, bool isBusy, _) => OutlinedButton(
@@ -376,7 +376,7 @@ FluentBar.info('2 new messages').copyWith(
                   .persistent()
                   .dismissOnTap(false)
                   .copyWith(
-                    actions: FluentBarActions<void>(
+                    action: FluentBarAction<void>(
                       builder: (BuildContext context, FluentBarController<void> controller, FluentBarType type, FluentBarThemeMode mode) => Row(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[

@@ -73,7 +73,7 @@ final List<_Scenario> _scenarios = <_Scenario>[
     await harness.advance(tester, const Duration(seconds: 1));
   }),
   _Scenario('haptic', (WidgetTester tester, FluentHarness harness) async {
-    await _show(tester, harness, _bar().copyWith(callbacks: FluentBarCallbacks<void>(haptic: () => _boom('haptic'))));
+    await _show(tester, harness, _bar().copyWith(callbacks: FluentBarCallbacks<void>(customHaptic: () => _boom('haptic'))));
   }),
   _Scenario('content builder', (WidgetTester tester, FluentHarness harness) async {
     await _show(tester, harness, _bar().withContent((BuildContext context, FluentBarEntry<void> entry) => _boom('content builder')));
@@ -92,7 +92,7 @@ final List<_Scenario> _scenarios = <_Scenario>[
     await _show(tester, harness, FluentBar.custom<void>(const _DurationThrowingType(), 'Message', id: 'bar'));
   }),
   _Scenario('strategy', (WidgetTester tester, FluentHarness harness) async {
-    FluentBar.patchConfig((FluentBarConfig config) => config.copyWith(defaultQueueStrategy: const _ThrowingStrategy()));
+    FluentBar.patchConfig((FluentBarConfig config) => config.copyWith(queueStrategy: const _ThrowingStrategy()));
     _bar().show();
     FluentBar.info<void>('Second', id: 'second').persistent().show();
     await harness.settle(tester);
@@ -112,7 +112,7 @@ final List<_Scenario> _scenarios = <_Scenario>[
     await harness.advance(tester, const Duration(milliseconds: 100));
   }),
   _Scenario('future message', (WidgetTester tester, FluentHarness harness) async {
-    final Future<int> result = FluentBar.future<int>(Future<int>.delayed(const Duration(milliseconds: 200), () => 1), loading: 'Message', success: (int value) => _boom('future message'));
+    final Future<int> result = FluentBar.info<void>('Message').showFuture<int>(Future<int>.delayed(const Duration(milliseconds: 200), () => 1), success: (int value) => _boom('future message'));
     await harness.advance(tester, const Duration(seconds: 1));
     await result;
     await harness.advance(tester, const Duration(seconds: 6));

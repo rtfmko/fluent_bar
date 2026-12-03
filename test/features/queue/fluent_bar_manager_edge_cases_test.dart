@@ -70,18 +70,18 @@ void main() {
     await tester.pump();
   }
 
-  FluentBarEntry<void>? show(String message, {String? id, bool isForce = false}) => FluentBar.show<void>(
+  FluentBarEntry<void>? show(String message, {String? id, bool isForced = false}) => FluentBar.show<void>(
     message: message,
     id: id,
     isPersistent: true,
-    options: FluentBarOptions<void>(behavior: FluentBarBehavior(isForce: isForce)),
+    options: FluentBarOptions<void>(behavior: FluentBarBehavior(isForced: isForced)),
   );
 
   List<FluentBarAnalyticsEvent> eventsOf(String message) => analytics.where((FluentBarAnalyticsPayload p) => p.item.message == message).map((FluentBarAnalyticsPayload p) => p.event).toList();
 
   group('custom strategies', () {
     testWidgets('an element the strategy refuses to enqueue is dropped and reported', (WidgetTester tester) async {
-      await boot(tester, config: const FluentBarConfig(defaultQueueStrategy: _RejectEverythingStrategy()));
+      await boot(tester, config: const FluentBarConfig(queueStrategy: _RejectEverythingStrategy()));
       int lengthNotifications = 0;
       void listener() => lengthNotifications++;
       FluentBar.topQueueLengthNotifier.addListener(listener);
@@ -99,7 +99,7 @@ void main() {
     testWidgets('a strategy created at runtime (not a constant) works the same', (WidgetTester tester) async {
       // ignore: prefer_const_constructors
       final FluentBarQueueStrategy strategy = _DropRestOnDequeueStrategy();
-      await boot(tester, config: FluentBarConfig(defaultQueueStrategy: strategy));
+      await boot(tester, config: FluentBarConfig(queueStrategy: strategy));
 
       show('Active');
       show('Next');
@@ -110,7 +110,7 @@ void main() {
     });
 
     testWidgets('elements dropped by the strategy while dequeuing are disposed and reported', (WidgetTester tester) async {
-      await boot(tester, config: const FluentBarConfig(defaultQueueStrategy: _DropRestOnDequeueStrategy()));
+      await boot(tester, config: const FluentBarConfig(queueStrategy: _DropRestOnDequeueStrategy()));
       show('Active');
       show('Next');
       final FluentBarEntry<void>? dropped1 = show('Dropped 1');
@@ -146,8 +146,8 @@ void main() {
 
     testWidgets('a forced element whose controller was disposed is skipped too', (WidgetTester tester) async {
       await boot(tester);
-      show('Forced active', isForce: true);
-      final FluentBarEntry<void>? dead = show('Forced dead', isForce: true);
+      show('Forced active', isForced: true);
+      final FluentBarEntry<void>? dead = show('Forced dead', isForced: true);
       show('Alive');
 
       dead!.internalController.dispose();
@@ -180,12 +180,12 @@ void main() {
       show('Other');
       final FluentBarEntry<void>? queued = show('Queued', id: 'q');
 
-      final FluentBarEntry<void>? merged = show('Queued, now forced', id: 'q', isForce: true);
+      final FluentBarEntry<void>? merged = show('Queued, now forced', id: 'q', isForced: true);
 
       expect(merged, same(queued));
       expect(FluentBar.topActiveItem, same(queued));
       expect(queued!.item.message, 'Queued, now forced');
-      expect(queued.isForce, isTrue);
+      expect(queued.isForced, isTrue);
       expect(FluentBar.topQueue.map((FluentBarEntry<dynamic> e) => e.item.message), <String>['Other']);
       await cleanup(tester);
     });
@@ -378,6 +378,8 @@ void main() {
 
       combined.dispose();
       main.value = 100;
+      // ignore: invalid_use_of_protected_member
+      expect(main.hasListeners || secondary.hasListeners, isFalse);
       main.dispose();
       secondary.dispose();
     });

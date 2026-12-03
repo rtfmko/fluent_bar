@@ -153,7 +153,7 @@ class FuzzScenario {
       case ForceQueuedOp():
         FluentBar.forceQueued(id: model.idFor(op.slot));
       case PriorityOp():
-        FluentBar.setPriority(id: model.idFor(op.slot), newPriority: op.priority);
+        FluentBar.setPriority(id: model.idFor(op.slot), priority: op.priority);
       case CloseTagOp():
         FluentBar.closeTag(op.tag);
       case ClearQueueOp():

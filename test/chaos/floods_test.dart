@@ -129,7 +129,7 @@ void main() {
     final List<FluentBarType> types = <FluentBarType>[FluentBarType.info, FluentBarType.success, FluentBarType.warning, FluentBarType.error];
     for (int i = 1; i <= 1000; i++) {
       entry.controller.updateContent(type: types[i % 4], message: 'update $i');
-      entry.updateActions(i.isEven ? FluentBarActions<void>(label: 'Act $i') : null);
+      entry.updateAction(i.isEven ? FluentBarAction<void>(label: 'Act $i') : null);
       entry.patchAppearance((FluentBarAppearance<void> a) => a.copyWith(showCloseButton: i.isEven));
       entry.addDuration(const Duration(milliseconds: 1));
     }
@@ -207,7 +207,7 @@ void main() {
     await finish(tester, harness);
   });
 
-  testWidgets('closeAll, clearQueue and dismissAndClear called 500 times between shows keep the invariants', (WidgetTester tester) async {
+  testWidgets('closeAll, clearQueue and closeAll without animation called 500 times between shows keep the invariants', (WidgetTester tester) async {
     await harness.boot(tester, config: quickConfig, size: const Size(320, 480));
 
     for (int i = 0; i < 500; i++) {
@@ -218,7 +218,7 @@ void main() {
         case 1:
           FluentBar.clearQueue();
         case 2:
-          FluentBar.dismissAndClear();
+          unawaited(FluentBar.closeAll(skipAnimation: true));
       }
       if (i % 4 == 0) await tester.pump(const Duration(milliseconds: 10));
       if (i % 50 == 0) await ensureHealthy(tester, harness);

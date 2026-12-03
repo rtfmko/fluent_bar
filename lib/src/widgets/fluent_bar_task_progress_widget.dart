@@ -1,7 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:fluent_bar/src/internal.dart';
-import 'package:flutter/material.dart';
 
 /// The motion curve of the indicator. For a small step it is a pure ease-out: steps come often
 /// and the indicator must respond at once. The bigger the jump, the more of a soft start is
@@ -216,7 +215,7 @@ class _FluentBarTaskProgressWidgetState extends State<FluentBarTaskProgressWidge
       return Alignment.centerLeft;
     }
 
-    if (theme.position == FluentBarProgressPosition.left || theme.position == FluentBarProgressPosition.replaceIcon) {
+    if (theme.position == FluentBarProgressPosition.start || theme.position == FluentBarProgressPosition.replaceIcon) {
       return Alignment.centerLeft;
     }
 
@@ -385,7 +384,7 @@ class _FluentBarTaskProgressWidgetState extends State<FluentBarTaskProgressWidge
 
       return Row(
         mainAxisSize: MainAxisSize.min,
-        children: theme.textAlign == FluentBarProgressTextAlign.left ? <Widget>[label, const SizedBox(width: 8), loader] : <Widget>[loader, const SizedBox(width: 8), label],
+        children: theme.textAlign == FluentBarProgressTextAlign.start ? <Widget>[label, const SizedBox(width: 8), loader] : <Widget>[loader, const SizedBox(width: 8), label],
       );
     }
 
@@ -408,15 +407,15 @@ class _FluentBarTaskProgressWidgetState extends State<FluentBarTaskProgressWidge
       return SizedBox(
         width: targetSize,
         height: targetSize,
-        child: CircularProgressIndicator(value: value, strokeWidth: theme.thickness, valueColor: AlwaysStoppedAnimation<Color>(color), backgroundColor: color.withValues(alpha: 0.2)),
+        child: FluentBarRingIndicator(value: value, strokeWidth: theme.thickness, color: color, trackColor: color.withValues(alpha: 0.2)),
       );
     }
 
-    final Widget content = LinearProgressIndicator(
+    final Widget content = FluentBarLineIndicator(
       value: value,
       minHeight: theme.thickness,
-      valueColor: AlwaysStoppedAnimation<Color>(color),
-      backgroundColor: color.withValues(alpha: 0.2),
+      color: color,
+      trackColor: color.withValues(alpha: 0.2),
       borderRadius: BorderRadius.circular(theme.thickness / 2),
     );
 

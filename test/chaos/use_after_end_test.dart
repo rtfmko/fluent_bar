@@ -7,7 +7,7 @@ import 'chaos_support.dart';
 final List<(String, void Function(FluentBarEntry<void> entry))> _calls = <(String, void Function(FluentBarEntry<void> entry))>[
   ('update', (FluentBarEntry<void> e) => e.update(message: 'late', title: 'late')),
   ('updateContent with a new type', (FluentBarEntry<void> e) => e.controller.updateContent(message: 'late', type: FluentBarType.error)),
-  ('updateActions', (FluentBarEntry<void> e) => e.updateActions(const FluentBarActions<void>(label: 'late'))),
+  ('updateAction', (FluentBarEntry<void> e) => e.updateAction(const FluentBarAction<void>(label: 'late'))),
   ('removeAction', (FluentBarEntry<void> e) => e.removeAction()),
   ('updateValue', (FluentBarEntry<void> e) => e.updateValue(0.5)),
   ('updateBytes', (FluentBarEntry<void> e) => e.updateBytes(1, 2)),
@@ -19,8 +19,8 @@ final List<(String, void Function(FluentBarEntry<void> entry))> _calls = <(Strin
   ('close with another reason', (FluentBarEntry<void> e) => e.close(reason: FluentBarDismissReason.force)),
   ('patchAppearance', (FluentBarEntry<void> e) => e.patchAppearance((FluentBarAppearance<void> a) => a)),
   ('patchBehavior', (FluentBarEntry<void> e) => e.patchBehavior((FluentBarBehavior b) => b)),
-  ('updateBehavior', (FluentBarEntry<void> e) => e.controller.updateBehavior(isPersistent: true)),
-  ('updateAppearance', (FluentBarEntry<void> e) => e.controller.updateAppearance(const FluentBarAppearance<void>())),
+  ('updateBehavior', (FluentBarEntry<void> e) => e.controller.makePersistent()),
+  ('updateAppearance', (FluentBarEntry<void> e) => e.controller.patchAppearance((FluentBarAppearance<void> current) => const FluentBarAppearance<void>())),
   ('addDuration', (FluentBarEntry<void> e) => e.addDuration(const Duration(seconds: 5))),
   ('subtractDuration', (FluentBarEntry<void> e) => e.subtractDuration(const Duration(seconds: 1))),
   ('updateDuration with a reset', (FluentBarEntry<void> e) => e.updateDuration(const Duration(seconds: 5), resetTimer: true)),
@@ -89,13 +89,13 @@ void main() {
     await finish(tester, harness);
   });
 
-  testWidgets('every call on a bar removed by dismissAndClear is ignored', (WidgetTester tester) async {
+  testWidgets('every call on a bar removed by closeAll without animation is ignored', (WidgetTester tester) async {
     await harness.boot(tester, config: quickConfig);
 
     final FluentBarEntry<void> entry = _show('subject');
     final FluentBarEntry<void> queued = entryOf(FluentBar.info<void>('queued', id: 'queued').show());
     await harness.settle(tester);
-    FluentBar.dismissAndClear();
+    unawaited(FluentBar.closeAll(skipAnimation: true));
     await harness.advance(tester, const Duration(seconds: 1));
     await _callEverything(tester, harness, entry);
     await _callEverything(tester, harness, queued);
@@ -160,7 +160,7 @@ void main() {
     await tester.pump();
     await _callEverything(tester, harness, entry);
     FluentBar.close('queued');
-    FluentBar.dismissAndClear();
+    unawaited(FluentBar.closeAll(skipAnimation: true));
     await tester.pump(const Duration(seconds: 3));
 
     expect(tester.takeException(), isNull);
@@ -212,7 +212,7 @@ void main() {
     entry.close();
     await harness.advance(tester, const Duration(seconds: 1));
     FluentBar.forceQueued(id: 'subject');
-    FluentBar.setPriority(id: 'subject', newPriority: FluentBarPriority.critical);
+    FluentBar.setPriority(id: 'subject', priority: FluentBarPriority.critical);
     await harness.settle(tester);
 
     expect(findBar('subject'), findsNothing);
@@ -283,10 +283,10 @@ void main() {
     expect(FluentBar.closeTag('missing'), 0);
     expect(FluentBar.findByTag('missing'), isEmpty);
     expect(() => FluentBar.forceQueued(id: 'missing'), returnsNormally);
-    expect(() => FluentBar.setPriority(id: 'missing', newPriority: FluentBarPriority.critical), returnsNormally);
+    expect(() => FluentBar.setPriority(id: 'missing', priority: FluentBarPriority.critical), returnsNormally);
     unawaited(FluentBar.closeActive());
     FluentBar.clearQueue();
-    FluentBar.dismissAndClear();
+    unawaited(FluentBar.closeAll(skipAnimation: true));
     await harness.settle(tester);
 
     await finish(tester, harness);

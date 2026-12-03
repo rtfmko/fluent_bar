@@ -1,6 +1,6 @@
 # Troubleshooting
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/README.md)
 
 ## Troubleshooting
 
@@ -42,6 +42,21 @@ FluentBar.error<void>('Could not save').withInsets(bottom: 80).show();
 
 The on-screen keyboard is always taken into account: with the keyboard open, bottom bars stay
 above it anyway.
+
+### A bar is light in a dark app, or has another font
+
+The app has a theme the library cannot find, for example one of your own. Pass it:
+
+```dart
+MaterialApp(
+  builder: FluentBarScope.builder(
+    appTheme: (context) => FluentBarAppTheme(brightness: Theme.of(context).brightness),
+  ),
+);
+```
+
+Also check that nothing forces a mode: `.light()`, the `themeMode` of the type, `defaultThemeMode`. See
+[The theme of the app](themes.md#the-theme-of-the-app).
 
 ### `addDuration` or `subtractDuration` changes nothing
 
@@ -97,6 +112,12 @@ the config. Change it for the whole app with `typeOverrides`, or set the duratio
 
 The bar has its own `.withIcon(…)`, and the bar beats its type. The order is the bar, then the
 type, then the theme.
+
+### Icons are empty boxes
+
+The icons of the built-in themes other than `cupertino`, the close icon among them, are drawn with
+the `MaterialIcons` font. Flutter bundles it when the `pubspec.yaml` of the app has
+`uses-material-design: true` under `flutter:`. Without it give your own icons.
 
 ### Taps on the bar or its button do nothing
 

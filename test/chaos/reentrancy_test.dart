@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -60,26 +62,28 @@ void main() {
     await finish(tester, harness);
   });
 
-  testWidgets('closeAll and dismissAndClear from an action are survived', (WidgetTester tester) async {
+  testWidgets('closeAll and closeAll without animation from an action are survived', (WidgetTester tester) async {
     await harness.boot(tester, config: quickConfig);
 
     FluentBar.info<void>(
       'one',
       id: 'one',
     ).withDuration(const Duration(seconds: 30)).withAction('All', closeOnAction: false, onPressed: (FluentBarController<void> controller, void payload) => FluentBar.closeAll()).show();
-    FluentBar.info<void>(
-      'two',
-      id: 'two',
-    ).atBottom().withDuration(const Duration(seconds: 30)).withAction('Clear', closeOnAction: false, onPressed: (FluentBarController<void> c, void p) => FluentBar.dismissAndClear()).show();
+    FluentBar.info<void>('two', id: 'two')
+        .atBottom()
+        .withDuration(const Duration(seconds: 30))
+        .withAction('Clear', closeOnAction: false, onPressed: (FluentBarController<void> c, void p) => unawaited(FluentBar.closeAll(skipAnimation: true)))
+        .show();
     FluentBar.info<void>('three', id: 'three').show();
     await harness.settle(tester);
     await tester.tap(find.text('All'));
     await harness.advance(tester, const Duration(seconds: 1));
     await ensureHealthy(tester, harness);
-    FluentBar.info<void>(
-      'four',
-      id: 'four',
-    ).atBottom().withDuration(const Duration(seconds: 30)).withAction('Clear', closeOnAction: false, onPressed: (FluentBarController<void> c, void p) => FluentBar.dismissAndClear()).show();
+    FluentBar.info<void>('four', id: 'four')
+        .atBottom()
+        .withDuration(const Duration(seconds: 30))
+        .withAction('Clear', closeOnAction: false, onPressed: (FluentBarController<void> c, void p) => unawaited(FluentBar.closeAll(skipAnimation: true)))
+        .show();
     await harness.settle(tester);
     await tester.tap(find.text('Clear'));
     await harness.advance(tester, const Duration(seconds: 1));
@@ -117,7 +121,7 @@ void main() {
     FluentBar.info<void>('shown', id: 'shown').withDuration(const Duration(seconds: 30)).show();
     await harness.settle(tester);
     FluentBar.patchConfig((FluentBarConfig outer) {
-      FluentBar.patchConfig((FluentBarConfig inner) => inner.copyWith(defaultShowIcons: false));
+      FluentBar.patchConfig((FluentBarConfig inner) => inner.copyWith(defaultShowIcon: false));
       FluentBar.updateConfig(outer.copyWith(defaultDuration: const Duration(seconds: 9)));
       return outer.copyWith(defaultShowCloseButton: true);
     });
@@ -270,7 +274,7 @@ void main() {
   testWidgets('a queue strategy that shows and closes bars while it sorts is survived', (WidgetTester tester) async {
     await harness.boot(
       tester,
-      config: FluentBarConfig(defaultTransitionDuration: Duration.zero, defaultReverseTransitionDuration: Duration.zero, defaultQueueStrategy: _ReentrantStrategy()),
+      config: FluentBarConfig(defaultTransitionDuration: Duration.zero, defaultReverseTransitionDuration: Duration.zero, queueStrategy: _ReentrantStrategy()),
     );
 
     for (int i = 0; i < 6; i++) {

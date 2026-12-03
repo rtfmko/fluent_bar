@@ -94,7 +94,7 @@ class _QueueScreenState extends State<QueueScreen> {
             code:
                 '''
 FluentBar.patchConfig((config) => config.copyWith(
-  defaultQueueStrategy: const ${strategy.strategy.runtimeType}(),
+  queueStrategy: const ${strategy.strategy.runtimeType}(),
   maxQueueLength: ${config.maxQueueLength},
   enableMultiRegion: ${config.enableMultiRegion},
 ));''',
@@ -106,7 +106,7 @@ FluentBar.patchConfig((config) => config.copyWith(
                   values: AppState.strategies,
                   selected: strategy,
                   labelOf: (StrategyOption o) => o.label,
-                  onChanged: (StrategyOption v) => _patch((FluentBarConfig c) => c.copyWith(defaultQueueStrategy: v.strategy)),
+                  onChanged: (StrategyOption v) => _patch((FluentBarConfig c) => c.copyWith(queueStrategy: v.strategy)),
                 ),
                 const SizedBox(height: 12),
                 DemoSlider(
@@ -172,7 +172,7 @@ FluentBar.success('Saved').withPriority(FluentBarPriority.low).atBottom().show()
             code: '''
 FluentBar.error('Connection lost').forced().show();              // show now
 FluentBar.forceQueued(id: 'queue_7');                     // pull a waiting bar to the screen
-FluentBar.setPriority(id: 'queue_7', newPriority: FluentBarPriority.critical);''',
+FluentBar.setPriority(id: 'queue_7', priority: FluentBarPriority.critical);''',
             child: DemoWrap(
               children: <Widget>[
                 DemoButton(
@@ -184,7 +184,7 @@ FluentBar.setPriority(id: 'queue_7', newPriority: FluentBarPriority.critical);''
                 DemoButton('Force the last waiting bar', onPressed: () => _withLastWaiting((String id) => FluentBar.forceQueued(id: id))),
                 DemoButton(
                   'Make the last one critical',
-                  onPressed: () => _withLastWaiting((String id) => FluentBar.setPriority(id: id, newPriority: FluentBarPriority.critical)),
+                  onPressed: () => _withLastWaiting((String id) => FluentBar.setPriority(id: id, priority: FluentBarPriority.critical)),
                 ),
               ],
             ),
@@ -253,7 +253,7 @@ FluentBar.closeLatest();                                       // the bar that a
 FluentBar.closeActive();                                       // one bar per region
 FluentBar.closeActive(position: FluentBarPosition.bottom);     // only the bottom region
 FluentBar.closeAll();                                          // screen + queue, with animation
-FluentBar.dismissAndClear();                                   // everything, instantly''',
+FluentBar.closeAll(skipAnimation: true);                      // everything, instantly''',
             child: DemoWrap(
               children: <Widget>[
                 DemoButton('clearQueue()', onPressed: FluentBar.clearQueue),
@@ -261,7 +261,7 @@ FluentBar.dismissAndClear();                                   // everything, in
                 DemoButton('closeActive()', onPressed: FluentBar.closeActive),
                 DemoButton('closeActive(bottom)', onPressed: () => FluentBar.closeActive(position: FluentBarPosition.bottom)),
                 DemoButton('closeAll()', onPressed: FluentBar.closeAll),
-                DemoButton('dismissAndClear()', tone: DemoTone.danger, onPressed: FluentBar.dismissAndClear),
+                DemoButton('closeAll(skipAnimation: true)', tone: DemoTone.danger, onPressed: () => FluentBar.closeAll(skipAnimation: true)),
               ],
             ),
           ),

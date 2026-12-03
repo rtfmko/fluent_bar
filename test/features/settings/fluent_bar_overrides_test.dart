@@ -37,24 +37,24 @@ void main() {
     test('null keeps the actions and the progress', () {
       final FluentBarItem<String> copy = item.copyWith(message: 'Other');
 
-      expect(copy.actions, item.actions);
+      expect(copy.action, item.action);
       expect(copy.progressState, item.progressState);
     });
 
     test('a value replaces them', () {
       final FluentBarItem<String> copy = item.copyWith(
-        actions: const FluentBarActions<String>(label: 'Retry'),
+        action: const FluentBarAction<String>(label: 'Retry'),
         progressState: const FluentBarProgressValue(0.9),
       );
 
-      expect(copy.actions?.label, 'Retry');
+      expect(copy.action?.label, 'Retry');
       expect(copy.progressState, const FluentBarProgressValue(0.9));
     });
 
     test('the clear flags remove them and win over a value', () {
-      final FluentBarItem<String> copy = item.copyWith(actions: const FluentBarActions<String>(label: 'Retry'), clearActions: true, clearProgressState: true);
+      final FluentBarItem<String> copy = item.copyWith(action: const FluentBarAction<String>(label: 'Retry'), clearAction: true, clearProgressState: true);
 
-      expect(copy.actions, isNull);
+      expect(copy.action, isNull);
       expect(copy.progressState, isNull);
     });
   });
@@ -94,7 +94,7 @@ void main() {
       final FluentBarEntry<void> entry = FluentBar.info<void>('Message').persistent().swipeable(false).show()!;
       await tester.pump();
 
-      entry.controller.updateBehavior(behavior: const FluentBarBehavior(dismissOnTap: false));
+      entry.controller.patchBehavior((FluentBarBehavior current) => const FluentBarBehavior(dismissOnTap: false));
 
       expect(entry.item.behavior.dismissOnTap, isFalse);
       expect(entry.item.behavior.isSwipeEnabled, isNull);
@@ -161,7 +161,7 @@ void main() {
       entry.removeAction();
       entry.makePersistent();
 
-      expect(entry.item.actions, isNull);
+      expect(entry.item.action, isNull);
       expect(entry.item.isPersistent, isTrue);
 
       await tester.pump(const Duration(seconds: 5));

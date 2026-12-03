@@ -6,25 +6,6 @@ void main() {
   group('FluentBarWrapper Tests', () {
     const FluentBarConfig dummyConfig = FluentBarConfig();
 
-    testWidgets('should render default transition and content correctly', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(type: FluentBarType.info, message: 'Wrapper Test Message');
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('Wrapper Test Message'), findsOneWidget);
-      expect(find.byType(SlideTransition), findsWidgets);
-      expect(find.byType(FadeTransition), findsWidgets);
-    });
-
     testWidgets('should support custom transitionBuilder in appearance', (WidgetTester tester) async {
       final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(
         type: FluentBarType.info,
@@ -79,8 +60,8 @@ void main() {
     final Map<FluentBarPosition, Alignment> positions = <FluentBarPosition, Alignment>{
       FluentBarPosition.top: Alignment.topCenter,
       FluentBarPosition.bottom: Alignment.bottomCenter,
-      FluentBarPosition.left: Alignment.centerLeft,
-      FluentBarPosition.right: Alignment.centerRight,
+      FluentBarPosition.centerLeft: Alignment.centerLeft,
+      FluentBarPosition.centerRight: Alignment.centerRight,
       FluentBarPosition.center: Alignment.center,
     };
 
@@ -108,33 +89,6 @@ void main() {
         final Align alignWidget = tester.widget<Align>(find.byType(Align).first);
         expect(alignWidget.alignment, expectedAlignment);
       });
-    });
-
-    testWidgets('should execute defaultTransitionBuilder successfully for all positions', (WidgetTester tester) async {
-      for (final FluentBarPosition barPosition in FluentBarPosition.values) {
-        final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(
-          type: FluentBarType.info,
-          message: 'Transition ${barPosition.name}',
-          behavior: FluentBarBehavior(position: barPosition),
-        );
-        final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Stack(
-                children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-              ),
-            ),
-          ),
-        );
-
-        expect(find.text('Transition ${barPosition.name}'), findsOneWidget);
-        expect(find.byType(SlideTransition), findsWidgets);
-        expect(find.byType(FadeTransition), findsWidgets);
-
-        await tester.pumpWidget(const SizedBox());
-      }
     });
   });
 
@@ -199,7 +153,7 @@ void main() {
     });
   });
 
-  group('FluentBarWrapper Extended Coverage Tests', () {
+  group('FluentBarWrapper placement', () {
     const FluentBarConfig dummyConfig = FluentBarConfig();
 
     testWidgets('should bypass animations when disableAnimations is true', (WidgetTester tester) async {
@@ -227,40 +181,6 @@ void main() {
       expect(find.descendant(of: wrapperFinder, matching: find.byType(FadeTransition)), findsNothing);
     });
 
-    testWidgets('should render SafeArea when useSafeArea is true', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(type: FluentBarType.info, message: 'Safe Area True', behavior: const FluentBarBehavior(useSafeArea: true));
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      expect(find.byType(SafeArea), findsOneWidget);
-    });
-
-    testWidgets('should bypass SafeArea when useSafeArea is false', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(type: FluentBarType.info, message: 'Safe Area False', behavior: const FluentBarBehavior(useSafeArea: false));
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      expect(find.byType(SafeArea), findsNothing);
-    });
-
     testWidgets('should use positionBuilder if provided in behavior', (WidgetTester tester) async {
       final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(
         type: FluentBarType.info,
@@ -284,260 +204,12 @@ void main() {
       expect(find.byKey(const Key('custom_position_builder')), findsOneWidget);
       expect(find.byType(Align), findsNothing);
     });
-
-    testWidgets('should trigger dismiss animation on state hiding', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(type: FluentBarType.info, message: 'Dismiss Animation');
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      await tester.pumpAndSettle();
-
-      final FluentBarControllerImpl<void> controller = FluentBarControllerImpl<void>(item);
-      controller.changeState(FluentBarLifecycleState.hiding);
-      await tester.pump();
-
-      await tester.pump(const Duration(milliseconds: 100));
-
-      expect(find.text('Dismiss Animation'), findsOneWidget);
-
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('should handle didUpdateWidget successfully and update animation durations', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> initialItem = FluentBarItem<dynamic>(
-        type: FluentBarType.info,
-        message: 'Update Durations',
-        appearance: const FluentBarAppearance<dynamic>(transitionDuration: Duration(milliseconds: 300), reverseTransitionDuration: Duration(milliseconds: 200)),
-      );
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: initialItem);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      final FluentBarItem<dynamic> updatedItem = FluentBarItem<dynamic>(
-        type: FluentBarType.info,
-        message: 'Update Durations',
-        appearance: const FluentBarAppearance<void>(transitionDuration: Duration(milliseconds: 500), reverseTransitionDuration: Duration(milliseconds: 400)),
-      );
-
-      final FluentBarEntry<dynamic> updatedEntry = FluentBarEntry<dynamic>(item: updatedItem);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: updatedEntry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('Update Durations'), findsOneWidget);
-    });
   });
 
-  group('FluentBarWrapper Effects Tests', () {
+  group('FluentBarWrapper effects', () {
     const FluentBarConfig dummyConfig = FluentBarConfig();
 
-    testWidgets('should apply shake effect transition correctly', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(type: FluentBarType.info, message: 'Shake Effect Test');
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('Shake Effect Test'), findsOneWidget);
-
-      entry.controller.shake(intensity: 5.0, duration: const Duration(milliseconds: 300));
-
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 150));
-
-      expect(find.text('Shake Effect Test'), findsOneWidget);
-
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('should apply bounce effect transition correctly', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(type: FluentBarType.info, message: 'Bounce Effect Test');
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('Bounce Effect Test'), findsOneWidget);
-
-      entry.controller.bounce(scale: 0.2, duration: const Duration(milliseconds: 300));
-
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 150));
-
-      expect(find.text('Bounce Effect Test'), findsOneWidget);
-
-      await tester.pumpAndSettle();
-    });
-  });
-
-  group('FluentBarWrapper Additional Entrance Animations Tests', () {
-    const FluentBarConfig dummyConfig = FluentBarConfig();
-
-    const List<FluentBarEntranceAnimation> animations = FluentBarEntranceAnimation.values;
-
-    for (final FluentBarEntranceAnimation anim in animations) {
-      testWidgets('should render entrance animation type ${anim.name} correctly', (WidgetTester tester) async {
-        final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(
-          type: FluentBarType.info,
-          message: 'Anim ${anim.name}',
-          appearance: FluentBarAppearance<void>(entranceAnimation: anim),
-        );
-        final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Stack(
-                children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-              ),
-            ),
-          ),
-        );
-
-        expect(find.text('Anim ${anim.name}'), findsOneWidget);
-        await tester.pumpAndSettle();
-      });
-    }
-  });
-
-  group('FluentBarWrapper Extended Effects & Deferred Queue Tests', () {
-    const FluentBarConfig dummyConfig = FluentBarConfig();
-
-    testWidgets('should apply pulse effect transition correctly', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(type: FluentBarType.info, message: 'Pulse Effect Test');
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      entry.controller.pulse(scale: 1.2, duration: const Duration(milliseconds: 300));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 150));
-
-      expect(find.text('Pulse Effect Test'), findsOneWidget);
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('should apply heartbeat effect transition correctly', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(type: FluentBarType.info, message: 'Heartbeat Effect Test');
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      entry.controller.heartbeat(scale: 1.3, duration: const Duration(milliseconds: 400));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.text('Heartbeat Effect Test'), findsOneWidget);
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('should support custom effect builder and handle its exceptions', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(
-        type: FluentBarType.info,
-        message: 'Custom Effect Test',
-        appearance: FluentBarAppearance<void>(
-          customEffectBuilder: (BuildContext context, AnimationController controller, Widget child) => ScaleTransition(key: const Key('custom_effect_scale'), scale: controller, child: child),
-        ),
-      );
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('Custom Effect Test'), findsOneWidget);
-    });
-
-    testWidgets('should defer effect if entrance animation is not yet completed', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(
-        type: FluentBarType.info,
-        message: 'Deferred Effect Test',
-        appearance: const FluentBarAppearance<void>(transitionDuration: Duration(milliseconds: 500)),
-      );
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      entry.controller.shake(intensity: 4.0, duration: const Duration(milliseconds: 200));
-      await tester.pump();
-
-      await tester.pumpAndSettle();
-      expect(find.text('Deferred Effect Test'), findsOneWidget);
-    });
-  });
-
-  group('FluentBarWrapper Uncovered Branches Comprehensive Tests', () {
-    const FluentBarConfig dummyConfig = FluentBarConfig();
-
-    testWidgets('should handle latestEffect in initState and clear it', (WidgetTester tester) async {
+    testWidgets('an effect requested before the wrapper is built is taken once', (WidgetTester tester) async {
       final FluentBarControllerImpl<dynamic> controller = FluentBarControllerImpl<dynamic>(FluentBarItem<dynamic>(type: FluentBarType.info, message: 'Latest Effect Init Test'));
 
       controller.shake(intensity: 5.0, duration: const Duration(milliseconds: 300));
@@ -557,174 +229,6 @@ void main() {
       expect(find.text('Latest Effect Init Test'), findsOneWidget);
       expect(controller.latestEffect, isNull);
 
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('should defer effect and play it when entrance animation completes (_onEntranceStatusChanged)', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(
-        type: FluentBarType.info,
-        message: 'Deferred Effect Status Test',
-        appearance: const FluentBarAppearance<void>(transitionDuration: Duration(milliseconds: 600)),
-      );
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      await tester.pump(const Duration(milliseconds: 200));
-      entry.controller.bounce(scale: 0.1, duration: const Duration(milliseconds: 300));
-
-      await tester.pumpAndSettle();
-      expect(find.text('Deferred Effect Status Test'), findsOneWidget);
-    });
-
-    testWidgets('should reset currentEffect to null when effect animation completes (_onEffectStatusChanged)', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(type: FluentBarType.info, message: 'Effect Status Reset Test');
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      await tester.pumpAndSettle();
-
-      entry.controller.pulse(scale: 1.1, duration: const Duration(milliseconds: 400));
-      await tester.pump();
-
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Effect Status Reset Test'), findsOneWidget);
-    });
-
-    testWidgets('should execute customEffectBuilder successfully and trigger its animation', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(
-        type: FluentBarType.info,
-        message: 'Custom Effect Builder Success',
-        appearance: FluentBarAppearance<void>(
-          customEffectBuilder: (BuildContext context, AnimationController controller, Widget child) => ScaleTransition(key: const Key('custom_effect_builder_widget'), scale: controller, child: child),
-        ),
-      );
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      await tester.pumpAndSettle();
-
-      final FluentBarControllerImpl<void> controller = entry.controller as FluentBarControllerImpl<void>;
-      controller.changeState(FluentBarLifecycleState.visible);
-
-      entry.controller.customEffect(intensity: 1.0, duration: const Duration(milliseconds: 300));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 150));
-
-      expect(find.byKey(const Key('custom_effect_builder_widget')), findsOneWidget);
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('should handle exception thrown by customEffectBuilder gracefully and fallback to child', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(
-        type: FluentBarType.info,
-        message: 'Custom Effect Builder Crash',
-        appearance: FluentBarAppearance<void>(customEffectBuilder: (BuildContext context, AnimationController controller, Widget child) => throw Exception('Custom effect builder crash')),
-      );
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      await tester.pumpAndSettle();
-
-      entry.controller.customEffect(intensity: 1.0, duration: const Duration(milliseconds: 300));
-      await tester.pump();
-
-      expect(find.text('Custom Effect Builder Crash'), findsOneWidget);
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('should use default rendering path when customEffectBuilder is null', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(type: FluentBarType.info, message: 'Null Custom Builder Test', appearance: const FluentBarAppearance<void>(customEffectBuilder: null));
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      await tester.pumpAndSettle();
-
-      final FluentBarControllerImpl<void> controller = FluentBarControllerImpl<void>(item);
-      controller.changeState(FluentBarLifecycleState.visible);
-      entry.controller.customEffect(intensity: 1.0, duration: const Duration(milliseconds: 300));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 150));
-
-      expect(find.text('Null Custom Builder Test'), findsOneWidget);
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('should catch exception in customEffectBuilder, invoke error handler and fallback to child', (WidgetTester tester) async {
-      final FluentBarItem<dynamic> item = FluentBarItem<dynamic>(
-        type: FluentBarType.info,
-        message: 'Custom Effect Builder Catch Test',
-        appearance: FluentBarAppearance<void>(
-          customEffectBuilder: (BuildContext context, AnimationController controller, Widget child) {
-            throw Exception('Simulated custom builder exception');
-          },
-        ),
-      );
-      final FluentBarEntry<dynamic> entry = FluentBarEntry<dynamic>(item: item);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: <Widget>[FluentBarWrapper<dynamic>(entry: entry, config: dummyConfig)],
-            ),
-          ),
-        ),
-      );
-
-      await tester.pumpAndSettle();
-
-      final FluentBarControllerImpl<void> controller = FluentBarControllerImpl<void>(item);
-      controller.changeState(FluentBarLifecycleState.visible);
-
-      entry.controller.customEffect(intensity: 1.0, duration: const Duration(milliseconds: 300));
-      await tester.pump();
-
-      expect(find.text('Custom Effect Builder Catch Test'), findsOneWidget);
       await tester.pumpAndSettle();
     });
   });

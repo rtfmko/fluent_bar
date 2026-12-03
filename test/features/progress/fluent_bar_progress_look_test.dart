@@ -55,9 +55,9 @@ void main() {
   });
 
   testWidgets('a ring with its text inside is big enough to read the text', (WidgetTester tester) async {
-    await show(tester, withProgress(base(), circular: true, position: FluentBarProgressPosition.left));
+    await show(tester, withProgress(base(), circular: true, position: FluentBarProgressPosition.start));
 
-    expect(tester.getSize(find.byType(CircularProgressIndicator)).width, greaterThanOrEqualTo(36));
+    expect(tester.getSize(find.byType(FluentBarRingIndicator)).width, greaterThanOrEqualTo(36));
     final Text label = tester.widget<Text>(find.descendant(of: find.byType(FluentBarProgressLabel), matching: find.byType(Text)));
     expect(label.style!.fontSize, greaterThanOrEqualTo(10));
   });
@@ -66,7 +66,7 @@ void main() {
     testWidgets('has room for a line and a label', (WidgetTester tester) async {
       await show(tester, withProgress(base(), circular: false, position: FluentBarProgressPosition.replaceIcon));
 
-      expect(tester.getSize(find.byType(LinearProgressIndicator)).width, greaterThanOrEqualTo(46));
+      expect(tester.getSize(find.byType(FluentBarLineIndicator)).width, greaterThanOrEqualTo(46));
     });
 
     testWidgets('tells a fraction from a value', (WidgetTester tester) async {
@@ -84,8 +84,8 @@ void main() {
           entry.failProgress(message: 'Upload failed');
           await settle(tester);
 
-          expect(find.byType(CircularProgressIndicator), findsNothing);
-          expect(find.byType(LinearProgressIndicator), findsNothing);
+          expect(find.byType(FluentBarRingIndicator), findsNothing);
+          expect(find.byType(FluentBarLineIndicator), findsNothing);
           expect(find.text('Upload failed'), findsOneWidget);
           expect(entry.item.type, FluentBarType.error);
         });

@@ -170,7 +170,7 @@ extension FluentBarManagerQueue on FluentBarManager {
     final FluentBarRegion region = _regionOf(newEntry);
     final List<FluentBarEntry<dynamic>> regionQueue = _queueOf(region);
 
-    if (newEntry.isForce) {
+    if (newEntry.isForced) {
       _forceAndShowEntry(newEntry, region, overlayState: overlayState);
       _notifyIfQueued(newEntry);
       return newEntry;
@@ -298,11 +298,11 @@ extension FluentBarManagerQueue on FluentBarManager {
     final FluentBarPriority existingPriority = existing.resolvePriority(_config);
     final FluentBarPriority incomingPriority = keepsPlace ? existingPriority : incomingItem.behavior.priority ?? incomingItem.resolvedType(_config).priority;
     final FluentBarPriority priority = incomingPriority.weight >= existingPriority.weight ? incomingPriority : existingPriority;
-    final bool force = existing.isForce || (!keepsPlace && incomingItem.behavior.isForce);
-    final bool tierChanged = priority.weight != existingPriority.weight || force != existing.isForce;
+    final bool force = existing.isForced || (!keepsPlace && (incomingItem.behavior.isForced ?? false));
+    final bool tierChanged = priority.weight != existingPriority.weight || force != existing.isForced;
 
     final FluentBarItem<dynamic> merged = incoming.copyWith(
-      behavior: incoming.behavior.copyWith(priority: priority, isForce: force),
+      behavior: incoming.behavior.copyWith(priority: priority, isForced: force),
     );
 
     existing.internalController.rebindItem(merged, isNewShow: true);
@@ -413,7 +413,7 @@ extension FluentBarManagerQueue on FluentBarManager {
     while (nextEntry == null && regionQueue.isNotEmpty) {
       (FluentBarEntry<dynamic>?, List<FluentBarEntry<dynamic>>) dequeueResult;
       try {
-        dequeueResult = _config.defaultQueueStrategy.onDequeue(queue: List<FluentBarEntry<dynamic>>.from(regionQueue), config: _config);
+        dequeueResult = _config.queueStrategy.onDequeue(queue: List<FluentBarEntry<dynamic>>.from(regionQueue), config: _config);
       } catch (error, stackTrace) {
         FluentBarErrorHandler.instance.handle(error, FluentBarErrorType.queueDequeue, stackTrace);
         final List<FluentBarEntry<dynamic>> mutableQueue = List<FluentBarEntry<dynamic>>.from(regionQueue);
@@ -451,12 +451,16 @@ extension FluentBarManagerQueue on FluentBarManager {
   }
 
   /// Changes the priority of a queued bar and puts it back in order.
-  void updateItemPriority({String? id, FluentBarItem<dynamic>? item, required FluentBarPriority newPriority}) {
+  void updateItemPriority({String? id, FluentBarItem<dynamic>? item, required FluentBarPriority? priority}) {
     if (id == null && item == null) return;
-    _changeQueues(() => _updateItemPriority(id: id, item: item, newPriority: newPriority));
+    if (priority == null) {
+      FluentBarErrorHandler.instance.handle(ArgumentError.notNull('priority'), FluentBarErrorType.invalidCall, StackTrace.current, FluentBarErrorSeverity.warning, 'setPriority');
+      return;
+    }
+    _changeQueues(() => _updateItemPriority(id: id, item: item, priority: priority));
   }
 
-  void _updateItemPriority({String? id, FluentBarItem<dynamic>? item, required FluentBarPriority newPriority}) {
+  void _updateItemPriority({String? id, FluentBarItem<dynamic>? item, required FluentBarPriority priority}) {
     for (final FluentBarRegion region in FluentBarRegion.values) {
       final List<FluentBarEntry<dynamic>> regionQueue = _queueOf(region);
       final int index = regionQueue.indexWhere((FluentBarEntry<dynamic> q) {
@@ -467,7 +471,7 @@ extension FluentBarManagerQueue on FluentBarManager {
 
       if (index != -1) {
         final FluentBarEntry<dynamic> targetEntry = regionQueue.removeAt(index);
-        final FluentBarItem<dynamic> updatedItem = targetEntry.currentItem.copyWith(behavior: targetEntry.currentItem.behavior.copyWith(priority: newPriority));
+        final FluentBarItem<dynamic> updatedItem = targetEntry.currentItem.copyWith(behavior: targetEntry.currentItem.behavior.copyWith(priority: priority));
 
         targetEntry.internalController.rebindItem(updatedItem);
         _enqueueViaStrategy(region, targetEntry);
@@ -481,7 +485,7 @@ extension FluentBarManagerQueue on FluentBarManager {
   /// Duplicates are found the same way as by [show]: a bar that is already on screen or waiting
   /// is updated (and, if it waits, moved to the screen) instead of a second bar with its id.
   FluentBarEntry<T> forceItem<T>(FluentBarItem<T> item, {OverlayState? overlayState}) => _changeQueues(() {
-    final FluentBarItem<T> forced = item.copyWith(behavior: item.behavior.copyWith(isForce: true));
+    final FluentBarItem<T> forced = item.copyWith(behavior: item.behavior.copyWith(isForced: true));
     final FluentBarEntry<T>? shown = _show<T>(forced, overlayState: overlayState);
     if (shown == null) {
       // Not reachable today: a duplicate always has the same payload type, and a forced bar is never
@@ -492,7 +496,7 @@ extension FluentBarManagerQueue on FluentBarManager {
 
     // An `ignore` duplicate leaves the waiting bar as it is, but forcing it still brings it to the screen.
     final FluentBarRegion region = _regionOf(shown);
-    if (!shown.isForce && _queueOf(region).contains(shown)) _forceAndShowEntry(shown, region, overlayState: overlayState);
+    if (!shown.isForced && _queueOf(region).contains(shown)) _forceAndShowEntry(shown, region, overlayState: overlayState);
     return shown;
   });
 
@@ -539,7 +543,7 @@ extension FluentBarManagerQueue on FluentBarManager {
     final List<FluentBarEntry<dynamic>> regionQueue = _queueOf(region);
     FluentBarQueueOperationResult result;
     try {
-      result = _config.defaultQueueStrategy.onEnqueue(queue: List<FluentBarEntry<dynamic>>.from(regionQueue), incoming: incoming, config: _config);
+      result = _config.queueStrategy.onEnqueue(queue: List<FluentBarEntry<dynamic>>.from(regionQueue), incoming: incoming, config: _config);
     } catch (error, stackTrace) {
       FluentBarErrorHandler.instance.handle(error, FluentBarErrorType.queueEnqueue, stackTrace);
       result = FluentBarQueueOperationResult(queue: List<FluentBarEntry<dynamic>>.from(regionQueue)..add(incoming));
@@ -562,7 +566,7 @@ extension FluentBarManagerQueue on FluentBarManager {
       _changeQueues(() => _forceEntryInRegion<T>(entry, region, overlayState: overlayState));
 
   FluentBarEntry<T> _forceEntryInRegion<T>(FluentBarEntry<T> entry, FluentBarRegion region, {OverlayState? overlayState}) {
-    final FluentBarItem<T> forcedItem = entry.currentItem.copyWith(behavior: entry.currentItem.behavior.copyWith(isForce: true));
+    final FluentBarItem<T> forcedItem = entry.currentItem.copyWith(behavior: entry.currentItem.behavior.copyWith(isForced: true));
 
     if (identical(_activeItems[region], entry)) {
       entry.internalController.rebindItem(forcedItem, resetTimer: true);
@@ -575,7 +579,7 @@ extension FluentBarManagerQueue on FluentBarManager {
     regionQueue.remove(entry);
 
     int insertIndex = 0;
-    while (insertIndex < regionQueue.length && regionQueue[insertIndex].isForce && regionQueue[insertIndex].sequence <= entry.sequence) {
+    while (insertIndex < regionQueue.length && regionQueue[insertIndex].isForced && regionQueue[insertIndex].sequence <= entry.sequence) {
       insertIndex++;
     }
     regionQueue.insert(insertIndex, entry);
@@ -588,7 +592,7 @@ extension FluentBarManagerQueue on FluentBarManager {
 
     // A forced entry that goes straight to the screen takes no place in the queue, so nothing
     // has to be evicted because of it.
-    final bool showsImmediately = _forcedNexts[region] == entry && targetOverlay != null && (active == null || !active.isForce);
+    final bool showsImmediately = _forcedNexts[region] == entry && targetOverlay != null && (active == null || !active.isForced);
     final int limit = _config.maxQueueLength + (showsImmediately ? 1 : 0);
 
     while (regionQueue.length > limit) {
@@ -600,7 +604,7 @@ extension FluentBarManagerQueue on FluentBarManager {
 
     if (active == null) {
       _showNextForRegion(region, overlayState: targetOverlay);
-    } else if (!active.isForce) {
+    } else if (!active.isForced) {
       unawaited(_dismissCurrentInRegion(occupied!, reason: FluentBarDismissReason.force, overlayState: targetOverlay, skipAnimation: true));
     }
 

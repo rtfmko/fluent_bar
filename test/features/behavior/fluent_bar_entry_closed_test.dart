@@ -133,13 +133,13 @@ void main() {
       await harness.cleanup(tester);
     });
 
-    testWidgets('completes for bars removed by dismissAndClear', (WidgetTester tester) async {
+    testWidgets('completes for bars removed by closeAll without animation', (WidgetTester tester) async {
       await harness.boot(tester);
       final FluentBarEntry<void> shown = FluentBar.info<void>('shown').persistent().show()!;
       final FluentBarEntry<void> waiting = FluentBar.info<void>('waiting').persistent().show()!;
       await harness.settle(tester);
 
-      FluentBar.dismissAndClear();
+      unawaited(FluentBar.closeAll(skipAnimation: true));
       await tester.pump();
 
       expect(reasonOf(shown), isNull);
@@ -200,13 +200,13 @@ void main() {
       final FluentBarEntry<void> fromBar = FluentBar.info<void>('bar').at(FluentBarPosition.center).persistent().show()!;
       final FluentBarEntry<void> fromType = FluentBarItem<void>(
         message: 'type',
-        type: FluentBarType.info.copyWith(position: FluentBarPosition.left),
+        type: FluentBarType.info.copyWith(position: FluentBarPosition.centerLeft),
         isPersistent: true,
       ).show()!;
 
       expect(fromConfig.position, FluentBarPosition.bottom);
       expect(fromBar.position, FluentBarPosition.center);
-      expect(fromType.position, FluentBarPosition.left);
+      expect(fromType.position, FluentBarPosition.centerLeft);
       await harness.cleanup(tester);
     });
 

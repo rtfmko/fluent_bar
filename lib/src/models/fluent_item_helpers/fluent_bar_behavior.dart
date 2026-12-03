@@ -14,8 +14,8 @@ import 'package:fluent_bar/src/internal.dart';
 /// ).show();
 /// ```
 class FluentBarBehavior {
-  /// Shows the bar out of turn, replacing the one on screen.
-  final bool isForce;
+  /// Shows the bar out of turn, replacing the one on screen. `null` is not set, the same as `false`.
+  final bool? isForced;
 
   /// Whether the bar can be swiped away.
   final bool? isSwipeEnabled;
@@ -68,7 +68,8 @@ class FluentBarBehavior {
 
   /// Creates a behavior; everything left out comes from the type and the config.
   const FluentBarBehavior({
-    this.isForce = false,
+    bool? isForced,
+    @Deprecated('Use isForced instead') bool? isForce,
     this.isSwipeEnabled,
     this.useSafeArea,
     this.dismissOnTap,
@@ -85,11 +86,16 @@ class FluentBarBehavior {
     this.positionBuilder,
     this.topInset,
     this.bottomInset,
-  });
+  }) : isForced = isForced ?? isForce;
+
+  /// Deprecated: use [isForced].
+  @Deprecated('Use isForced instead')
+  bool get isForce => isForced ?? false;
 
   /// A copy with the given fields replaced; `null` keeps a field.
   FluentBarBehavior copyWith({
-    bool? isForce,
+    bool? isForced,
+    @Deprecated('Use isForced instead') bool? isForce,
     bool? isSwipeEnabled,
     bool? useSafeArea,
     bool? dismissOnTap,
@@ -107,7 +113,7 @@ class FluentBarBehavior {
     double? topInset,
     double? bottomInset,
   }) => FluentBarBehavior(
-    isForce: isForce ?? this.isForce,
+    isForced: isForced ?? isForce ?? this.isForced,
     isSwipeEnabled: isSwipeEnabled ?? this.isSwipeEnabled,
     useSafeArea: useSafeArea ?? this.useSafeArea,
     dismissOnTap: dismissOnTap ?? this.dismissOnTap,
@@ -131,7 +137,7 @@ class FluentBarBehavior {
   ///
   /// The field list repeats the constructor: when adding a field, add it here too.
   FluentBarBehavior withGestures({required bool? isSwipeEnabled, required bool? dismissOnTap}) => FluentBarBehavior(
-    isForce: isForce,
+    isForced: isForced,
     isSwipeEnabled: isSwipeEnabled,
     useSafeArea: useSafeArea,
     dismissOnTap: dismissOnTap,
@@ -156,7 +162,7 @@ class FluentBarBehavior {
       other is FluentBarBehavior &&
           runtimeType == other.runtimeType &&
           priority == other.priority &&
-          isForce == other.isForce &&
+          (isForced ?? false) == (other.isForced ?? false) &&
           position == other.position &&
           isSwipeEnabled == other.isSwipeEnabled &&
           dismissDirection == other.dismissDirection &&
@@ -175,7 +181,7 @@ class FluentBarBehavior {
   @override
   int get hashCode => Object.hash(
     priority,
-    isForce,
+    isForced ?? false,
     position,
     isSwipeEnabled,
     dismissDirection,

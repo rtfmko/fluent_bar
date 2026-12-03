@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fluent_bar/fluent_bar.dart';
 import 'package:fluent_bar_example/app/demo_index.dart';
 import 'package:fluent_bar_example/widgets/demo_kit.dart';
@@ -15,7 +17,7 @@ void main() {
 
   Future<void> leave(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
-    FluentBar.dismissAndClear();
+    unawaited(FluentBar.closeAll(skipAnimation: true));
     await tester.pump(const Duration(seconds: 1));
   }
 
@@ -192,14 +194,14 @@ void main() {
     await tester.tap(start);
     await tester.pump(const Duration(seconds: 1));
     final FluentBarEntry<dynamic> entry = FluentBar.find('retry_demo')!;
-    expect(entry.item.actions?.label, 'Cancel');
+    expect(entry.item.action?.label, 'Cancel');
 
     for (int i = 0; i < 50 && find.text('Retry').evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Retry'), findsOneWidget);
-    expect(entry.item.actions?.label, 'Retry');
+    expect(entry.item.action?.label, 'Retry');
     expect(entry.item.type.kind, FluentBarType.warning);
 
     await tester.pump(const Duration(seconds: 10));
@@ -208,13 +210,13 @@ void main() {
     await tester.tap(find.text('Retry'));
     await tester.pump(const Duration(seconds: 1));
     expect(FluentBar.find('retry_demo'), same(entry));
-    expect(entry.item.actions?.label, 'Cancel');
+    expect(entry.item.action?.label, 'Cancel');
 
     for (int i = 0; i < 80 && entry.item.message != 'Map downloaded'; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(entry.item.message, 'Map downloaded');
-    expect(entry.item.actions, isNull);
+    expect(entry.item.action, isNull);
 
     await leave(tester);
   });

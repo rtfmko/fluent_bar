@@ -14,7 +14,7 @@ void main() {
       expect(theme.thickness, 4.0);
       expect(theme.size, 24.0);
       expect(theme.showText, isFalse);
-      expect(theme.textAlign, FluentBarProgressTextAlign.right);
+      expect(theme.textAlign, FluentBarProgressTextAlign.end);
       expect(theme.textEffect, FluentBarProgressTextEffect.count);
       expect(theme.textEffectDuration, const Duration(milliseconds: 300));
       expect(theme.successIconColor, isNull);

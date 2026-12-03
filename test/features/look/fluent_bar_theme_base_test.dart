@@ -57,7 +57,7 @@ void main() {
       const FluentBarTheme theme = _PlainTheme();
 
       expect(theme.constraints(context, type), const BoxConstraints(maxWidth: 480));
-      expect(theme.actionsConstraints(context, type), const BoxConstraints(maxWidth: 160));
+      expect(theme.actionConstraints(context, type), const BoxConstraints(maxWidth: 160));
       expect(theme.padding(context, type), const EdgeInsets.symmetric(horizontal: 16, vertical: 12));
       expect(theme.margin(context, type), const EdgeInsets.all(16));
       expect(theme.actionInternalPadding(context, type), const EdgeInsets.symmetric(horizontal: 8, vertical: 4));
@@ -109,9 +109,9 @@ void main() {
           ),
         );
         await tester.pump(const Duration(milliseconds: 400));
-        final LinearProgressIndicator bar = tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator));
+        final FluentBarLineIndicator bar = tester.widget<FluentBarLineIndicator>(find.byType(FluentBarLineIndicator));
         final Color expected = mode == dark ? Colors.white : Colors.black;
-        expect((bar.valueColor! as AlwaysStoppedAnimation<Color>).value, expected.withValues(alpha: 0.5));
+        expect(bar.color, expected.withValues(alpha: 0.5));
       }
     });
 
@@ -146,7 +146,7 @@ void main() {
     FluentBarTheme broken(FluentBarTheme base) => base.copyWith(
       isDarkMode: fail3,
       constraints: fail3,
-      actionsConstraints: fail3,
+      actionConstraints: fail3,
       backgroundColor: fail3,
       iconColor: fail3,
       timeoutBarColor: fail3,
@@ -187,7 +187,7 @@ void main() {
 
       expect(actual.isDarkMode(context, type, themeMode: mode), base.isDarkMode(context, type, themeMode: mode));
       expect(actual.constraints(context, type, themeMode: mode), base.constraints(context, type, themeMode: mode));
-      expect(actual.actionsConstraints(context, type, themeMode: mode), base.actionsConstraints(context, type, themeMode: mode));
+      expect(actual.actionConstraints(context, type, themeMode: mode), base.actionConstraints(context, type, themeMode: mode));
       expect(actual.backgroundColor(context, type, themeMode: mode), base.backgroundColor(context, type, themeMode: mode));
       expect(actual.iconColor(context, type, themeMode: mode), base.iconColor(context, type, themeMode: mode));
       expect(actual.timeoutBarColor(context, type, themeMode: mode), base.timeoutBarColor(context, type, themeMode: mode));

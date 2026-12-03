@@ -546,7 +546,7 @@ void main() {
         await harness.settle(tester);
         expect(find.byType(Icon), findsWidgets);
 
-        FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(defaultShowIcons: false));
+        FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(defaultShowIcon: false));
         await tester.pump();
         await tester.pump(const Duration(seconds: 2));
         await tester.pump(const Duration(seconds: 2));

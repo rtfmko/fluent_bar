@@ -54,7 +54,7 @@ abstract final class DemoIndex {
       Icons.downloading_outlined,
       const Color(0xFF0891B2),
       'Progress & futures',
-      'Linear and circular progress, text effects, FluentBar.future, success / failure outcomes.',
+      'Linear and circular progress, text effects, showFuture, success / failure outcomes.',
       (_) => const ProgressScreen(),
     ),
     DemoScreenInfo(
@@ -146,7 +146,7 @@ abstract final class DemoIndex {
       'FluentBar FluentBarEntranceAnimation FluentBarEntry atBottom atCenter close dismissOnTap persistent showToast swipeable withAction withBackground withContent withDuration withEntrance withIcon withTimeoutBar withTitle',
     ),
     DemoSectionInfo('start/payload-callbacks', 'Typed payload & callbacks', 'FluentBar FluentBarMetrics dismissOnTap dismissReason onDismiss onTap showToast visibleDuration withAction withTitle'),
-    DemoSectionInfo('start/closing', 'Closing bars', 'FluentBar clearQueue close closeActive closeAll closeLatest dismissAndClear showInfo'),
+    DemoSectionInfo('start/closing', 'Closing bars', 'FluentBar clearQueue close closeActive closeAll closeLatest showInfo'),
     DemoSectionInfo('start/closed', 'Wait for the end of a bar', 'FluentBar FluentBarDismissReason FluentBarEntry actionButton closed isOnScreen onAction showToast state withAction withId'),
     DemoSectionInfo('progress/look', 'Look of the indicator', 'FluentBarProgressPosition FluentBarProgressState FluentBarProgressStyle FluentBarProgressTextEffect showText successIconDuration'),
     DemoSectionInfo(
@@ -170,14 +170,20 @@ abstract final class DemoIndex {
       'FluentBar FluentBarType completeProgress failProgress isPersistent onRetry retryLabel showText updateBytes withCancelButton withId withLinearProgress',
     ),
     DemoSectionInfo('progress/bytes', 'Downloads in bytes', 'FluentBar FluentBarBytesLabel showText updateBytes withLinearProgress'),
-    DemoSectionInfo('progress/future', 'FluentBar.future', 'FluentBar future'),
+    DemoSectionInfo('progress/future', 'showFuture', 'FluentBar loading showFuture future'),
     DemoSectionInfo(
       'progress/label',
       'Custom label & colors',
       'FluentBar FluentBarAppearance FluentBarEntry FluentBarOptions FluentBarProgressState FluentBarProgressTextAlign FluentBarProgressTextEffect FluentBarProgressTheme labelBuilder progressColor progressState progressTheme showText successIcon textAlign textEffect textEffectDuration thickness trackDecoration',
     ),
     DemoSectionInfo('themes/theme', 'Theme of one bar', 'FluentBarThemeMode'),
+    DemoSectionInfo('themes/app-theme', 'Theme of the app', 'FluentBarAppTheme FluentBarAppThemeProvider FluentBarScope appTheme brightness textStyle'),
     DemoSectionInfo('themes/tweak', 'Tweak a built-in theme', 'FluentBar FluentBarTheme borderRadius withTheme'),
+    DemoSectionInfo(
+      'themes/colors',
+      'Text and icon colors',
+      'FluentBar FluentBarConfig FluentBarType actionStyle defaultActionStyle defaultIconColor defaultTimeoutBarColor defaultTitleStyle iconColor messageStyle patchConfig timeoutBarColor titleStyle withIconColor withTextStyle withTimeoutBar',
+    ),
     DemoSectionInfo('themes/type', 'Type of the bar', 'FluentBar FluentBarItem FluentBarPosition FluentBarTheme FluentBarType backgroundColor currentConfig defaultPosition showTimeoutBar withTheme'),
     DemoSectionInfo('themes/type-overrides', 'Override a built-in type everywhere', 'FluentBar FluentBarType showSuccess showWarning typeOverrides'),
     DemoSectionInfo('behavior/positions', 'Positions', 'FluentBar FluentBarPosition atBottom'),
@@ -197,7 +203,7 @@ abstract final class DemoIndex {
     DemoSectionInfo(
       'behavior/custom-action-swipe-inset',
       'Own action widget, swipe direction, own inset',
-      'FluentBar FluentBarActions FluentBarBehavior FluentBarController FluentBarThemeMode FluentBarType close dismissDirection dismissOnTap persistent updateContent withId withInsets',
+      'FluentBar FluentBarAction FluentBarBehavior FluentBarController FluentBarThemeMode FluentBarType close dismissDirection dismissOnTap persistent updateContent withId withInsets',
     ),
     DemoSectionInfo(
       'behavior/live-bar',
@@ -234,14 +240,14 @@ abstract final class DemoIndex {
     DemoSectionInfo(
       'builders/action-builder',
       'Action builder',
-      'FluentBar FluentBarActions FluentBarController FluentBarThemeMode FluentBarType close dismissOnTap handleAction isActionExecutingNotifier persistent update updateContent withId',
+      'FluentBar FluentBarAction FluentBarController FluentBarThemeMode FluentBarType close dismissOnTap handleAction isActionExecutingNotifier persistent update updateContent withId',
     ),
     DemoSectionInfo(
       'builders/theme-hooks',
       'Theme hooks',
       'FluentBar FluentBarEntry FluentBarTheme FluentBarThemeMode FluentBarType borderRadius buildTimeoutBar material progressNotifier remainingProgressNotifier themeMode withDuration withId withTheme withTitle wrapContainer',
     ),
-    DemoSectionInfo('queue/settings', 'Queue settings', 'FluentBar FluentBarConfig defaultQueueStrategy enableMultiRegion maxQueueLength patchConfig'),
+    DemoSectionInfo('queue/settings', 'Queue settings', 'FluentBar FluentBarConfig queueStrategy enableMultiRegion maxQueueLength patchConfig'),
     DemoSectionInfo('queue/fill', 'Fill the queue', 'FluentBar FluentBarPriority atBottom withPriority'),
     DemoSectionInfo('queue/jump', 'Jump the queue', 'FluentBar FluentBarPriority forceQueued forced setPriority withDuration withId withTitle'),
     DemoSectionInfo(
@@ -249,7 +255,7 @@ abstract final class DemoIndex {
       'Duplicates',
       'FluentBar FluentBarConfig FluentBarDuplicatePolicy defaultDuplicatePolicy duplicateComparator meta patchConfig update withDuplicatePolicy withId withMeta withProgress',
     ),
-    DemoSectionInfo('queue/clean-up', 'Clean up', 'FluentBar FluentBarPosition clearQueue closeActive closeAll closeLatest dismissAndClear'),
+    DemoSectionInfo('queue/clean-up', 'Clean up', 'FluentBar FluentBarPosition clearQueue closeActive closeAll closeLatest'),
     DemoSectionInfo('queue/tags', 'Tags: bars of one screen', 'FluentBar FluentBarOwner atBottom closeTag findByTag persistent showToast withId withTag withTags withTitle'),
     DemoSectionInfo('monitor/generator', 'Generator', 'forced'),
     DemoSectionInfo('monitor/queues', 'Queues right now', 'FluentBar FluentBarAnalyticsEvent activeItems bottomQueueLength clearQueue closeAll topQueueLength'),
@@ -287,7 +293,7 @@ abstract final class DemoIndex {
     DemoSectionInfo(
       'config/look',
       'Look',
-      'FluentBarConfig FluentBarEntranceAnimation FluentBarThemeMode FluentBarThemeStyle defaultDisableAnimations defaultEntranceAnimation defaultReverseTransitionDuration defaultShowIcons defaultThemeMode defaultTransitionDuration respectSystemReduceMotion themeStyle',
+      'FluentBarConfig FluentBarEntranceAnimation FluentBarThemeMode FluentBarThemeStyle defaultDisableAnimations defaultEntranceAnimation defaultReverseTransitionDuration defaultShowIcon defaultThemeMode defaultTransitionDuration respectSystemReduceMotion themeStyle',
     ),
     DemoSectionInfo(
       'config/lifetime',
@@ -299,7 +305,7 @@ abstract final class DemoIndex {
       'Gestures',
       'FluentBarConfig FluentBarSemantics clearCloseButtonLabel closeButtonLabel defaultDismissOnTap defaultIsSwipeEnabled defaultPauseOnTouch defaultSemantics defaultShowCloseButton enableHaptics',
     ),
-    DemoSectionInfo('config/queue', 'Queue & duplicates', 'FluentBarConfig FluentBarDuplicatePolicy defaultDuplicatePolicy defaultQueueStrategy maxQueueLength'),
+    DemoSectionInfo('config/queue', 'Queue & duplicates', 'FluentBarConfig FluentBarDuplicatePolicy defaultDuplicatePolicy queueStrategy maxQueueLength'),
     DemoSectionInfo('config/analytics-events', 'Analytics events', 'FluentBarAnalyticsEvent FluentBarConfig disabledAnalyticsEvents'),
     DemoSectionInfo(
       'config/progress',

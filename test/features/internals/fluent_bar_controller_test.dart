@@ -668,7 +668,7 @@ void main() {
     test('updateProgress with a value or a fraction out of range is ignored and reported as a warning', () {
       final FluentBarControllerImpl<String> c = create(item: itemOf(progress: const FluentBarProgressValue(0.2)));
       final List<FluentBarProgressState Function()> invalid = <FluentBarProgressState Function()>[
-        for (final double value in <double>[double.nan, 42, -0.5, double.infinity]) () => FluentBarProgressValue(value),
+        for (final double value in <double>[double.nan, 42, 1.01, -0.5, -0.01, double.infinity]) () => FluentBarProgressValue(value),
         for (final (int, int) fraction in <(int, int)>[(3, 0), (9, 5), (-3, -5)]) () => FluentBarProgressFraction(fraction.$1, fraction.$2),
       ];
 
@@ -720,7 +720,7 @@ void main() {
           ),
         );
 
-        c.cancelProgress(fallbackMessage: 'Canceled', fallbackType: FluentBarType.warning);
+        c.cancelProgress(message: 'Canceled', type: FluentBarType.warning);
         async.flushMicrotasks();
 
         expect(canceled, 1);
@@ -851,15 +851,15 @@ void main() {
       c.dispose();
     });
 
-    test('updateActions and updateAppearance replace the values; actions can be cleared', () {
+    test('updateAction and updateAppearance replace the values; actions can be cleared', () {
       final FluentBarControllerImpl<String> c = create(shown: false);
 
-      c.updateActions(const FluentBarActions<String>(label: 'Undo'));
-      expect(c.itemNotifier.value.actions?.label, 'Undo');
-      c.updateActions(null);
-      expect(c.itemNotifier.value.actions, isNull);
+      c.updateAction(const FluentBarAction<String>(label: 'Undo'));
+      expect(c.itemNotifier.value.action?.label, 'Undo');
+      c.updateAction(null);
+      expect(c.itemNotifier.value.action, isNull);
 
-      c.updateAppearance(const FluentBarAppearance<String>(showIcon: false));
+      c.patchAppearance((FluentBarAppearance<String> current) => const FluentBarAppearance<String>(showIcon: false));
       expect(c.itemNotifier.value.appearance.showIcon, isFalse);
       c.dispose();
     });
@@ -868,12 +868,25 @@ void main() {
       fakeAsync((FakeAsync async) {
         final FluentBarControllerImpl<String> c = create();
 
-        c.updateBehavior(behavior: const FluentBarBehavior(dismissOnTap: false), isPersistent: true);
+        c
+          ..patchBehavior((FluentBarBehavior current) => const FluentBarBehavior(dismissOnTap: false))
+          ..makePersistent();
         expect(c.itemNotifier.value.behavior.dismissOnTap, isFalse);
         expect(c.totalDurationNotifier.value, isNull);
 
         async.elapse(const Duration(hours: 1));
         expect(c.isDisposed, isFalse);
+        c.dispose();
+      });
+    });
+
+    test('updateBehavior keeps the countdown going', () {
+      fakeAsync((FakeAsync async) {
+        final FluentBarControllerImpl<String> c = create();
+        async.elapse(const Duration(seconds: 3));
+
+        c.updateBehavior(behavior: const FluentBarBehavior(dismissOnTap: false));
+        expect(remaining(c), const Duration(seconds: 2));
         c.dispose();
       });
     });
@@ -1060,9 +1073,9 @@ void main() {
         c.subtractDuration(s1);
         c.updateDuration(s1, resetTimer: true);
         c.updateContent(message: 'x');
-        c.updateBehavior(isPersistent: true);
-        c.updateActions(null);
-        c.updateAppearance(const FluentBarAppearance<String>());
+        c.makePersistent();
+        c.updateAction(null);
+        c.patchAppearance((FluentBarAppearance<String> current) => const FluentBarAppearance<String>());
         c.patchAppearance((FluentBarAppearance<String> a) => a);
         c.patchBehavior((FluentBarBehavior b) => b);
         c.removeAction();

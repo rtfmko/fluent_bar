@@ -231,7 +231,7 @@ void main() {
     testWidgets('progress cancellation', (WidgetTester tester) async {
       final _Rig rig = await _start(tester, harness, progress: true);
 
-      rig.entry.cancelProgress(fallbackMessage: 'canceled');
+      rig.entry.cancelProgress(message: 'canceled');
       await _expectInPlace(tester, harness, rig);
 
       await harness.cleanup(tester);
@@ -297,7 +297,7 @@ void main() {
     testWidgets('an action button added and removed', (WidgetTester tester) async {
       final _Rig rig = await _start(tester, harness);
 
-      rig.entry.updateActions(const FluentBarActions<void>(label: 'Undo'));
+      rig.entry.updateAction(const FluentBarAction<void>(label: 'Undo'));
       await _expectInPlace(tester, harness, rig);
       rig.entry.removeAction();
       await _expectInPlace(tester, harness, rig);
@@ -321,7 +321,7 @@ void main() {
     testWidgets('a change of the global config', (WidgetTester tester) async {
       final _Rig rig = await _start(tester, harness);
 
-      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(defaultShowIcons: false, defaultShowCloseButton: true));
+      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(defaultShowIcon: false, defaultShowCloseButton: true));
       await _expectInPlace(tester, harness, rig);
 
       await harness.cleanup(tester);

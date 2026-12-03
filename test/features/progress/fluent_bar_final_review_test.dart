@@ -109,7 +109,7 @@ void main() {
       await settle(tester);
 
       expect(find.text('Retry'), findsNothing);
-      expect(entry.item.actions, isNull);
+      expect(entry.item.action, isNull);
       expect(entry.item.progressState, const FluentBarProgressState.value(0.5));
 
       await cleanup(tester);
@@ -126,7 +126,7 @@ void main() {
       await settle(tester);
       entry.failProgress(message: 'Failed', retryLabel: 'Retry', onRetry: () {});
       entry.failProgress(message: 'Failed again');
-      entry.cancelProgress(fallbackMessage: 'Cancelled');
+      entry.cancelProgress(message: 'Cancelled');
       await settle(tester);
 
       expect(events.where((FluentBarAnalyticsEvent e) => e == FluentBarAnalyticsEvent.progressFailed), hasLength(1));
@@ -211,7 +211,7 @@ void main() {
           .withId('draft')
           .persistent()
           .copyWith(
-            actions: FluentBarActions<void>(child: const Text('Open'), closeOnAction: false, onPressed: (_, _) => opened++),
+            action: FluentBarAction<void>(child: const Text('Open'), closeOnAction: false, onPressed: (_, _) => opened++),
           );
 
       draft().show();
@@ -251,7 +251,7 @@ void main() {
       await settle(tester);
       expect(IconTheme.of(tester.element(find.byIcon(Icons.close_rounded))).color, const Color(0xFF00FF00));
 
-      FluentBar.dismissAndClear();
+      unawaited(FluentBar.closeAll(skipAnimation: true));
       await settle(tester);
       FluentBar.info<void>('Default').persistent().withId('b').withTheme(FluentBarTheme.material.copyWith(messageStyle: blueStyle)).withCloseButton().show();
       await settle(tester);

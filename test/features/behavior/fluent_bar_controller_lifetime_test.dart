@@ -229,7 +229,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       entry.controller.addDuration(const Duration(seconds: 5));
-      entry.controller.updateBehavior(behavior: const FluentBarBehavior(dismissOnTap: false));
+      entry.controller.patchBehavior((FluentBarBehavior current) => const FluentBarBehavior(dismissOnTap: false));
       expect(_remaining(entry), const Duration(seconds: 6));
 
       await FluentBar.closeAll(skipAnimation: true);
@@ -289,7 +289,7 @@ void main() {
       expect(FluentBar.topActiveItem, isNull);
     });
 
-    testWidgets('dismissAndClear keeps a bar shown from onDismiss', (WidgetTester tester) async {
+    testWidgets('closeAll without animation keeps a bar shown from onDismiss', (WidgetTester tester) async {
       await _boot(tester);
       FluentBar.show<void>(
         message: 'first',
@@ -302,7 +302,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 600));
 
-      FluentBar.dismissAndClear();
+      unawaited(FluentBar.closeAll(skipAnimation: true));
       await tester.pump(const Duration(milliseconds: 600));
 
       expect(FluentBar.topActiveItem?.currentItem.message, 'second');

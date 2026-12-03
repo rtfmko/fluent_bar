@@ -1,9 +1,9 @@
 ---
 name: fluent_bar-migration
-description: Use when upgrading fluent_bar from 1.0.x to 1.1.0, when the analyzer reports a deprecated fluent_bar member, or when code uses names such as FluentBar.future, mainQueue, forceItem or SmartQueueStrategy.
+description: Use when upgrading fluent_bar to 1.1.0 or 1.2.0, when the analyzer reports a deprecated fluent_bar member, or when code uses names such as FluentBar.future, mainQueue, forceItem, SmartQueueStrategy, FluentBarActions or dismissAndClear.
 ---
 
-Version: 1.1.0
+Version: 1.2.0
 
 # Migrate fluent_bar
 
@@ -32,6 +32,37 @@ Version: 1.1.0
 | `FifoQueueStrategy` | `FluentBarFifoQueueStrategy` | `FifoQueueStrategy` |
 | `LifoQueueStrategy` | `FluentBarLifoQueueStrategy` | `LifoQueueStrategy` |
 
+## Renamed in 1.2.0
+
+| Old name | New name | Search for |
+|---|---|---|
+| `FluentBar.dismissAndClear` | `closeAll(skipAnimation: true)` | `dismissAndClear` |
+| `FluentBar.showItem` | `item.show()` | `showItem` |
+| `FluentBarActions` | `FluentBarAction` | `FluentBarActions` |
+| `FluentBarPosition.left`, `right` | `centerLeft`, `centerRight` | `FluentBarPosition.left` |
+| `FluentBarProgressPosition.left`, `right` | `start`, `end` | `FluentBarProgressPosition.left` |
+| `FluentBarProgressTextAlign.left`, `right` | `start`, `end` | `FluentBarProgressTextAlign.left` |
+| `FluentBarConfig.progressTheme` | `defaultProgressTheme` | `progressTheme` |
+| `FluentBarConfig.topInset`, `bottomInset` | `defaultTopInset`, `defaultBottomInset` | `topInset` |
+| `copyWith(clearTopInset:, clearBottomInset:)` of `FluentBarConfig` | `clearDefaultTopInset`, `clearDefaultBottomInset` | `clearTopInset` |
+| `FluentBarConfig.defaultQueueStrategy` | `queueStrategy` | `defaultQueueStrategy` |
+| `controller.updateBehavior` | `patchBehavior`, `makePersistent`, `updateDuration` | `updateBehavior` |
+| `controller.updateAppearance` | `patchAppearance` | `updateAppearance` |
+| `overlayState` of `controller.force` | none | `force(overlayState` |
+| `FluentBarAction(maxActionLines:, actionOverflow:, actionLoaderColor:, actionLoadingWidget:)` | `maxLines`, `overflow`, `loaderColor`, `loadingWidget` | `maxActionLines` |
+| `actions` of a bar and of `FluentBarOptions` | `action` | `actions:` |
+| `copyWith(clearActions:)` of a bar | `clearAction` | `clearActions` |
+| `updateActions` of the controller and the entry | `updateAction` | `updateActions` |
+| `actionsConstraints` of `FluentBarAppearance` and of a theme | `actionConstraints` | `actionsConstraints` |
+| `isForce` of `FluentBarBehavior` and of the entry | `isForced` | `isForce` |
+| `cancelProgress(fallbackMessage:, fallbackType:)` | `message`, `type` | `fallbackMessage` |
+| `setPriority(newPriority:)` | `priority` | `newPriority` |
+| `haptic`, `progressCompletedHaptic` of `FluentBarCallbacks` | `customHaptic`, `customProgressCompletedHaptic` | `FluentBarCallbacks` |
+| `FluentBarConfig.defaultShowIcons` | `defaultShowIcon` | `defaultShowIcons` |
+| `overlayState` of `closeActive`, `closeLatest`, `closeAll` | none | `overlayState` |
+
+`progressTheme`, `topInset` and `bottomInset` are renamed only in `FluentBarConfig`. On a bar and on a type they keep their names. `haptic` and `progressCompletedHaptic` are renamed only in `FluentBarCallbacks`, `actionOverflow`, `actionLoaderColor` and `actionLoadingWidget` only in `FluentBarAction`: the fields of a behavior and of a type and the methods of a theme keep their names.
+
 ## Before and after
 
 Old code, to be replaced:
@@ -42,6 +73,11 @@ FluentBar.mainQueueLength
 FluentBar.updateItemPriority(id: 'a', newPriority: p)
 FluentBar.forceItemFromQueue(id: 'a')
 const SmartQueueStrategy()
+FluentBar.dismissAndClear()
+FluentBar.patchConfig((c) => c.copyWith(topInset: 96));
+controller.updateBehavior(behavior: b)
+entry.updateActions(null)
+entry.cancelProgress(fallbackMessage: 'Cancelled')
 ```
 
 New code:
@@ -53,9 +89,14 @@ final User user = await FluentBar.loading<void>('Saving').showFuture(
   onError: (Object e, StackTrace s) => 'Failed',
 );
 final int waiting = FluentBar.topQueueLength;
-FluentBar.setPriority(id: 'a', newPriority: FluentBarPriority.high);
+FluentBar.setPriority(id: 'a', priority: FluentBarPriority.high);
 FluentBar.forceQueued(id: 'a');
 const FluentBarQueueStrategy strategy = FluentBarSmartQueueStrategy();
+await FluentBar.closeAll(skipAnimation: true);
+FluentBar.patchConfig((c) => c.copyWith(defaultTopInset: 96));
+FluentBar.find('a')?.patchBehavior((_) => const FluentBarBehavior(position: FluentBarPosition.bottom));
+FluentBar.find('a')?.updateAction(null);
+FluentBar.find('a')?.cancelProgress(message: 'Cancelled');
 ```
 
 The old strategy names and `QueueOperationResult` are type aliases of the new classes. A class that `implements FluentBarQueueStrategy` and returns `QueueOperationResult` keeps working until 2.0.
@@ -64,7 +105,7 @@ The old strategy names and `QueueOperationResult` are type aliases of the new cl
 
 ## Tests
 
-In widget tests call `FluentBarTester.reset()` from `package:fluent_bar/testing.dart` in `setUp`, instead of `FluentBar.dismissAndClear()` in `tearDown`.
+In widget tests call `FluentBarTester.reset()` from `package:fluent_bar/testing.dart` in `setUp`, instead of `FluentBar.dismissAndClear()` in `tearDown`. Since 1.2.0 a test finds the indicator of a bar by `FluentBarTaskProgressWidget`, not by `CircularProgressIndicator`.
 
 ```dart
 setUp(FluentBarTester.reset);
@@ -72,10 +113,21 @@ setUp(FluentBarTester.reset);
 
 ## Coming in 2.0
 
-- The extensions `FluentBarItemExt`, `FluentBarItemActionsX` and `FluentBarItemBuilder` get the new names `FluentBarItemShow`, `FluentBarEntryActions` and `FluentBarItemChain`. There is no deprecation period, because two extensions with the same members cannot live side by side. Code that never names them does not change.
-- The `clear...` flags of `copyWith` (`FluentBarConfig`, `FluentBarBehavior`, `FluentBarAppearance`) are reviewed before 2.0. Do not build on the exact names of the flags.
+- The extensions `FluentBarItemExt`, `FluentBarItemActionsX` and `FluentBarItemBuilder` get new names
+  in 2.0: `FluentBarItemShow`, `FluentBarEntryActions` and `FluentBarItemChain`. They have no
+  deprecation period, because two extensions with the same members cannot live side by side. Code
+  that never names them does not change.
+- `.name` of the renamed enum values changes (`left` becomes `centerLeft` or `start`). Do not store it.
+- These change in place, an old and a new form cannot live side by side: `show()` returns an entry
+  that is never `null`; `patchAppearance` returns `FluentBarAppearance<T>`; `onTap` keeps its name and also gets
+  the controller (`(controller, payload)`, as `onPressed` of an action); the margins and paddings of themes become `EdgeInsetsGeometry`; members marked `@internal` go away.
+- New enum values: corner positions, a pause while the app is not on screen, the swap of two waiting bars. A
+  `switch` without `default` (or `_`) needs a branch for them.
+- `maxQueueLength` becomes 20 by default; a bar gets a height limit; a value that cannot work is reported and replaced.
+- An update that does not set `isForced` leaves a forced bar forced.
+- The `clear...` flags of `copyWith` stay.
 
 ## More
 
-- [Migrations](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/migrations.md)
-- [Changelog](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/CHANGELOG.md)
+- [Migrations](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/migrations.md)
+- [Changelog](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/CHANGELOG.md)

@@ -142,7 +142,7 @@ void main() {
 
   group('position and queue', () {
     test('at / atTop / atBottom / atCenter', () {
-      expect(base().at(FluentBarPosition.left).behavior.position, FluentBarPosition.left);
+      expect(base().at(FluentBarPosition.centerLeft).behavior.position, FluentBarPosition.centerLeft);
       expect(base().atTop().behavior.position, FluentBarPosition.top);
       expect(base().atBottom().behavior.position, FluentBarPosition.bottom);
       expect(base().atCenter().behavior.position, FluentBarPosition.center);
@@ -150,8 +150,8 @@ void main() {
 
     test('priority, force and duplicate policy', () {
       expect(base().withPriority(FluentBarPriority.critical).behavior.priority, FluentBarPriority.critical);
-      expect(base().behavior.isForce, isFalse);
-      expect(base().forced().behavior.isForce, isTrue);
+      expect(base().behavior.isForced, isNull);
+      expect(base().forced().behavior.isForced, isTrue);
       expect(base().withDuplicatePolicy(FluentBarDuplicatePolicy.allow).behavior.duplicatePolicy, FluentBarDuplicatePolicy.allow);
       expect(base().withRelocationStrategy(FluentBarRelocationStrategy.ignore).behavior.relocationStrategy, FluentBarRelocationStrategy.ignore);
     });
@@ -219,13 +219,13 @@ void main() {
     test('withAction adds a button; it closes the bar by default', () {
       void pressed(FluentBarController<String> controller, String? payload) {}
 
-      final FluentBarActions<String> actions = base().withAction('Undo', onPressed: pressed).actions!;
+      final FluentBarAction<String> actions = base().withAction('Undo', onPressed: pressed).action!;
       expect(actions.label, 'Undo');
       expect(actions.onPressed, pressed);
       expect(actions.closeOnAction, isTrue);
 
-      expect(base().withAction('Retry', closeOnAction: false).actions!.closeOnAction, isFalse);
-      expect(base().withAction('One').withAction('Two').actions!.label, 'Two');
+      expect(base().withAction('Retry', closeOnAction: false).action!.closeOnAction, isFalse);
+      expect(base().withAction('One').withAction('Two').action!.label, 'Two');
     });
 
     test('onTap, onShow and onDismiss are added one by one without losing each other', () {

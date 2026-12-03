@@ -103,7 +103,7 @@ void main() {
     testWidgets('a strategy that drops it while the next bar is taken', (WidgetTester tester) async {
       await boot(
         tester,
-        config: const FluentBarConfig(defaultTransitionDuration: Duration.zero, defaultQueueStrategy: _DropRestOnDequeueStrategy()),
+        config: const FluentBarConfig(defaultTransitionDuration: Duration.zero, queueStrategy: _DropRestOnDequeueStrategy()),
       );
       bar('front').show();
       bar('a').show();
@@ -126,7 +126,7 @@ void main() {
       bar('waiting', onEnd: () => showLate(bottom: true)).atBottom().show();
       await settle(tester);
 
-      moved.controller.updateBehavior(behavior: moved.currentItem.behavior.copyWith(position: FluentBarPosition.bottom));
+      moved.controller.patchBehavior((FluentBarBehavior current) => moved.currentItem.behavior.copyWith(position: FluentBarPosition.bottom));
       await settle(tester);
 
       expect(ends, contains('waiting'));

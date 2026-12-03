@@ -3,7 +3,7 @@ name: fluent_bar-theming
 description: Use when changing how fluent_bar bars look or what their defaults are (themes, light and dark mode, custom FluentBarType, typeOverrides, builders that replace the content, or finding whether a value comes from the bar, its type or the config).
 ---
 
-Version: 1.1.0
+Version: 1.2.0
 
 # Themes, types and builders
 
@@ -33,6 +33,16 @@ final rounded = FluentBarTheme.material.copyWith(
 ```
 
 Without `defaultTheme` the platform theme is used (`themeStyle`). Mode is `FluentBarThemeMode.system`, `light` or `dark`. Set it with `withThemeMode`, `dark()`, `light()`, the type `themeMode` or the config `defaultThemeMode`.
+
+With `system` a bar follows the app: brightness and font are found in Material, `material_ui`, Cupertino and `cupertino_ui` apps, with no setup. Only when bars do not match the app, pass `appTheme` to the scope (or use `FluentBarAppThemeProvider` without one). Fields left out are found by the library.
+
+```dart
+MaterialApp(
+  builder: FluentBarScope.builder(
+    appTheme: (context) => FluentBarAppTheme(brightness: Theme.of(context).brightness),
+  ),
+);
+```
 
 A custom theme extends `FluentBarTheme` and needs three members.
 
@@ -109,7 +119,7 @@ Details that only a theme knows (padding, margin, decoration, text styles) resol
 | Position on screen | `FluentBarBehavior(positionBuilder: ...)`, type, config |
 | Enter and leave | `FluentBarAppearance(transitionBuilder: ...)`, type, config |
 | Progress indicator and text | `FluentBarProgressTheme(progressBuilder: ..., labelBuilder: ...)` |
-| Action button | `FluentBarActions(builder: ...)` |
+| Action button | `FluentBarAction(builder: ...)` |
 
 ```dart
 FluentBar.info<void>('Custom').withContent((context, entry) => Text(entry.item.message)).show();
@@ -127,6 +137,6 @@ Inside `withContent` you still get the queue, timers, gestures and animations. U
 
 ## More
 
-- [Themes, types and builders](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/look.md)
-- [Global config and where a value comes from](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/settings.md)
-- [Every per-bar option](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/options.md)
+- [Themes, types and builders](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/look.md)
+- [Global config and where a value comes from](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/settings.md)
+- [Every per-bar option](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/options.md)

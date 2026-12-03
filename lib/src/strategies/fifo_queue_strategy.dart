@@ -3,7 +3,7 @@ import 'package:fluent_bar/src/internal.dart';
 /// Shows waiting bars in the order they were requested; a forced bar goes first.
 ///
 /// ```dart
-/// FluentBar.patchConfig((config) => config.copyWith(defaultQueueStrategy: const FluentBarFifoQueueStrategy()));
+/// FluentBar.patchConfig((config) => config.copyWith(queueStrategy: const FluentBarFifoQueueStrategy()));
 /// ```
 class FluentBarFifoQueueStrategy implements FluentBarQueueStrategy {
   /// Creates the strategy.
@@ -13,13 +13,13 @@ class FluentBarFifoQueueStrategy implements FluentBarQueueStrategy {
   FluentBarQueueOperationResult onEnqueue({required List<FluentBarEntry<dynamic>> queue, required FluentBarEntry<dynamic> incoming, required FluentBarConfig config}) {
     final List<FluentBarEntry<dynamic>> mutableQueue = List<FluentBarEntry<dynamic>>.from(queue);
 
-    if (incoming.isForce) {
+    if (incoming.isForced) {
       mutableQueue.insert(0, incoming);
     } else {
       mutableQueue.add(incoming);
     }
 
-    return FluentBarQueueOperationResult(queue: mutableQueue, shouldForce: incoming.isForce);
+    return FluentBarQueueOperationResult(queue: mutableQueue, shouldForce: incoming.isForced);
   }
 
   @override

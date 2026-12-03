@@ -134,7 +134,7 @@ Scaffold(
 );
 
 // Fixed values work too:
-FluentBar.patchConfig((config) => config.copyWith(topInset: 96, bottomInset: 80));
+FluentBar.patchConfig((config) => config.copyWith(defaultTopInset: 96, defaultBottomInset: 80));
 
 // One chain: the bar itself (withInsets), then its type, then the config, then what the widget measured.
 // The keyboard needs no setup: a bottom bar stays above it.''',
@@ -344,7 +344,7 @@ FluentBar.info('Item moved to trash')
         code: '''
 // Any widget instead of the default action button:
 FluentBar.info('2 new messages').copyWith(
-  actions: FluentBarActions(
+  action: FluentBarAction(
     builder: (context, controller, type, mode) => Row(children: [
       IconButton(icon: const Icon(Icons.reply), onPressed: () => controller.updateContent(message: 'Reply sent', type: FluentBarType.success)),
       IconButton(icon: const Icon(Icons.close), onPressed: controller.close),
@@ -368,7 +368,7 @@ FluentBar.info('160 px from the top').withInsets(top: 160).show();''',
                   .persistent()
                   .dismissOnTap(false)
                   .copyWith(
-                    actions: FluentBarActions<void>(
+                    action: FluentBarAction<void>(
                       builder: (BuildContext context, FluentBarController<void> controller, FluentBarType type, FluentBarThemeMode mode) => Row(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[

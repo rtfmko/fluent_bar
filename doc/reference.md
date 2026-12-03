@@ -1,6 +1,6 @@
 # Reference
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/README.md)
 
 ## Reference
 
@@ -13,23 +13,23 @@ has the signatures and an example for each member.
 | Group | Members |
 |---|---|
 | Set up | `initialize` (takes `config` and an optional `navigatorKey`), `updateConfig`, `patchConfig`, `currentConfig`, `configNotifier` |
-| Show now (returns the entry) | `show`, `showInfo`, `showSuccess`, `showWarning`, `showError`, `showCustom`, `showSnack`, `showToast`, `showBanner`, `showLoading`, `showItem` |
+| Show now (returns the entry) | `show`, `showInfo`, `showSuccess`, `showWarning`, `showError`, `showCustom`, `showSnack`, `showToast`, `showBanner`, `showLoading` |
 | Make a draft for a chain | `info`, `success`, `warning`, `error`, `custom`, `snack`, `toast`, `banner`, `loading` |
 | A Future | `loading(...).showFuture(...)` on a draft (`future` is deprecated) |
 | Find | `find`, `findByTag`, `activeItems`, `topActiveItem`, `bottomActiveItem`, `lastActiveItem` |
-| Close | `close`, `closeTag`, `closeActive` (the bars on screen, one per region, or one region with `position:`), `closeLatest`, `closeAll`, `clearQueue`, `dismissAndClear` |
+| Close | `close`, `closeTag`, `closeActive` (the bars on screen, one per region, or one region with `position:`), `closeLatest`, `closeAll`, `clearQueue` |
 | The queue | `allQueue`, `topQueue`, `bottomQueue`, `allQueueLength`, `topQueueLength`, `bottomQueueLength`, `allQueueLengthNotifier`, `topQueueLengthNotifier`, `bottomQueueLengthNotifier`, `force`, `forceQueued`, `setPriority` |
 | Insets measured by the inset widgets | `measuredTopInset`, `measuredBottomInset` |
 | Listeners | `addAnalyticsListener`, `removeAnalyticsListener`, `addErrorHandler`, `removeErrorHandler` |
 
-`show`, `showItem`, `showInfo` and the other `show…` calls, `showFuture`, `force`, `forceQueued`,
-`closeActive` and `closeAll` (and `show()` / `force()` on a draft) take an `overlayState:`: the overlay
+`show`, `showInfo` and the other `show…` calls, `showFuture`, `force` and `forceQueued`
+(and `show()` / `force()` on a draft) take an `overlayState:`: the overlay
 to use instead of the one the library finds (the scope, then the navigator). `close`, `closeTag`,
 `closeActive` and `closeAll` (and `entry.close`) take a `reason:` (a `FluentBarDismissReason`,
 default `manual`; it applies to waiting bars too, which get `dismissed` and `onDismiss` once);
-`clearQueue` and `dismissAndClear` use `manual`. `closeActive` and `closeAll` also take `skipAnimation: true` to remove the bars
+`clearQueue` uses `manual`. `closeActive` and `closeAll` also take `skipAnimation: true` to remove the bars
 without the exit animation. `FluentBar.show` and the `show…` calls also take `isPersistent` and
-`options` (a `FluentBarOptions<T>` with `meta`, `tags`, `behavior`, `actions`, `appearance`,
+`options` (a `FluentBarOptions<T>` with `meta`, `tags`, `behavior`, `action`, `appearance`,
 `callbacks`, `progressState`). `showFuture` takes `success`, `onError` (with the stack trace), `successType`, `errorType` and
 `overlayState`; a draft without a progress gets an indeterminate one.
 
@@ -42,7 +42,7 @@ bottom without an icon and takes an `action` and `onAction`. A preset can still 
 instead. The library does it itself; use it in your own builder or listener that reads a type it
 did not create: `FluentBarType.guard(entry.item.type).name`.
 
-Widgets: `FluentBarScope` (the overlay), `FluentBarTopInset` and `FluentBarBottomInset` (keep bars clear of
+Widgets: `FluentBarScope` (the overlay; `appTheme` gives a `FluentBarAppTheme`), `FluentBarAppThemeProvider` (the same without a scope), `FluentBarTopInset` and `FluentBarBottomInset` (keep bars clear of
 the app bar and the bottom navigation), `FluentBarOwner` (closes the bars of a screen),
 `FluentBarCloseButton`, `FluentBarTaskProgressWidget` and `FluentBarProgressLabel` (standard parts for
 your own content builder).
@@ -62,8 +62,8 @@ also exist on the entry as shortcuts (`entry.pause()` is `entry.controller.pause
 |---|---|---|
 | Change texts, payload | `update(title:, message:, payload:, clearTitle:)` | `updateContent(...)` - also takes `type:` |
 | Change one behavior / look setting | `patchBehavior`, `patchAppearance` | the same |
-| Replace all behavior / look settings | controller only | `updateBehavior`, `updateAppearance` |
-| Change or remove the button | `updateActions`, `removeAction` | the same |
+| Replace all behavior / look settings | `patchBehavior`, `patchAppearance` that return a new object | the same |
+| Change or remove the button | `updateAction`, `removeAction` | the same |
 | Change the lifetime | `updateDuration`, `addDuration`, `subtractDuration`, `makePersistent` | the same |
 | Stop and continue the countdown | `pause`, `resume` | the same |
 | Update progress | `updateValue`, `updateFraction`, `updateBytes`, `updateProgress` | `updateProgress` |
@@ -71,7 +71,7 @@ also exist on the entry as shortcuts (`entry.pause()` is `entry.controller.pause
 | Draw attention | `shake`, `bounce`, `pulse`, `heartbeat`, `customEffect`, `triggerEffect` | the same |
 | Put the bar into a loading state | controller only | `setLoading(isLoading:)` |
 | Run an action like the button does | controller only | `handleAction(onPressed:, closeOnAction:)` |
-| Show it out of turn | `force` (and `isForce` to check) | `force` |
+| Show it out of turn | `force` (and `isForced` to check) | `force` |
 | Close it | `close` | `close` |
 
 Values to listen to (`ValueListenable`s on the controller) instead of polling:
@@ -119,18 +119,18 @@ A `FluentBarItem<T>` is an immutable description of a bar; `T` is the type of it
 | `progressState` | the progress of a task | `.withProgress()`, `.withLinearProgress()`, `.withCircularProgress()` |
 | `behavior` | where, how long, which gestures: `FluentBarBehavior` | `.at...()`, `.swipeable()`, `.withPriority()` ... |
 | `appearance` | how it looks: `FluentBarAppearance` | `.withTheme()`, `.withIcon()`, `.withBackground()` ... |
-| `actions` | the button: `FluentBarActions` | `.withAction()`, `.withCancelButton()` |
+| `action` | the button: `FluentBarAction` | `.withAction()`, `.withCancelButton()` |
 | `callbacks` | per-bar hooks: `FluentBarCallbacks` | `.onShow()`, `.onTap()`, `.onDismiss()` |
 
 Parts that have no chain method are set through the objects themselves:
 
-- `FluentBarActions`: `label` or `child`, `onPressed`, `closeOnAction`, `analyticsName`, `removeWhenProgressEnds`, `builder`, `throttleDuration`,
-  `maxActionLines`, `actionOverflow`, `actionLoaderColor`, `actionLoadingWidget`.
+- `FluentBarAction`: `label` or `child`, `onPressed`, `closeOnAction`, `analyticsName`, `removeWhenProgressEnds`, `builder`, `throttleDuration`,
+  `maxLines`, `overflow`, `loaderColor`, `loadingWidget`.
 - `FluentBarCallbacks`: `onShow`, `onTap`, `onDismiss`, `onProgressCompleted`, `onProgressFailed`,
-  `onProgressCanceled`, and custom haptics `haptic`, `progressCompletedHaptic`.
+  `onProgressCanceled`, and custom haptics `customHaptic`, `customProgressCompletedHaptic`.
 - `FluentBarAppearance` text and layout: `maxTitleLines`, `maxMessageLines`, `titleOverflow`,
   `messageOverflow`, `titleTextAlign`, `messageTextAlign`, `actionTextAlign`, `iconColor`,
-  `iconSize`, `constraints`, `actionsConstraints`. The rest is in the table under
+  `iconSize`, `constraints`, `actionConstraints`. The rest is in the table under
   [Overriding settings](settings.md#overriding-settings).
 - `FluentBarBehavior`: everything is in that table, plus `progressCompletedHaptic` and
   `withGestures(isSwipeEnabled:, dismissOnTap:)`.
@@ -151,7 +151,7 @@ FluentBar.show<Order>(
   type: FluentBarType.success,
   payload: order,
   options: FluentBarOptions<Order>(
-    actions: FluentBarActions<Order>(label: 'Track', onPressed: (controller, order) => openTracking(order?.id)),
+    action: FluentBarAction<Order>(label: 'Track', onPressed: (controller, order) => openTracking(order?.id)),
     callbacks: FluentBarCallbacks<Order>(onProgressCompleted: (item) => log('done')),
     appearance: const FluentBarAppearance<Order>(maxMessageLines: 2, messageOverflow: TextOverflow.ellipsis),
   ),
@@ -212,8 +212,27 @@ These names still work and are removed in 2.0. The analyzer points at each use.
 | `forceItemFromQueue` | `forceQueued` |
 | `QueueOperationResult` | `FluentBarQueueOperationResult` |
 | `SmartQueueStrategy`, `FifoQueueStrategy`, `LifoQueueStrategy` | `FluentBarSmartQueueStrategy`, `FluentBarFifoQueueStrategy`, `FluentBarLifoQueueStrategy` |
+| `dismissAndClear` | `closeAll(skipAnimation: true)` |
+| `showItem(item)` | `item.show()` |
+| `FluentBarActions` | `FluentBarAction` |
+| `left`, `right` of `FluentBarPosition` | `centerLeft`, `centerRight` |
+| `left`, `right` of `FluentBarProgressPosition` and `FluentBarProgressTextAlign` | `start`, `end` |
+| `progressTheme`, `topInset`, `bottomInset` of `FluentBarConfig` (with `clearTopInset`, `clearBottomInset`) | `defaultProgressTheme`, `defaultTopInset`, `defaultBottomInset` (`clearDefaultTopInset`, `clearDefaultBottomInset`) |
+| `defaultQueueStrategy` of `FluentBarConfig` | `queueStrategy` |
+| `updateBehavior`, `updateAppearance` of the controller | `patchBehavior`, `patchAppearance` |
+| `overlayState` of `controller.force`, `closeActive`, `closeLatest` and `closeAll` | leave it out |
+| `FluentBarAction(maxActionLines:, actionOverflow:, actionLoaderColor:, actionLoadingWidget:)` | `maxLines`, `overflow`, `loaderColor`, `loadingWidget` |
+| `actions` of a bar and of `FluentBarOptions` | `action` |
+| `copyWith(clearActions:)` of a bar | `clearAction` |
+| `updateActions` of the controller and the entry | `updateAction` |
+| `actionsConstraints` of `FluentBarAppearance` and of a theme | `actionConstraints` |
+| `isForce` of `FluentBarBehavior` and of the entry | `isForced` |
+| `cancelProgress(fallbackMessage:, fallbackType:)` | `message`, `type` |
+| `setPriority(newPriority:)` | `priority` |
+| `haptic`, `progressCompletedHaptic` of `FluentBarCallbacks` | `customHaptic`, `customProgressCompletedHaptic` |
+| `FluentBarConfig.defaultShowIcons` | `defaultShowIcon` |
 
 In 2.0 the extensions `FluentBarItemExt`, `FluentBarItemActionsX` and `FluentBarItemBuilder` get
-new names, listed in [Migrations](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/migrations.md). They have no
+new names, listed in [Migrations](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/migrations.md). They have no
 deprecation period, because two extensions with the same members cannot live side by side. Code
-that never names them does not change. The `clear...` flags of `copyWith` are reviewed before 2.0.
+that never names them does not change. The `clear...` flags of `copyWith` stay.

@@ -15,10 +15,10 @@ class _ModernDashboardBarTheme extends FluentBarTheme {
     return BoxDecoration(
       color: theme.backgroundColor(context, type, themeMode: themeMode),
       borderRadius: theme.borderRadius(context, type, themeMode: themeMode),
-      border: Border.all(color: dark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.08), width: 1),
+      border: Border.all(color: dark ? FluentBarColors.white.withValues(alpha: 0.1) : FluentBarColors.black.withValues(alpha: 0.08), width: 1),
       boxShadow: <BoxShadow>[
         BoxShadow(
-          color: Colors.black.withValues(alpha: dark ? 0.3 : 0.08),
+          color: FluentBarColors.black.withValues(alpha: dark ? 0.3 : 0.08),
           blurRadius: 16,
           offset: const Offset(0, 4),
         ),
@@ -31,19 +31,19 @@ class _ModernDashboardBarTheme extends FluentBarTheme {
     if (type.backgroundColor != null) return type.backgroundColor!;
 
     final bool dark = _dark(context, type, themeMode);
-    return dark ? const Color(0xFF1E1E2E).withValues(alpha: 0.95) : Colors.white.withValues(alpha: 0.95);
+    return dark ? const Color(0xFF1E1E2E).withValues(alpha: 0.95) : FluentBarColors.white.withValues(alpha: 0.95);
   }
 
   @override
   TextStyle titleStyle(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) {
     final bool dark = _dark(context, type, themeMode);
-    return TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: dark ? Colors.white : const Color(0xFF111827));
+    return TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: dark ? FluentBarColors.white : const Color(0xFF111827));
   }
 
   @override
   TextStyle messageStyle(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) {
     final bool dark = _dark(context, type, themeMode);
-    return TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: dark ? Colors.white.withValues(alpha: 0.8) : const Color(0xFF4B5563));
+    return TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: dark ? FluentBarColors.white.withValues(alpha: 0.8) : const Color(0xFF4B5563));
   }
 
   @override
@@ -72,7 +72,7 @@ class _ModernDashboardBarTheme extends FluentBarTheme {
       type,
       themeMode: themeMode,
       fallbackColor: dark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
-      fallbackBackgroundColor: Colors.transparent,
+      fallbackBackgroundColor: FluentBarColors.transparent,
     );
   }
 }

@@ -130,7 +130,7 @@ List<_Setting> _settings() => <_Setting>[
     seenDefault: 16,
     bar: (FluentBarItem<void> i, Object? v) => i.withInsets(top: v! as double),
     type: (FluentBarType t, Object? v) => t.copyWith(topInset: v as double),
-    config: (FluentBarConfig c, Object? v) => c.copyWith(topInset: v as double),
+    config: (FluentBarConfig c, Object? v) => c.copyWith(defaultTopInset: v as double),
     observe: (WidgetTester tester, FluentHarness h, FluentBarEntry<void>? probe) async => _chrome(tester).top.round(),
   ),
   _Setting(
@@ -142,7 +142,7 @@ List<_Setting> _settings() => <_Setting>[
     baseItem: (FluentBarItem<void> i) => i.atBottom(),
     bar: (FluentBarItem<void> i, Object? v) => i.withInsets(bottom: v! as double),
     type: (FluentBarType t, Object? v) => t.copyWith(bottomInset: v as double),
-    config: (FluentBarConfig c, Object? v) => c.copyWith(bottomInset: v as double),
+    config: (FluentBarConfig c, Object? v) => c.copyWith(defaultBottomInset: v as double),
     observe: (WidgetTester tester, FluentHarness h, FluentBarEntry<void>? probe) async => (480 - _chrome(tester).bottom).round(),
   ),
   _Setting(
@@ -173,7 +173,7 @@ List<_Setting> _settings() => <_Setting>[
     seenValid: 2,
     seenDefault: 1,
     baseItem: (FluentBarItem<void> i) => i.withAction('Go'),
-    bar: (FluentBarItem<void> i, Object? v) => i.copyWith(actions: i.actions!.copyWith(maxActionLines: v as int)),
+    bar: (FluentBarItem<void> i, Object? v) => i.copyWith(action: i.action!.copyWith(maxLines: v as int)),
     config: (FluentBarConfig c, Object? v) => _theme(c, (FluentBarTheme t) => t.copyWith(actionMaxLines: (BuildContext context, FluentBarType type, FluentBarThemeMode? mode) => v! as int)),
     observe: (WidgetTester tester, FluentHarness h, FluentBarEntry<void>? probe) async => _text(tester, 'Go').maxLines,
   ),
