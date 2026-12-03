@@ -22,6 +22,9 @@ class StrategyOption {
 abstract final class AppState {
   static final ValueNotifier<ThemeMode> themeMode = ValueNotifier<ThemeMode>(ThemeMode.system);
 
+  // null: the bars find the theme of the app by themselves.
+  static final ValueNotifier<FluentBarAppTheme?> appTheme = ValueNotifier<FluentBarAppTheme?>(null);
+
   static final ValueNotifier<bool> simulateReduceMotion = ValueNotifier<bool>(false);
 
   static const FluentBarConfig baseConfig = FluentBarConfig();
@@ -61,8 +64,7 @@ abstract final class AppState {
 
   static ThemeOption themeOf(FluentBarConfig config) => themes.firstWhere((ThemeOption o) => identical(o.theme, config.defaultTheme), orElse: () => themes.first);
 
-  static StrategyOption strategyOf(FluentBarConfig config) =>
-      strategies.firstWhere((StrategyOption o) => o.strategy.runtimeType == config.defaultQueueStrategy.runtimeType, orElse: () => strategies.first);
+  static StrategyOption strategyOf(FluentBarConfig config) => strategies.firstWhere((StrategyOption o) => o.strategy.runtimeType == config.queueStrategy.runtimeType, orElse: () => strategies.first);
 
   static void setTheme(ThemeOption option) => FluentBar.patchConfig((FluentBarConfig c) => option.theme == null ? c.copyWith(clearDefaultTheme: true) : c.copyWith(defaultTheme: option.theme));
 }

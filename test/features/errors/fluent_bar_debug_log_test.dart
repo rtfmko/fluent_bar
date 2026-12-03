@@ -32,6 +32,7 @@ void main() {
 
     expect(printed.where((String line) => line.contains('[FluentBar]')), hasLength(1));
     expect(printed, hasLength(6));
+    expect(printed.where((String line) => line.contains(' -> ')), hasLength(1), reason: 'the title names where the report comes from');
     await harness.cleanup(tester);
   });
 
@@ -83,6 +84,28 @@ void main() {
     expect(printed.where((String line) => line.contains('debugLogger threw')), hasLength(6));
     expect(printed.where((String line) => line.contains('[WARNING]')), hasLength(1));
     harness.expectReported(severity: FluentBarErrorSeverity.warning, count: 1);
+    await harness.cleanup(tester);
+  });
+
+  capture('a report caused by the logger itself is printed with debugPrint, not lost and not looped', (WidgetTester tester) async {
+    final List<String> logged = <String>[];
+    bool isFirst = true;
+    await boot(
+      tester,
+      quickConfig.copyWith(
+        debugLogger: (String line) {
+          logged.add(line);
+          if (!isFirst) return;
+          isFirst = false;
+          FluentBar.info<void>('b', id: 'b').withProgress(const FluentBarProgressState.value(0.5)).show()!.updateValue(double.nan);
+        },
+      ),
+    );
+    warn();
+
+    expect(logged, hasLength(6));
+    expect(printed.where((String line) => line.contains('[WARNING]')), hasLength(1));
+    harness.expectReported(severity: FluentBarErrorSeverity.warning, count: 2);
     await harness.cleanup(tester);
   });
 

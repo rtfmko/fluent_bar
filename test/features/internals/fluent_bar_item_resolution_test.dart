@@ -109,8 +109,8 @@ void main() {
     });
 
     test('resolveShowIcon checks both appearance and config.showIcons flag', () {
-      const FluentBarConfig configShow = FluentBarConfig(defaultShowIcons: true);
-      const FluentBarConfig configHide = FluentBarConfig(defaultShowIcons: false);
+      const FluentBarConfig configShow = FluentBarConfig(defaultShowIcon: true);
+      const FluentBarConfig configHide = FluentBarConfig(defaultShowIcon: false);
 
       final FluentBarEntry<void> itemShow = createItem(appearance: const FluentBarAppearance<void>(showIcon: true));
       expect(itemShow.resolveShowIcon(configShow), isTrue);
@@ -179,7 +179,7 @@ void main() {
 
       final FluentBarEntry<void> item = createItem(
         type: FluentBarType.error,
-        callbacks: FluentBarCallbacks<void>(haptic: customCb),
+        callbacks: FluentBarCallbacks<void>(customHaptic: customCb),
       );
 
       expect(item.resolvePriority(config), FluentBarType.error.priority);
@@ -373,7 +373,7 @@ void main() {
         message: 'Test',
         type: FluentBarType.info,
         behavior: const FluentBarBehavior(progressCompletedHaptic: FluentBarHapticType.light),
-        callbacks: FluentBarCallbacks<void>(progressCompletedHaptic: customCb),
+        callbacks: FluentBarCallbacks<void>(customProgressCompletedHaptic: customCb),
       );
       const FluentBarConfig config = FluentBarConfig();
 

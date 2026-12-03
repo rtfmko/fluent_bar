@@ -1,8 +1,6 @@
 import 'dart:ui';
 
 import 'package:fluent_bar/src/internal.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 
 part '../interfaces/proxy/proxy_fluent_bar_theme.dart';
 part '../interfaces/theme_parts/cupertino_bar_theme.dart';
@@ -32,7 +30,8 @@ bool _guardedDark(Object owner, bool Function() read, {bool Function()? orElse})
 
 /// The countdown line shared by the built-in themes.
 ///
-/// Colors come from the theme (`timeoutBarColor` / `timeoutBarBackgroundColor`), otherwise from the fallbacks.
+/// The color comes from the bar, its type, the config, then the theme (`timeoutBarColor`), otherwise from
+/// the fallback; the track from `timeoutBarBackgroundColor`, otherwise from its fallback.
 Widget _buildLinearTimeoutBar(
   BuildContext context,
   FluentBarEntry<dynamic> entry,
@@ -42,10 +41,11 @@ Widget _buildLinearTimeoutBar(
   required Color fallbackColor,
   required Color fallbackBackgroundColor,
 }) {
-  final FluentBarTimeoutBarDirection direction = entry.resolveTimeoutBarDirection(FluentBarManager.instance.config);
-  final Color color = theme.timeoutBarColor(context, type, themeMode: themeMode) ?? fallbackColor;
+  final FluentBarConfig config = FluentBarManager.instance.config;
+  final FluentBarTimeoutBarDirection direction = entry.resolveTimeoutBarDirection(config);
+  final Color color = entry.resolveTimeoutBarColor(context, theme, type, themeMode, config) ?? fallbackColor;
   final Color themeBackground = theme.timeoutBarBackgroundColor(context, type, themeMode: themeMode);
-  final Color backgroundColor = themeBackground == Colors.transparent ? fallbackBackgroundColor : themeBackground;
+  final Color backgroundColor = themeBackground == FluentBarColors.transparent ? fallbackBackgroundColor : themeBackground;
   final double minHeight = theme.timeoutBarMinHeight(context, type, themeMode: themeMode);
   final BorderRadius? borderRadius = theme.timeoutBarBorderRadius(context, type, themeMode: themeMode);
 
@@ -54,7 +54,7 @@ Widget _buildLinearTimeoutBar(
     FluentBarTimeoutBarDirection.reverse => entry.controller.elapsedProgressNotifier,
   };
 
-  final Duration restyle = entry.resolveDisableAnimations(FluentBarManager.instance.config) ? Duration.zero : kFluentBarRestyleDuration;
+  final Duration restyle = entry.resolveDisableAnimations(config) ? Duration.zero : kFluentBarRestyleDuration;
 
   return FluentBarColorFade(
     color: color,
@@ -64,42 +64,11 @@ Widget _buildLinearTimeoutBar(
       duration: restyle,
       builder: (BuildContext context, Color? trackColor) => ValueListenableBuilder<double>(
         valueListenable: progress,
-        builder: (BuildContext context, double value, Widget? child) => LinearProgressIndicator(
-          value: value,
-          backgroundColor: trackColor ?? backgroundColor,
-          valueColor: AlwaysStoppedAnimation<Color>(barColor ?? color),
-          minHeight: minHeight,
-          borderRadius: borderRadius,
-        ),
+        builder: (BuildContext context, double value, Widget? child) =>
+            FluentBarLineIndicator(value: value, trackColor: trackColor ?? backgroundColor, color: barColor ?? color, minHeight: minHeight, borderRadius: borderRadius),
       ),
     ),
   );
-}
-
-/// The brightness of the theme nearest to [context], Material or Cupertino, whichever is closer.
-///
-/// They cannot be asked separately:
-///  * without a Material theme `Theme.maybeBrightnessOf` silently returns the platform brightness,
-///    which is wrong in a Cupertino app;
-///  * in a Material app `CupertinoTheme.maybeBrightnessOf` hits the derived Cupertino theme that
-///    every `Theme` inserts below itself, and its brightness need not match that `Theme`
-///    (for a nested dark `Theme` it stays light).
-/// So this walks up to the first "real" theme and skips derived Cupertino themes: the `Theme`
-/// that produced each of them sits right above it.
-Brightness? _nearestThemeBrightness(BuildContext context) {
-  Brightness? brightness;
-
-  context.visitAncestorElements((Element element) {
-    final Widget widget = element.widget;
-    if (widget is Theme) {
-      brightness = widget.data.brightness;
-    } else if (widget is CupertinoTheme && widget.data is! MaterialBasedCupertinoThemeData) {
-      brightness = widget.data.brightness;
-    }
-    return brightness == null;
-  });
-
-  return brightness;
 }
 
 /// How bars look: shape, colors, text styles, spacing.
@@ -160,12 +129,7 @@ abstract class FluentBarTheme {
         case FluentBarThemeMode.dark:
           return true;
         case FluentBarThemeMode.system:
-          // Both lookups register a dependency, so the bar rebuilds when the app theme changes. They also
-          // give the fallback: the platform brightness when there is no theme above the bar at all.
-          final Brightness? platformOrCupertino = CupertinoTheme.maybeBrightnessOf(context);
-          final Brightness? platformOrMaterial = Theme.maybeBrightnessOf(context);
-
-          return (_nearestThemeBrightness(context) ?? platformOrCupertino ?? platformOrMaterial) == Brightness.dark;
+          return FluentBarAppLook.brightnessOf(context) == Brightness.dark;
       }
     } catch (e, st) {
       FluentBarErrorHandler.instance.handle(e, FluentBarErrorType.darkMode, st);
@@ -180,6 +144,11 @@ abstract class FluentBarTheme {
   BoxConstraints constraints(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) => const BoxConstraints(maxWidth: 480);
 
   /// The size limits of the action button.
+  // ignore: deprecated_member_use_from_same_package
+  BoxConstraints actionConstraints(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) => actionsConstraints(context, type, themeMode: themeMode);
+
+  /// Deprecated: use [actionConstraints].
+  @Deprecated('Use actionConstraints instead')
   BoxConstraints actionsConstraints(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) => const BoxConstraints(maxWidth: 160);
 
   /// The background color of a bar of the given type.
@@ -206,15 +175,16 @@ abstract class FluentBarTheme {
   /// The color of the icon; by default the color of the title.
   Color? iconColor(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) => titleStyle(context, type, themeMode: themeMode).color;
 
-  /// The color of the countdown line; `null` derives it from the icon color.
+  /// The color of the countdown line; `null` derives it from the icon color. The color of the bar, its
+  /// type and the config come first.
   Color? timeoutBarColor(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) => type.timeoutBarColor;
 
   /// The color of the track under the countdown line; transparent derives it from the icon color.
-  Color timeoutBarBackgroundColor(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) => Colors.transparent;
+  Color timeoutBarBackgroundColor(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) => FluentBarColors.transparent;
 
   /// The color of the loader shown on the action button while its handler runs.
   Color actionLoaderColor(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) =>
-      iconColor(context, type, themeMode: themeMode) ?? (_dark(context, type, themeMode) ? Colors.white : Colors.black);
+      iconColor(context, type, themeMode: themeMode) ?? (_dark(context, type, themeMode) ? FluentBarColors.white : FluentBarColors.black);
 
   /// The space inside the action button.
   EdgeInsets? actionInternalPadding(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) => const EdgeInsets.symmetric(horizontal: 8, vertical: 4);
@@ -291,14 +261,14 @@ abstract class FluentBarTheme {
 
     final double effectiveSize = overrideSize ?? iconSize(context, type, themeMode: themeMode);
 
-    if (type.kind == FluentBarType.success) return Icon(Icons.check_circle_outline, size: effectiveSize);
-    if (type.kind == FluentBarType.error) return Icon(Icons.error_outline, size: effectiveSize);
-    if (type.kind == FluentBarType.warning) return Icon(Icons.warning_amber_rounded, size: effectiveSize);
-    return Icon(Icons.info_outline, size: effectiveSize);
+    if (type.kind == FluentBarType.success) return Icon(FluentBarIcons.success, size: effectiveSize);
+    if (type.kind == FluentBarType.error) return Icon(FluentBarIcons.error, size: effectiveSize);
+    if (type.kind == FluentBarType.warning) return Icon(FluentBarIcons.warning, size: effectiveSize);
+    return Icon(FluentBarIcons.info, size: effectiveSize);
   }
 
   /// The icon of the close button.
-  Widget closeIcon(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) => const Icon(Icons.close_rounded);
+  Widget closeIcon(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) => const Icon(FluentBarIcons.close);
 
   /// The size of the close icon.
   double closeIconSize(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) => 18;
@@ -322,7 +292,7 @@ abstract class FluentBarTheme {
   /// The countdown line. Every value is read from [theme] (not from `this`) so that [copyWith]
   /// overrides work. Return `null` to draw no line at all.
   Widget? buildTimeoutBar(BuildContext context, FluentBarEntry<dynamic> entry, FluentBarTheme theme, FluentBarType type, {FluentBarThemeMode? themeMode}) {
-    final Color fallback = theme.iconColor(context, type, themeMode: themeMode) ?? (_dark(context, type, themeMode) ? Colors.white : Colors.black);
+    final Color fallback = theme.iconColor(context, type, themeMode: themeMode) ?? (_dark(context, type, themeMode) ? FluentBarColors.white : FluentBarColors.black);
 
     return _buildLinearTimeoutBar(context, entry, theme, type, themeMode: themeMode, fallbackColor: fallback.withValues(alpha: 0.5), fallbackBackgroundColor: fallback.withValues(alpha: 0.12));
   }
@@ -343,7 +313,8 @@ abstract class FluentBarTheme {
   FluentBarTheme copyWith({
     bool Function(BuildContext context, FluentBarType type, FluentBarThemeMode? themeMode)? isDarkMode,
     BoxConstraints Function(BuildContext context, FluentBarType type, FluentBarThemeMode? themeMode)? constraints,
-    BoxConstraints Function(BuildContext context, FluentBarType type, FluentBarThemeMode? themeMode)? actionsConstraints,
+    BoxConstraints Function(BuildContext context, FluentBarType type, FluentBarThemeMode? themeMode)? actionConstraints,
+    @Deprecated('Use actionConstraints instead') BoxConstraints Function(BuildContext context, FluentBarType type, FluentBarThemeMode? themeMode)? actionsConstraints,
     Color Function(BuildContext context, FluentBarType type, FluentBarThemeMode? themeMode)? backgroundColor,
     Color Function(BuildContext context, FluentBarType type, FluentBarThemeMode? themeMode)? iconColor,
     Color Function(BuildContext context, FluentBarType type, FluentBarThemeMode? themeMode)? timeoutBarColor,
@@ -387,7 +358,7 @@ abstract class FluentBarTheme {
     baseType: isDarkMode != null && this is _ProxyFluentBarTheme ? (this as _ProxyFluentBarTheme)._withoutDarkMode() : this,
     overriddenDarkMode: isDarkMode,
     overriddenConstraints: constraints,
-    overriddenActionsConstraints: actionsConstraints,
+    overriddenActionConstraints: actionConstraints ?? actionsConstraints,
     overriddenBackgroundColor: backgroundColor,
     overriddenIconColor: iconColor,
     overriddenTimeoutBarColor: timeoutBarColor,

@@ -122,7 +122,7 @@ void main() {
         options: FluentBarOptions<String>(
           meta: const <String, dynamic>{'k': 1},
           behavior: const FluentBarBehavior(priority: FluentBarPriority.high),
-          actions: const FluentBarActions<String>(label: 'OK'),
+          action: const FluentBarAction<String>(label: 'OK'),
           appearance: const FluentBarAppearance<String>(showIcon: false),
           callbacks: FluentBarCallbacks<String>(onTap: tap),
           progressState: const FluentBarProgressValue(0.5),
@@ -137,14 +137,14 @@ void main() {
       expect(item.isPersistent, isTrue);
       expect(item.meta, <String, dynamic>{'k': 1});
       expect(item.behavior.priority, FluentBarPriority.high);
-      expect(item.actions?.label, 'OK');
+      expect(item.action?.label, 'OK');
       expect(item.appearance.showIcon, isFalse);
       expect(item.callbacks?.onTap, tap);
       expect(item.progressState, const FluentBarProgressValue(0.5));
       await cleanup(tester);
     });
 
-    testWidgets('show() defaults to an info bar; showItem shows a ready item', (WidgetTester tester) async {
+    testWidgets('show() defaults to an info bar; a draft shows itself', (WidgetTester tester) async {
       await boot(tester);
 
       expect(FluentBar.show<void>(message: 'Plain', isPersistent: true)!.item.type, FluentBarType.info);
@@ -155,7 +155,7 @@ void main() {
         isPersistent: true,
         behavior: const FluentBarBehavior(position: FluentBarPosition.bottom),
       );
-      final FluentBarEntry<void>? entry = FluentBar.showItem<void>(item);
+      final FluentBarEntry<void>? entry = item.show();
       await tester.pump();
 
       expect(entry!.item.message, 'Ready item');
@@ -196,7 +196,7 @@ void main() {
       expect(FluentBar.bottomActiveItem, same(entry));
       expect(find.text('Uploading'), findsOneWidget);
       expect(find.text('Upload'), findsOneWidget);
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.byType(FluentBarLineIndicator), findsOneWidget);
       expect(entry!.item.isPersistent, isTrue);
       await cleanup(tester);
     });
@@ -259,7 +259,7 @@ void main() {
       final FluentBarEntry<void>? entry = FluentBar.showSnack<void>('No connection', type: FluentBarType.error, id: 'net');
       await tester.pump();
 
-      expect(entry!.item.actions, isNull);
+      expect(entry!.item.action, isNull);
       expect(entry.item.type, FluentBarType.error);
       expect(entry.item.id, 'net');
       await cleanup(tester);
@@ -281,9 +281,11 @@ void main() {
       await tester.pump();
       expect(FluentBar.bottomActiveItem, same(entry));
 
+      final TestGesture hold = await tester.startGesture(tester.getCenter(find.text('Copied')));
       await tester.pump(const Duration(seconds: 2));
       await tester.pump(const Duration(seconds: 1));
-      expect(FluentBar.bottomActiveItem, isNull);
+      expect(FluentBar.bottomActiveItem, isNull, reason: 'holding a toast does not stop its timer');
+      await hold.up();
     });
 
     testWidgets('toast can be placed elsewhere and given its own duration', (WidgetTester tester) async {
@@ -331,13 +333,14 @@ void main() {
       final FluentBarEntry<void>? entry = FluentBar.showLoading<void>('Saving…', title: 'Profile', id: 'save');
       await shown(tester);
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(FluentBarRingIndicator), findsOneWidget);
+      expect(FluentBar.loading<void>('Saving…').appearance.progressTheme, entry!.item.appearance.progressTheme, reason: 'the draft has the look of the shown bar');
       await tester.pump(const Duration(minutes: 10));
       await tester.tap(find.text('Saving…'));
       await tester.pump();
       expect(FluentBar.topActiveItem, same(entry), reason: 'a loading bar cannot be dismissed while it works');
 
-      entry!.completeProgress(message: 'Saved', type: FluentBarType.success);
+      entry.completeProgress(message: 'Saved', type: FluentBarType.success);
       await tester.pump();
       expect(entry.item.message, 'Saved');
 
@@ -351,13 +354,13 @@ void main() {
 
       final FluentBarEntry<void>? entry = FluentBar.showLoading<void>('Syncing', linear: true, type: FluentBarType.warning);
       await shown(tester);
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(FluentBarLineIndicator), findsOneWidget);
+      expect(find.byType(FluentBarRingIndicator), findsNothing);
 
       entry!.failProgress(message: 'Sync failed');
       await tester.pump();
       expect(entry.item.type, FluentBarType.error);
-      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.byType(FluentBarLineIndicator), findsNothing);
       await cleanup(tester);
     });
 
@@ -431,7 +434,7 @@ void main() {
       expect(FluentBar.allQueueLength, 0);
 
       FluentBar.showInfo<void>('Again', isPersistent: true);
-      FluentBar.dismissAndClear();
+      unawaited(FluentBar.closeAll(skipAnimation: true));
       await tester.pump();
       expect(FluentBar.activeItems, isEmpty);
     });
@@ -442,7 +445,7 @@ void main() {
       FluentBar.showInfo<void>('A', id: 'a', isPersistent: true);
       FluentBar.showInfo<void>('B', id: 'b', isPersistent: true);
 
-      FluentBar.setPriority(id: 'b', newPriority: FluentBarPriority.critical);
+      FluentBar.setPriority(id: 'b', priority: FluentBarPriority.critical);
       expect(FluentBar.topQueue.map((FluentBarEntry<dynamic> e) => e.item.id), <String?>['b', 'a']);
 
       FluentBar.forceQueued(id: 'a');

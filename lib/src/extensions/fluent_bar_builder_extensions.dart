@@ -73,9 +73,13 @@ extension FluentBarItemBuilder<T> on FluentBarItem<T> {
   /// The bar does not close by timer, only by the user or from code.
   FluentBarItem<T> persistent() => copyWith(isPersistent: true);
 
-  /// Shows the countdown line.
-  FluentBarItem<T> withTimeoutBar({FluentBarTimeoutBarPosition? position, FluentBarTimeoutBarDirection? direction}) =>
-      _appearance((FluentBarAppearance<T> a) => a.copyWith(showTimeoutBar: true, timeoutBarPosition: position, timeoutBarDirection: direction));
+  /// Shows the countdown line, optionally with its place, direction and color.
+  ///
+  /// ```dart
+  /// FluentBar.info('Saved').withTimeoutBar(color: const Color(0xFF22C55E)).show();
+  /// ```
+  FluentBarItem<T> withTimeoutBar({FluentBarTimeoutBarPosition? position, FluentBarTimeoutBarDirection? direction, Color? color}) =>
+      _appearance((FluentBarAppearance<T> a) => a.copyWith(showTimeoutBar: true, timeoutBarPosition: position, timeoutBarDirection: direction, timeoutBarColor: color));
 
   /// Hides the countdown line, also when the type or the config turns it on.
   ///
@@ -229,7 +233,7 @@ extension FluentBarItemBuilder<T> on FluentBarItem<T> {
   FluentBarItem<T> withPriority(FluentBarPriority priority) => _behavior((FluentBarBehavior b) => b.copyWith(priority: priority));
 
   /// Shows the bar out of turn, replacing the one on screen.
-  FluentBarItem<T> forced() => _behavior((FluentBarBehavior b) => b.copyWith(isForce: true));
+  FluentBarItem<T> forced() => _behavior((FluentBarBehavior b) => b.copyWith(isForced: true));
 
   /// Sets what happens when a bar with the same id is shown again.
   ///
@@ -303,6 +307,24 @@ extension FluentBarItemBuilder<T> on FluentBarItem<T> {
   /// FluentBar.info('Launch').withIcon(const Icon(Icons.rocket_launch), color: Colors.amber).show();
   /// ```
   FluentBarItem<T> withIcon(Widget icon, {Color? color, double? size}) => _appearance((FluentBarAppearance<T> a) => a.copyWith(showIcon: true, icon: icon, iconColor: color, iconSize: size));
+
+  /// Sets the color of the icon of this bar and keeps the icon itself.
+  ///
+  /// ```dart
+  /// FluentBar.success('Saved').withIconColor(const Color(0xFFFFC107)).show();
+  /// ```
+  FluentBarItem<T> withIconColor(Color color) => _appearance((FluentBarAppearance<T> a) => a.copyWith(iconColor: color));
+
+  /// Sets the text styles of this bar. Each style is merged over the one from the theme, the config
+  /// and the type, so `TextStyle(color: …)` changes only the color and keeps the font and size.
+  ///
+  /// ```dart
+  /// FluentBar.info('Synced', title: 'Cloud')
+  ///     .withTextStyle(title: const TextStyle(color: Color(0xFF0EA5E9)), message: const TextStyle(fontStyle: FontStyle.italic))
+  ///     .show();
+  /// ```
+  FluentBarItem<T> withTextStyle({TextStyle? title, TextStyle? message, TextStyle? action}) =>
+      _appearance((FluentBarAppearance<T> a) => a.copyWith(titleStyle: title, messageStyle: message, actionStyle: action));
 
   /// Hides the icon.
   ///
@@ -414,12 +436,12 @@ extension FluentBarItemBuilder<T> on FluentBarItem<T> {
           return;
         }
 
-        controller.cancelProgress(fallbackMessage: canceledMessage, fallbackType: canceledType);
+        controller.cancelProgress(message: canceledMessage, type: canceledType);
       },
     );
 
     return item.copyWith(
-      actions: item.actions!.copyWith(child: child, removeWhenProgressEnds: true, analyticsName: 'cancel'),
+      action: item.action!.copyWith(child: child, removeWhenProgressEnds: true, analyticsName: 'cancel'),
     );
   }
 
@@ -430,19 +452,19 @@ extension FluentBarItemBuilder<T> on FluentBarItem<T> {
   ///
   /// [analyticsName] is a stable key for analytics (`undo`, `open_cart`), sent as `action_name`.
   FluentBarItem<T> withAction(String label, {FutureOr<void> Function(FluentBarController<T> controller, T? payload)? onPressed, bool closeOnAction = true, String? analyticsName}) {
-    final FluentBarActions<T>? previous = actions;
+    final FluentBarAction<T>? previous = action;
 
     return copyWith(
-      actions: FluentBarActions<T>(
+      action: FluentBarAction<T>(
         label: label,
         onPressed: onPressed,
         closeOnAction: closeOnAction,
         analyticsName: analyticsName,
-        maxActionLines: previous?.maxActionLines,
-        actionOverflow: previous?.actionOverflow,
+        maxLines: previous?.maxLines,
+        overflow: previous?.overflow,
         throttleDuration: previous?.throttleDuration ?? const Duration(milliseconds: 400),
-        actionLoaderColor: previous?.actionLoaderColor,
-        actionLoadingWidget: previous?.actionLoadingWidget,
+        loaderColor: previous?.loaderColor,
+        loadingWidget: previous?.loadingWidget,
       ),
     );
   }

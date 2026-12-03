@@ -4,7 +4,7 @@ class _ProxyFluentBarTheme extends FluentBarTheme {
   final FluentBarTheme baseType;
   final bool Function(BuildContext context, FluentBarType type, FluentBarThemeMode? themeMode)? overriddenDarkMode;
   final BoxConstraints Function(BuildContext context, FluentBarType type, FluentBarThemeMode? themeMode)? overriddenConstraints;
-  final BoxConstraints Function(BuildContext context, FluentBarType type, FluentBarThemeMode? themeMode)? overriddenActionsConstraints;
+  final BoxConstraints Function(BuildContext context, FluentBarType type, FluentBarThemeMode? themeMode)? overriddenActionConstraints;
   final Color Function(BuildContext context, FluentBarType type, FluentBarThemeMode? themeMode)? overriddenBackgroundColor;
   final Color Function(BuildContext context, FluentBarType type, FluentBarThemeMode? themeMode)? overriddenIconColor;
   final Color Function(BuildContext context, FluentBarType type, FluentBarThemeMode? themeMode)? overriddenTimeoutBarColor;
@@ -48,7 +48,7 @@ class _ProxyFluentBarTheme extends FluentBarTheme {
     required this.baseType,
     this.overriddenDarkMode,
     this.overriddenConstraints,
-    this.overriddenActionsConstraints,
+    this.overriddenActionConstraints,
     this.overriddenBackgroundColor,
     this.overriddenIconColor,
     this.overriddenTimeoutBarColor,
@@ -94,7 +94,7 @@ class _ProxyFluentBarTheme extends FluentBarTheme {
   _ProxyFluentBarTheme _withoutDarkMode() => _ProxyFluentBarTheme(
     baseType: baseType,
     overriddenConstraints: overriddenConstraints,
-    overriddenActionsConstraints: overriddenActionsConstraints,
+    overriddenActionConstraints: overriddenActionConstraints,
     overriddenBackgroundColor: overriddenBackgroundColor,
     overriddenIconColor: overriddenIconColor,
     overriddenTimeoutBarColor: overriddenTimeoutBarColor,
@@ -193,8 +193,12 @@ class _ProxyFluentBarTheme extends FluentBarTheme {
       _simple('constraints', context, type, themeMode, overriddenConstraints, (FluentBarThemeMode? mode) => baseType.constraints(context, type, themeMode: mode));
 
   @override
-  BoxConstraints actionsConstraints(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) =>
-      _simple('actionsConstraints', context, type, themeMode, overriddenActionsConstraints, (FluentBarThemeMode? mode) => baseType.actionsConstraints(context, type, themeMode: mode));
+  BoxConstraints actionConstraints(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) =>
+      _simple('actionConstraints', context, type, themeMode, overriddenActionConstraints, (FluentBarThemeMode? mode) => baseType.actionConstraints(context, type, themeMode: mode));
+
+  @override
+  @Deprecated('Use actionConstraints instead')
+  BoxConstraints actionsConstraints(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) => actionConstraints(context, type, themeMode: themeMode);
 
   @override
   Color backgroundColor(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) =>

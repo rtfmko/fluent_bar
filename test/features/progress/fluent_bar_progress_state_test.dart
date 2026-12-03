@@ -3,30 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('FluentBarProgressState Tests', () {
-    group('Factory Constructors', () {
-      test('indeterminate factory creates FluentBarProgressIndeterminate instance', () {
-        const FluentBarProgressState state = FluentBarProgressState.indeterminate();
-
-        expect(state, isA<FluentBarProgressIndeterminate>());
-      });
-
-      test('value factory creates FluentBarProgressValue instance', () {
-        const FluentBarProgressState state = FluentBarProgressState.value(0.5);
-
-        expect(state, isA<FluentBarProgressValue>());
-        expect((state as FluentBarProgressValue).value, 0.5);
-      });
-
-      test('fraction factory creates FluentBarProgressFraction instance', () {
-        const FluentBarProgressState state = FluentBarProgressState.fraction(2, 5);
-
-        expect(state, isA<FluentBarProgressFraction>());
-        const FluentBarProgressFraction fraction = state as FluentBarProgressFraction;
-        expect(fraction.current, 2);
-        expect(fraction.total, 5);
-      });
-    });
-
     group('FluentBarProgressIndeterminate Tests', () {
       test('should return null progress and false isCompleted', () {
         const FluentBarProgressIndeterminate state = FluentBarProgressIndeterminate();
@@ -147,23 +123,6 @@ void main() {
         expect(const FluentBarProgressValue(0.5).format(formatValue: (double p) => 'half'), 'half');
         expect(const FluentBarProgressFraction(3, 5).format(formatFraction: (int c, int t) => '$c of $t'), '3 of 5');
         expect(const FluentBarProgressIndeterminate().format(formatIndeterminate: () => 'wait'), 'wait');
-      });
-    });
-
-    group('Sealed Pattern Matching Tests', () {
-      test('should exhaustively match all progress states in switch expression', () {
-        String evaluateState(FluentBarProgressState state) {
-          return switch (state) {
-            FluentBarProgressIndeterminate() => 'indeterminate',
-            FluentBarProgressValue(:final double value) => 'value:$value',
-            FluentBarProgressFraction(:final int current, :final int total) => 'fraction:$current/$total',
-            FluentBarProgressBytes(:final int received) => 'bytes:$received',
-          };
-        }
-
-        expect(evaluateState(const FluentBarProgressState.indeterminate()), 'indeterminate');
-        expect(evaluateState(const FluentBarProgressState.value(0.75)), 'value:0.75');
-        expect(evaluateState(const FluentBarProgressState.fraction(3, 4)), 'fraction:3/4');
       });
     });
   });

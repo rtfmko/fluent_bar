@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:fluent_bar/src/internal.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 part 'fluent_bar_wrapper_guard.dart';
@@ -112,22 +111,19 @@ class _FluentBarWrapperState<T> extends State<FluentBarWrapper<T>> with TickerPr
       _subscribeToEffects();
     }
 
-    final Duration newDuration = widget.entry.resolveTransitionDuration(widget.config);
-    if (_animController.duration != newDuration) {
-      _animController.duration = newDuration;
-    }
+    _syncDurations();
+  }
 
-    final Duration newReverseDuration = widget.entry.resolveReverseTransitionDuration(widget.config);
-    if (_animController.reverseDuration != newReverseDuration) {
-      _animController.reverseDuration = newReverseDuration;
-    }
+  /// Also called before the exit: an update of a shown bar changes its item and not this widget.
+  void _syncDurations() {
+    _animController
+      ..duration = widget.entry.resolveTransitionDuration(widget.config)
+      ..reverseDuration = widget.entry.resolveReverseTransitionDuration(widget.config);
   }
 
   /// "Reduce Motion" on iOS is not part of MediaQuery, so its change is observed directly.
   @override
-  void didChangeAccessibilityFeatures() {
-    if (mounted) setState(() {});
-  }
+  void didChangeAccessibilityFeatures() => setState(() {});
 
   @override
   void dispose() {
@@ -214,6 +210,7 @@ class _FluentBarWrapperState<T> extends State<FluentBarWrapper<T>> with TickerPr
   Future<void> _runDismissAnimation() async {
     try {
       if (mounted && !widget.entry.resolveDisableAnimations(widget.config)) {
+        _syncDurations();
         await _animController.reverse().orCancel;
       }
     } on TickerCanceled {
@@ -226,16 +223,16 @@ class _FluentBarWrapperState<T> extends State<FluentBarWrapper<T>> with TickerPr
   Offset _getBeginOffset(FluentBarPosition position) => switch (position) {
     FluentBarPosition.top => const Offset(0, -1.5),
     FluentBarPosition.bottom => const Offset(0, 1.5),
-    FluentBarPosition.left => const Offset(-1.5, 0),
-    FluentBarPosition.right => const Offset(1.5, 0),
+    FluentBarPosition.centerLeft => const Offset(-1.5, 0),
+    FluentBarPosition.centerRight => const Offset(1.5, 0),
     FluentBarPosition.center => Offset.zero,
   };
 
   Alignment _getAlignment(FluentBarPosition position) => switch (position) {
     FluentBarPosition.top => Alignment.topCenter,
     FluentBarPosition.bottom => Alignment.bottomCenter,
-    FluentBarPosition.left => Alignment.centerLeft,
-    FluentBarPosition.right => Alignment.centerRight,
+    FluentBarPosition.centerLeft => Alignment.centerLeft,
+    FluentBarPosition.centerRight => Alignment.centerRight,
     FluentBarPosition.center => Alignment.center,
   };
 
@@ -600,7 +597,7 @@ class _FluentBarWrapperState<T> extends State<FluentBarWrapper<T>> with TickerPr
 
       Widget content = _buildContent(currentEntry);
 
-      final TextStyle baseTextStyle = Theme.of(context).textTheme.bodyMedium ?? const TextStyle();
+      final TextStyle baseTextStyle = FluentBarAppLook.textStyleOf(context);
       content = DefaultTextStyle(
         style: baseTextStyle.copyWith(decoration: TextDecoration.none),
         child: content,

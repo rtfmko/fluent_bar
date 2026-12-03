@@ -210,20 +210,20 @@ void main() {
     final FluentBarEntry<void> free = FluentBar.info<void>('Free').withId('free').persistent().show()!;
     await settle(tester);
 
-    free.controller.updateBehavior(behavior: free.currentItem.behavior.copyWith(position: FluentBarPosition.bottom));
+    free.controller.patchBehavior((FluentBarBehavior current) => free.currentItem.behavior.copyWith(position: FluentBarPosition.bottom));
     await settle(tester);
     expect(eventsOf('free'), <String>['requested', 'shown', 'relocated']);
 
     final FluentBarEntry<void> pushy = FluentBar.info<void>('Pushy').withId('pushy').persistent().withRelocationStrategy(FluentBarRelocationStrategy.forceReplace).show()!;
     await settle(tester);
-    pushy.controller.updateBehavior(behavior: pushy.currentItem.behavior.copyWith(position: FluentBarPosition.bottom));
+    pushy.controller.patchBehavior((FluentBarBehavior current) => pushy.currentItem.behavior.copyWith(position: FluentBarPosition.bottom));
     await settle(tester);
     expect(eventsOf('pushy'), <String>['requested', 'shown', 'relocated']);
     expect(eventsOf('free').last, 'dismissed');
 
     final FluentBarEntry<void> patient = FluentBar.info<void>('Patient').withId('patient').persistent().show()!;
     await settle(tester);
-    patient.controller.updateBehavior(behavior: patient.currentItem.behavior.copyWith(position: FluentBarPosition.bottom));
+    patient.controller.patchBehavior((FluentBarBehavior current) => patient.currentItem.behavior.copyWith(position: FluentBarPosition.bottom));
     await settle(tester);
     expect(eventsOf('patient'), <String>['requested', 'shown', 'relocated']);
     expect(FluentBar.bottomQueue.single, same(patient));

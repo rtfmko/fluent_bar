@@ -43,7 +43,11 @@ class FluentBarDemoApp extends StatelessWidget {
         valueListenable: AppState.simulateReduceMotion,
         builder: (BuildContext context, bool simulate, _) => MediaQuery(
           data: MediaQuery.of(context).copyWith(disableAnimations: simulate || MediaQuery.of(context).disableAnimations),
-          child: FluentBarScope(child: child ?? const SizedBox.shrink()),
+          child: ValueListenableBuilder<FluentBarAppTheme?>(
+            valueListenable: AppState.appTheme,
+            builder: (BuildContext context, FluentBarAppTheme? appTheme, _) =>
+                FluentBarScope(appTheme: appTheme == null ? null : (BuildContext context) => appTheme, child: child ?? const SizedBox.shrink()),
+          ),
         ),
       ),
       onGenerateRoute: DemoIndex.route,

@@ -4,14 +4,14 @@ import 'package:fluent_bar/src/internal.dart';
 ///
 /// ```dart
 /// FluentBar.info('Message archived').copyWith(
-///   actions: FluentBarActions(
+///   action: FluentBarAction(
 ///     label: 'Undo',
 ///     closeOnAction: false,
 ///     onPressed: (controller, payload) async => restore(),
 ///   ),
 /// ).show();
 /// ```
-class FluentBarActions<T> {
+class FluentBarAction<T> {
   /// The text of the button.
   final String? label;
 
@@ -37,22 +37,22 @@ class FluentBarActions<T> {
   final Widget Function(BuildContext context, FluentBarController<T> controller, FluentBarType type, FluentBarThemeMode themeMode)? builder;
 
   /// How many lines the label may take.
-  final int? maxActionLines;
+  final int? maxLines;
 
   /// How a label that does not fit is cut.
-  final TextOverflow? actionOverflow;
+  final TextOverflow? overflow;
 
   /// A second press within this time is ignored.
   final Duration throttleDuration;
 
   /// The color of the loader shown while the handler runs.
-  final Color? actionLoaderColor;
+  final Color? loaderColor;
 
   /// A widget shown instead of the default loader.
-  final Widget? actionLoadingWidget;
+  final Widget? loadingWidget;
 
   /// Creates an action button.
-  const FluentBarActions({
+  const FluentBarAction({
     this.label,
     this.child,
     this.closeOnAction = true,
@@ -60,15 +60,38 @@ class FluentBarActions<T> {
     this.analyticsName,
     this.onPressed,
     this.builder,
-    this.maxActionLines,
-    this.actionOverflow,
+    int? maxLines,
+    @Deprecated('Use maxLines instead') int? maxActionLines,
+    TextOverflow? overflow,
+    @Deprecated('Use overflow instead') TextOverflow? actionOverflow,
     this.throttleDuration = const Duration(milliseconds: 400),
-    this.actionLoaderColor,
-    this.actionLoadingWidget,
-  });
+    Color? loaderColor,
+    @Deprecated('Use loaderColor instead') Color? actionLoaderColor,
+    Widget? loadingWidget,
+    @Deprecated('Use loadingWidget instead') Widget? actionLoadingWidget,
+  }) : maxLines = maxLines ?? maxActionLines,
+       overflow = overflow ?? actionOverflow,
+       loaderColor = loaderColor ?? actionLoaderColor,
+       loadingWidget = loadingWidget ?? actionLoadingWidget;
+
+  /// Deprecated: use [maxLines].
+  @Deprecated('Use maxLines instead')
+  int? get maxActionLines => maxLines;
+
+  /// Deprecated: use [overflow].
+  @Deprecated('Use overflow instead')
+  TextOverflow? get actionOverflow => overflow;
+
+  /// Deprecated: use [loaderColor].
+  @Deprecated('Use loaderColor instead')
+  Color? get actionLoaderColor => loaderColor;
+
+  /// Deprecated: use [loadingWidget].
+  @Deprecated('Use loadingWidget instead')
+  Widget? get actionLoadingWidget => loadingWidget;
 
   /// A copy with the given fields replaced; `null` keeps a field.
-  FluentBarActions<T> copyWith({
+  FluentBarAction<T> copyWith({
     String? label,
     Widget? child,
     bool? closeOnAction,
@@ -76,12 +99,16 @@ class FluentBarActions<T> {
     String? analyticsName,
     FutureOr<void> Function(FluentBarController<T> controller, T? payload)? onPressed,
     Widget Function(BuildContext context, FluentBarController<T> controller, FluentBarType type, FluentBarThemeMode themeMode)? builder,
-    int? maxActionLines,
-    TextOverflow? actionOverflow,
+    int? maxLines,
+    @Deprecated('Use maxLines instead') int? maxActionLines,
+    TextOverflow? overflow,
+    @Deprecated('Use overflow instead') TextOverflow? actionOverflow,
     Duration? throttleDuration,
-    Color? actionLoaderColor,
-    Widget? actionLoadingWidget,
-  }) => FluentBarActions<T>(
+    Color? loaderColor,
+    @Deprecated('Use loaderColor instead') Color? actionLoaderColor,
+    Widget? loadingWidget,
+    @Deprecated('Use loadingWidget instead') Widget? actionLoadingWidget,
+  }) => FluentBarAction<T>(
     label: label ?? this.label,
     child: child ?? this.child,
     closeOnAction: closeOnAction ?? this.closeOnAction,
@@ -89,27 +116,31 @@ class FluentBarActions<T> {
     analyticsName: analyticsName ?? this.analyticsName,
     onPressed: onPressed ?? this.onPressed,
     builder: builder ?? this.builder,
-    maxActionLines: maxActionLines ?? this.maxActionLines,
-    actionOverflow: actionOverflow ?? this.actionOverflow,
+    maxLines: maxLines ?? maxActionLines ?? this.maxLines,
+    overflow: overflow ?? actionOverflow ?? this.overflow,
     throttleDuration: throttleDuration ?? this.throttleDuration,
-    actionLoaderColor: actionLoaderColor ?? this.actionLoaderColor,
-    actionLoadingWidget: actionLoadingWidget ?? this.actionLoadingWidget,
+    loaderColor: loaderColor ?? actionLoaderColor ?? this.loaderColor,
+    loadingWidget: loadingWidget ?? actionLoadingWidget ?? this.loadingWidget,
   );
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is FluentBarActions &&
+      other is FluentBarAction &&
           runtimeType == other.runtimeType &&
           label == other.label &&
           closeOnAction == other.closeOnAction &&
-          maxActionLines == other.maxActionLines &&
-          actionOverflow == other.actionOverflow &&
+          maxLines == other.maxLines &&
+          overflow == other.overflow &&
           removeWhenProgressEnds == other.removeWhenProgressEnds &&
           analyticsName == other.analyticsName &&
           throttleDuration == other.throttleDuration &&
-          actionLoaderColor == other.actionLoaderColor;
+          loaderColor == other.loaderColor;
 
   @override
-  int get hashCode => Object.hash(label, closeOnAction, removeWhenProgressEnds, analyticsName, maxActionLines, actionOverflow, throttleDuration, actionLoaderColor);
+  int get hashCode => Object.hash(label, closeOnAction, removeWhenProgressEnds, analyticsName, maxLines, overflow, throttleDuration, loaderColor);
 }
+
+/// Deprecated: use [FluentBarAction]. The action button of a bar.
+@Deprecated('Use FluentBarAction instead')
+typedef FluentBarActions<T> = FluentBarAction<T>;

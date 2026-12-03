@@ -1,6 +1,6 @@
 # Analytics and metrics
 
-Version: 1.1.0. Read this to send bar events to an analytics service or to read the metrics of a bar.
+Version: 1.2.0. Read this to send bar events to an analytics service or to read the metrics of a bar.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Analytics and metrics
@@ -53,7 +53,7 @@ FluentBar.removeAnalyticsListener(onBarEvent);
     `interactions`, `position`, `type_name`, `preset`, `tags`, `id`.
 - `FluentBarInteraction` values: `tap`, `action`, `hold`, `swipe`, `close`, `accessibility`;
   `metrics.countOf(interaction)` counts one; the flat map has an `interaction_<name>` key for each.
-- A waiting bar removed by a close call, `clearQueue`, `dismissAndClear` or its owner gets one
+- A waiting bar removed by a close call, `clearQueue` or its owner gets one
   `dismissed` event and `onDismiss`, like a shown bar. A waiting bar pushed out of a full queue (by a
   forced bar, a lower `maxQueueLength`, a queue strategy) gets `queueOverflow`, then `dismissed` with
   reason `dropped`, and `onDismiss`. A bar that does not fit when shown gets only `queueOverflow`

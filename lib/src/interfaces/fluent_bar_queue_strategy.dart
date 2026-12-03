@@ -30,7 +30,7 @@ class FluentBarQueueOperationResult {
 ///       queue.isEmpty ? (null, queue) : (queue.first, queue.sublist(1));
 /// }
 ///
-/// FluentBar.patchConfig((config) => config.copyWith(defaultQueueStrategy: const NewestFirst()));
+/// FluentBar.patchConfig((config) => config.copyWith(queueStrategy: const NewestFirst()));
 /// ```
 abstract class FluentBarQueueStrategy {
   /// Lets subclasses be const.

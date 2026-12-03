@@ -85,7 +85,7 @@ extension FluentBarManagerRelocation on FluentBarManager {
     final List<FluentBarEntry<dynamic>> queue = _queueOf(region);
 
     int index = 0;
-    while (index < queue.length && queue[index].isForce) {
+    while (index < queue.length && queue[index].isForced) {
       index++;
     }
     queue.insert(index, entry);

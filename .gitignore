@@ -27,6 +27,8 @@ migrate_working_dir/
 # Flutter/Dart/Pub related
 # Libraries should not include pubspec.lock, per https://dart.dev/guides/libraries/private-files#pubspeclock.
 /pubspec.lock
+/tool/theme_compat/pubspec.lock
+/tool/theme_compat/build/
 **/doc/api/
 /build/
 /coverage/
@@ -36,3 +38,6 @@ migrate_working_dir/
 
 # Golden comparisons that failed
 test/golden/failures/
+
+# FVM Version Cache
+.fvm/

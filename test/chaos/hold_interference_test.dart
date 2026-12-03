@@ -39,7 +39,7 @@ final List<_Case> _cases = <_Case>[
   }),
   _Case('the held bar gets another type and content', (WidgetTester tester, FluentHarness harness, FluentBarEntry<void> held) async {
     held.controller.updateContent(type: FluentBarType.error, message: 'now an error');
-    held.updateActions(const FluentBarActions<void>(label: 'Late'));
+    held.updateAction(const FluentBarAction<void>(label: 'Late'));
     held.patchAppearance((FluentBarAppearance<void> a) => a.copyWith(showCloseButton: true));
     await harness.advance(tester, const Duration(milliseconds: 300));
   }),
@@ -65,8 +65,8 @@ final List<_Case> _cases = <_Case>[
     unawaited(FluentBar.closeAll());
     await harness.advance(tester, const Duration(milliseconds: 300));
   }),
-  _Case('dismissAndClear is called', (WidgetTester tester, FluentHarness harness, FluentBarEntry<void> held) async {
-    FluentBar.dismissAndClear();
+  _Case('closeAll without animation is called', (WidgetTester tester, FluentHarness harness, FluentBarEntry<void> held) async {
+    unawaited(FluentBar.closeAll(skipAnimation: true));
     await harness.advance(tester, const Duration(milliseconds: 300));
   }),
   _Case('closeActive is called', (WidgetTester tester, FluentHarness harness, FluentBarEntry<void> held) async {

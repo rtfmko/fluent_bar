@@ -114,7 +114,7 @@ void main() {
       final FluentBarEntry<void> entry = upload(0.4).show()!;
       await settle(tester);
 
-      entry.cancelProgress(fallbackMessage: 'Canceled', fallbackType: FluentBarType.warning);
+      entry.cancelProgress(message: 'Canceled', type: FluentBarType.warning);
       await settle(tester);
 
       expect(entry.currentItem.message, 'Canceled');
@@ -184,7 +184,7 @@ void main() {
       expect(progressOf(entry), 0.5);
       expect(entry.currentItem.message, 'Half way');
       expect(entry.currentItem.title, isNull, reason: 'the texts come from the new bar, which has no title');
-      expect(entry.currentItem.actions?.label, 'Cancel');
+      expect(entry.currentItem.action?.label, 'Cancel');
       expect(entry.currentItem.behavior.isSwipeEnabled, isFalse);
       expect(entry.currentItem.appearance.backgroundColor, Colors.purple);
       expect(find.text('Cancel'), findsOneWidget);
@@ -193,7 +193,7 @@ void main() {
       await settle(tester);
       expect(entry.currentItem.type, FluentBarType.success);
       expect(entry.currentItem.title, 'Done');
-      expect(entry.currentItem.actions?.label, 'Cancel');
+      expect(entry.currentItem.action?.label, 'Cancel');
 
       entry.close();
       await settle(tester);
@@ -233,7 +233,7 @@ void main() {
       expect(again, same(entry));
       expect(entry.currentItem.message, 'Done');
       expect(entry.currentItem.progressState, isNull);
-      expect(entry.currentItem.actions, isNull);
+      expect(entry.currentItem.action, isNull);
       expect(entry.currentItem.behavior.isSwipeEnabled, isNull);
       await tester.pump(const Duration(seconds: 10));
       await settle(tester);

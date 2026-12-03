@@ -41,6 +41,18 @@ class _BrokenType extends FluentBarType {
   Color? get timeoutBarColor => _fail();
 
   @override
+  Color? get iconColor => _fail();
+
+  @override
+  TextStyle? get titleStyle => _fail();
+
+  @override
+  TextStyle? get messageStyle => _fail();
+
+  @override
+  TextStyle? get actionStyle => _fail();
+
+  @override
   Duration get duration => _fail();
 
   @override
@@ -224,6 +236,10 @@ void main() {
       expect(guarded.useSafeArea, isNull);
       expect(guarded.backgroundColor, isNull);
       expect(guarded.timeoutBarColor, isNull);
+      expect(guarded.iconColor, isNull);
+      expect(guarded.titleStyle, isNull);
+      expect(guarded.messageStyle, isNull);
+      expect(guarded.actionStyle, isNull);
       expect(guarded.duration, isNull);
       expect(guarded.transitionDuration, isNull);
       expect(guarded.reverseTransitionDuration, isNull);
@@ -246,7 +262,7 @@ void main() {
       expect(guarded.customHaptic, isNull);
       expect(guarded.customProgressCompletedHaptic, isNull);
 
-      expect(errors, hasLength(32));
+      expect(errors, hasLength(36));
       expect(errorTypes(), <FluentBarErrorType>{FluentBarErrorType.fluentBarType});
     });
 
@@ -364,12 +380,12 @@ void main() {
         tester,
         config: FluentBarConfig(
           defaultTheme: const _BrokenTheme(),
-          defaultQueueStrategy: const _ThrowingStrategy(),
+          queueStrategy: const _ThrowingStrategy(),
           duplicateComparator: (FluentBarItem<dynamic> a, FluentBarItem<dynamic> b) => throw Exception('comparator'),
           defaultBuilder: (BuildContext c, FluentBarEntry<dynamic> e) => throw Exception('config builder'),
           defaultPositionBuilder: (BuildContext c, Widget child) => throw Exception('config position'),
           defaultTransitionBuilder: (BuildContext c, Animation<double> a, Widget child) => throw Exception('config transition'),
-          progressTheme: FluentBarProgressTheme(progressBuilder: (BuildContext c, ValueListenable<FluentBarProgressState?> n) => throw Exception('config progress')),
+          defaultProgressTheme: FluentBarProgressTheme(progressBuilder: (BuildContext c, ValueListenable<FluentBarProgressState?> n) => throw Exception('config progress')),
         ),
       );
       void brokenAnalytics(FluentBarAnalyticsPayload payload) => throw Exception('analytics');
@@ -394,10 +410,10 @@ void main() {
             customEffectBuilder: (BuildContext c, AnimationController a, Widget child) => throw Exception('effect'),
             progressTheme: FluentBarProgressTheme(showText: true, labelBuilder: (FluentBarProgressState s) => throw Exception('label')),
           ),
-          actions: FluentBarActions<String>(label: 'ACTION', closeOnAction: false, onPressed: (FluentBarController<String> c, String? p) => throw Exception('action')),
+          action: FluentBarAction<String>(label: 'ACTION', closeOnAction: false, onPressed: (FluentBarController<String> c, String? p) => throw Exception('action')),
           callbacks: FluentBarCallbacks<String>(
-            haptic: () => throw Exception('haptic'),
-            progressCompletedHaptic: () => throw Exception('progress haptic'),
+            customHaptic: () => throw Exception('haptic'),
+            customProgressCompletedHaptic: () => throw Exception('progress haptic'),
             onShow: (_) => throw Exception('onShow'),
             onTap: (_) => throw Exception('onTap'),
             onDismiss: (_, _) => throw Exception('onDismiss'),

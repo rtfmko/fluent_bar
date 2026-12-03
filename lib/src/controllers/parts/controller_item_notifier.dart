@@ -47,14 +47,14 @@ class _ItemNotifier<T> extends ChangeNotifier with FrameSafeNotifier implements 
       _sameProgressShape(a.progressState, b.progressState) &&
       a.behavior.positionBuilder == b.behavior.positionBuilder &&
       _sameCallbacks<V>(a.callbacks, b.callbacks) &&
-      _sameActions<V>(a.actions, b.actions) &&
+      _sameAction<V>(a.action, b.action) &&
       _sameAppearanceBuilders<V>(a.appearance, b.appearance);
 
   static bool _sameCallbacks<V>(FluentBarCallbacks<V>? a, FluentBarCallbacks<V>? b) {
     if (identical(a, b)) return true;
     if (a == null || b == null) return false;
-    return a.haptic == b.haptic &&
-        a.progressCompletedHaptic == b.progressCompletedHaptic &&
+    return a.customHaptic == b.customHaptic &&
+        a.customProgressCompletedHaptic == b.customProgressCompletedHaptic &&
         a.onShow == b.onShow &&
         a.onTap == b.onTap &&
         a.onDismiss == b.onDismiss &&
@@ -63,10 +63,10 @@ class _ItemNotifier<T> extends ChangeNotifier with FrameSafeNotifier implements 
         a.onProgressFailed == b.onProgressFailed;
   }
 
-  static bool _sameActions<V>(FluentBarActions<V>? a, FluentBarActions<V>? b) {
+  static bool _sameAction<V>(FluentBarAction<V>? a, FluentBarAction<V>? b) {
     if (identical(a, b)) return true;
     if (a == null || b == null) return false;
-    return a.onPressed == b.onPressed && a.builder == b.builder && a.child == b.child && a.actionLoadingWidget == b.actionLoadingWidget;
+    return a.onPressed == b.onPressed && a.builder == b.builder && a.child == b.child && a.loadingWidget == b.loadingWidget;
   }
 
   static bool _sameAppearanceBuilders<V>(FluentBarAppearance<V> a, FluentBarAppearance<V> b) {

@@ -1,6 +1,6 @@
 # Types
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/README.md)
 
 ## Types
 
@@ -50,8 +50,12 @@ FluentBar.custom<void>(const AchievementType(), 'Ten days in a row!').show();
 
 - `haptic`, `progressCompletedHaptic` (default `none`) and `priority` (default `normal`) are not
   nullable and have no config level: they resolve bar, then type, then that default.
-- Besides the getters of the settings table, a type can override `timeoutBarColor` (the countdown
-  line), `customHaptic` and `customProgressCompletedHaptic` (a callback instead of a built-in vibration).
+- A type can set `iconColor` and the text styles `titleStyle`, `messageStyle`, `actionStyle`. A style
+  is merged over the one of the config and the theme: `TextStyle(color: …)` changes only the color.
+  `copyWith` merges a new style over the style of its base type.
+- `timeoutBarColor` colors the countdown line of the type; it beats `defaultTimeoutBarColor` of the
+  config and the theme.
+- Besides the getters of the settings table, a type can override `customHaptic` and `customProgressCompletedHaptic` (a callback instead of a built-in vibration).
 - `kind` names the built-in type whose colors and icon your type takes; by default itself.
 - A type used as a key of `typeOverrides` is compared by identity: keep a `copyWith` type in a
   variable.

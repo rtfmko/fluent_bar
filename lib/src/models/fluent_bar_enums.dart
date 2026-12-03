@@ -90,17 +90,25 @@ enum FluentBarPosition {
   /// At the top edge.
   top,
 
-  /// At the right edge, vertically centered.
+  /// Deprecated: use [centerRight]. At the right edge, vertically centered.
+  @Deprecated('Use centerRight instead')
   right,
 
   /// At the bottom edge.
   bottom,
 
-  /// At the left edge, vertically centered.
+  /// Deprecated: use [centerLeft]. At the left edge, vertically centered.
+  @Deprecated('Use centerLeft instead')
   left,
 
   /// In the center of the screen.
-  center,
+  center;
+
+  /// At the left edge, vertically centered.
+  static const FluentBarPosition centerLeft = left;
+
+  /// At the right edge, vertically centered.
+  static const FluentBarPosition centerRight = right;
 }
 
 /// How the user interacted with a bar (see [FluentBarMetrics.interactions]).
@@ -353,15 +361,23 @@ enum FluentBarProgressPosition {
   /// Below the content.
   bottom,
 
-  /// Before the content.
+  /// Deprecated: use [start]. Before the content.
+  @Deprecated('Use start instead')
   left,
 
-  /// After the content.
+  /// Deprecated: use [end]. After the content.
+  @Deprecated('Use end instead')
   right,
 
   /// In place of the icon. The text there is the percent whatever the state is: a fraction,
   /// bytes or a custom label would not fit. A progress without a percent shows no text.
-  replaceIcon,
+  replaceIcon;
+
+  /// Before the content: on the left, or on the right in a right-to-left language.
+  static const FluentBarProgressPosition start = left;
+
+  /// After the content: on the right, or on the left in a right-to-left language.
+  static const FluentBarProgressPosition end = right;
 }
 
 /// How serious a reported error is.
@@ -432,14 +448,22 @@ enum FluentBarTimeoutBarPosition {
 
 /// Where the progress text sits relative to the indicator.
 enum FluentBarProgressTextAlign {
-  /// The text is to the left of the indicator.
+  /// Deprecated: use [start]. The text is before the indicator.
+  @Deprecated('Use start instead')
   left,
 
-  /// The text is to the right of the indicator.
+  /// Deprecated: use [end]. The text is after the indicator.
+  @Deprecated('Use end instead')
   right,
 
   /// The text is centered: inside the ring for a circular indicator, under the line for a linear one.
-  center,
+  center;
+
+  /// The text is before the indicator: on the left, or on the right in a right-to-left language.
+  static const FluentBarProgressTextAlign start = left;
+
+  /// The text is after the indicator: on the right, or on the left in a right-to-left language.
+  static const FluentBarProgressTextAlign end = right;
 }
 
 /// How the progress text ("42%", "3 / 5") changes when the value updates.

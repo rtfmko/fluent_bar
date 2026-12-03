@@ -1,6 +1,9 @@
 export 'combined_value_listenable.dart';
+export 'fluent_bar_app_look.dart';
 export 'fluent_bar_clamped_height.dart';
+export 'fluent_bar_close_label.dart';
 export 'fluent_bar_color_fade.dart';
+export 'fluent_bar_design.dart';
 export 'fluent_bar_effect_event.dart';
 export 'fluent_bar_internal_controller.dart';
 export 'fluent_bar_internal_enums.dart';

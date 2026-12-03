@@ -1,6 +1,6 @@
 # Progress
 
-Version: 1.1.0. Read this for a download, an upload, a task with progress, a `Future`, a Cancel or a Retry button.
+Version: 1.2.0. Read this for a download, an upload, a task with progress, a `Future`, a Cancel or a Retry button.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Progress
@@ -20,7 +20,7 @@ FluentBar.info<void>('Uploading photos').withId('upload').withProgress(const Flu
 entry?.updateValue(1.0, completedMessage: 'All photos uploaded', completedType: FluentBarType.success);
 entry?.completeProgress(message: 'Uploaded', type: FluentBarType.success);
 entry?.failProgress(message: 'Upload failed');                         // type becomes error
-entry?.cancelProgress(fallbackMessage: 'Upload cancelled', fallbackType: FluentBarType.warning);
+entry?.cancelProgress(message: 'Upload cancelled', type: FluentBarType.warning);
 entry?.cancelProgress(dismiss: true);                                  // cancel and close
 ```
 
@@ -110,7 +110,7 @@ hand-written `withAction('Cancel', closeOnAction: false, …)`; it handles the r
 - after the cancellation late updates of the stopped task are ignored, `failProgress` included (a
   cancelled request usually ends with an error; there is no need to special-case it), so the bar
   closes by its timer; a new `show()` with the same id and a progress starts over;
-- the button is removed when the progress ends in any way (`FluentBarActions.removeWhenProgressEnds`,
+- the button is removed when the progress ends in any way (`FluentBarAction.removeWhenProgressEnds`,
   usable for your own Pause button too). `cancelProgress()` called from code does not lock anything.
 
 ### Failure with Retry
@@ -122,11 +122,11 @@ bar gets a Retry button in place of its action and is held on screen until the u
 (`retryLabel` and `onRetry` go together: with only one of them the bar fails without a Retry
 button and an `invalidCall` warning is reported; `isPersistent`
 defaults to `true` with a Retry button and to `false` without; the item is not changed). The
-hold ends with a tap on Retry, another button (`updateActions`, `removeAction`), a new progress
+hold ends with a tap on Retry, another button (`updateAction`, `removeAction`), a new progress
 or duration, or the same `id` shown again; a new text, look or behavior keeps it. A progress that
 goes on without a tap takes the Retry button away. A tap removes the button and calls `onRetry`
 without awaiting it, so `onRetry` may be the whole task. Restart by showing the bar again with
-the same `id` and a progress: it is updated in place. Do not hand-write this with `updateActions` and
+the same `id` and a progress: it is updated in place. Do not hand-write this with `updateAction` and
 `makePersistent`.
 
 ```dart

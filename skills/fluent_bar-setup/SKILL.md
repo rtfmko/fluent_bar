@@ -3,7 +3,7 @@ name: fluent_bar-setup
 description: Use when adding fluent_bar to a Flutter app, when no bar appears on screen, or when setting global defaults (FluentBarConfig, FluentBarScope, navigator key, observer, insets, debug logging).
 ---
 
-Version: 1.1.0
+Version: 1.2.0
 
 # Set up fluent_bar
 
@@ -45,7 +45,7 @@ FluentBar.patchConfig((c) => c.copyWith(maxQueueLength: 5));
 
 A config equal to the current one changes nothing. `FluentBarScope` applies its config again only when it differs from the previous one.
 
-Common fields: `defaultPosition` (top), `defaultDuration` (4 s), `defaultTheme`, `defaultThemeMode`, `defaultShowCloseButton` (false), `maxQueueLength` (15 per region), `enableMultiRegion` (true), `defaultQueueStrategy`, `defaultDuplicatePolicy`.
+Common fields: `defaultPosition` (top), `defaultDuration` (4 s), `defaultTheme`, `defaultThemeMode`, `defaultShowCloseButton` (false), `maxQueueLength` (15 per region), `enableMultiRegion` (true), `queueStrategy`, `defaultDuplicatePolicy`.
 
 ## Keep bars clear of the app chrome
 
@@ -90,7 +90,7 @@ Clear them with `copyWith(clearDebugLogFilter: true)` and `clearDebugLogger: tru
 
 ## More
 
-- [Setup guide for assistants](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/setup.md)
-- [Global config](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/settings.md)
-- [Errors and debug logging](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/errors.md)
-- [Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/troubleshooting.md)
+- [Setup guide for assistants](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/setup.md)
+- [Global config](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/settings.md)
+- [Errors and debug logging](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/errors.md)
+- [Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/troubleshooting.md)

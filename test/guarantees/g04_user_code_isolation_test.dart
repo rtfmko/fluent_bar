@@ -39,7 +39,7 @@ class _ThrowingTheme extends FluentBarTheme {
   BoxConstraints constraints(BuildContext c, FluentBarType t, {FluentBarThemeMode? themeMode}) => _t('constraints', () => _base.constraints(c, t, themeMode: themeMode));
 
   @override
-  BoxConstraints actionsConstraints(BuildContext c, FluentBarType t, {FluentBarThemeMode? themeMode}) => _t('actionsConstraints', () => _base.actionsConstraints(c, t, themeMode: themeMode));
+  BoxConstraints actionConstraints(BuildContext c, FluentBarType t, {FluentBarThemeMode? themeMode}) => _t('actionConstraints', () => _base.actionConstraints(c, t, themeMode: themeMode));
 
   @override
   Color backgroundColor(BuildContext c, FluentBarType t, {FluentBarThemeMode? themeMode}) => _t('backgroundColor', () => _base.backgroundColor(c, t, themeMode: themeMode));
@@ -165,7 +165,7 @@ class _ThrowingTheme extends FluentBarTheme {
 
 const List<String> _themeMethods = <String>[
   'constraints',
-  'actionsConstraints',
+  'actionConstraints',
   'backgroundColor',
   'iconColor',
   'timeoutBarColor',
@@ -487,7 +487,7 @@ final List<_Case> _callbackCases = <_Case>[
     await harness.advance(tester, const Duration(seconds: 1));
   }),
   _Case('haptic callback', <FluentBarErrorType>{FluentBarErrorType.hapticExternal, FluentBarErrorType.hapticInternal}, (WidgetTester tester, FluentHarness harness) async {
-    final FluentBarEntry<void> entry = await _showAndSettle(tester, harness, _bar().copyWith(callbacks: FluentBarCallbacks<void>(haptic: () => _boom('haptic'))));
+    final FluentBarEntry<void> entry = await _showAndSettle(tester, harness, _bar().copyWith(callbacks: FluentBarCallbacks<void>(customHaptic: () => _boom('haptic'))));
     _expectAlive(entry);
   }),
   _Case('async haptic callback', <FluentBarErrorType>{FluentBarErrorType.hapticExternal, FluentBarErrorType.hapticInternal}, (WidgetTester tester, FluentHarness harness) async {
@@ -496,7 +496,7 @@ final List<_Case> _callbackCases = <_Case>[
       harness,
       _bar().copyWith(
         callbacks: FluentBarCallbacks<void>(
-          haptic: () async {
+          customHaptic: () async {
             await Future<void>.delayed(const Duration(milliseconds: 5));
             _boom('async haptic');
           },
@@ -510,7 +510,7 @@ final List<_Case> _callbackCases = <_Case>[
     final FluentBarEntry<void> entry = await _showAndSettle(
       tester,
       harness,
-      _bar().withLinearProgress(value: 0.2).copyWith(callbacks: FluentBarCallbacks<void>(progressCompletedHaptic: () => _boom('progressCompletedHaptic'))),
+      _bar().withLinearProgress(value: 0.2).copyWith(callbacks: FluentBarCallbacks<void>(customProgressCompletedHaptic: () => _boom('progressCompletedHaptic'))),
     );
     entry.controller.updateProgress(const FluentBarProgressState.value(1.0));
     await harness.advance(tester, const Duration(milliseconds: 500));
@@ -603,10 +603,7 @@ final List<_Case> _builderCases = <_Case>[
       tester,
       harness,
       _bar().copyWith(
-        actions: FluentBarActions<void>(
-          label: 'Go',
-          builder: (BuildContext context, FluentBarController<void> controller, FluentBarType type, FluentBarThemeMode themeMode) => _boom('button builder'),
-        ),
+        action: FluentBarAction<void>(label: 'Go', builder: (BuildContext context, FluentBarController<void> controller, FluentBarType type, FluentBarThemeMode themeMode) => _boom('button builder')),
       ),
     );
     _expectAlive(entry);
@@ -615,14 +612,14 @@ final List<_Case> _builderCases = <_Case>[
 
 final List<_Case> _infraCases = <_Case>[
   _Case('queue strategy enqueue', <FluentBarErrorType>{FluentBarErrorType.queueEnqueue}, (WidgetTester tester, FluentHarness harness) async {
-    FluentBar.patchConfig((FluentBarConfig config) => config.copyWith(defaultQueueStrategy: const _ThrowingStrategy(enqueue: true)));
+    FluentBar.patchConfig((FluentBarConfig config) => config.copyWith(queueStrategy: const _ThrowingStrategy(enqueue: true)));
     FluentBar.info<void>('Message', id: 'one').persistent().show();
     FluentBar.info<void>('Second', id: 'two').persistent().show();
     await harness.settle(tester);
     expect(find.text('Message'), findsOneWidget);
   }),
   _Case('queue strategy dequeue', <FluentBarErrorType>{FluentBarErrorType.queueDequeue}, (WidgetTester tester, FluentHarness harness) async {
-    FluentBar.patchConfig((FluentBarConfig config) => config.copyWith(defaultQueueStrategy: const _ThrowingStrategy(dequeue: true)));
+    FluentBar.patchConfig((FluentBarConfig config) => config.copyWith(queueStrategy: const _ThrowingStrategy(dequeue: true)));
     final FluentBarEntry<void> first = FluentBar.info<void>('Message', id: 'one').show()!;
     FluentBar.info<void>('Second', id: 'two').persistent().show();
     await harness.settle(tester);
@@ -655,7 +652,7 @@ final List<_Case> _infraCases = <_Case>[
     _expectAlive(entry);
   }),
   _Case('future success message builder', <FluentBarErrorType>{}, (WidgetTester tester, FluentHarness harness) async {
-    final Future<int> result = FluentBar.future<int>(Future<int>.delayed(const Duration(milliseconds: 200), () => 7), loading: 'Message', success: (int value) => _boom('success'));
+    final Future<int> result = FluentBar.info<void>('Message').showFuture<int>(Future<int>.delayed(const Duration(milliseconds: 200), () => 7), success: (int value) => _boom('success'));
     await tester.pump();
     await harness.advance(tester, const Duration(seconds: 1));
     expect(await result, 7, reason: 'the caller still gets the result');
@@ -663,11 +660,9 @@ final List<_Case> _infraCases = <_Case>[
     await harness.advance(tester, const Duration(seconds: 6));
   }),
   _Case('future error message builder', <FluentBarErrorType>{}, (WidgetTester tester, FluentHarness harness) async {
-    final Future<int> result = FluentBar.future<int>(
-      Future<int>.delayed(const Duration(milliseconds: 200), () => throw StateError('original')),
-      loading: 'Message',
-      error: (Object error) => _boom('error'),
-    );
+    final Future<int> result = FluentBar.info<void>(
+      'Message',
+    ).showFuture<int>(Future<int>.delayed(const Duration(milliseconds: 200), () => throw StateError('original')), onError: (Object error, StackTrace stackTrace) => _boom('error'));
     final Future<Object?> caught = result.then<Object?>((int v) => null, onError: (Object e) => e);
     await tester.pump();
     await harness.advance(tester, const Duration(seconds: 1));

@@ -23,7 +23,7 @@ void main() {
     });
 
     testWidgets('left, right and center close the bar of the top region', (WidgetTester tester) async {
-      for (final FluentBarPosition position in <FluentBarPosition>[FluentBarPosition.left, FluentBarPosition.right, FluentBarPosition.center]) {
+      for (final FluentBarPosition position in <FluentBarPosition>[FluentBarPosition.centerLeft, FluentBarPosition.centerRight, FluentBarPosition.center]) {
         await harness.boot(tester);
         show('top');
         final FluentBarEntry<void> bottom = show('bottom', position: FluentBarPosition.bottom);

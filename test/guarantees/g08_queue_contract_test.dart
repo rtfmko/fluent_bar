@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/fluent_harness.dart';
 
 FluentBarConfig _config({int max = 20, FluentBarQueueStrategy strategy = const FluentBarSmartQueueStrategy()}) =>
-    FluentBarConfig(defaultTransitionDuration: Duration.zero, maxQueueLength: max, defaultQueueStrategy: strategy);
+    FluentBarConfig(defaultTransitionDuration: Duration.zero, maxQueueLength: max, queueStrategy: strategy);
 
 FluentBarItem<void> _bar(String id, {FluentBarPriority priority = FluentBarPriority.normal}) => FluentBar.info<void>(id, id: id).persistent().withPriority(priority);
 
@@ -537,7 +537,7 @@ void main() {
         await harness.settle(tester);
         checkInvariants(tester, harness);
 
-        expect(FluentBar.find('x')?.item.behavior.isForce, isTrue);
+        expect(FluentBar.find('x')?.item.behavior.isForced, isTrue);
         expect(_all('x'), hasLength(1));
         final bool before = activeOf(BarRegion.top)?.item.id == 'x' || queueIds(BarRegion.top).first == 'x';
         expect(before, isTrue);
@@ -556,7 +556,7 @@ void main() {
         await harness.settle(tester);
         checkInvariants(tester, harness);
 
-        expect(FluentBar.find('x')?.item.behavior.isForce, isTrue);
+        expect(FluentBar.find('x')?.item.behavior.isForced, isTrue);
         expect(queueIds(BarRegion.top), <String?>['x', 'y']);
         await harness.cleanup(tester);
       });
@@ -572,12 +572,12 @@ void main() {
         _bar('c').show();
         await harness.settle(tester);
 
-        FluentBar.setPriority(id: 'c', newPriority: FluentBarPriority.critical);
+        FluentBar.setPriority(id: 'c', priority: FluentBarPriority.critical);
         await harness.settle(tester);
         checkInvariants(tester, harness);
         expect(queueIds(BarRegion.top), <String?>['c', 'a', 'b']);
 
-        FluentBar.setPriority(id: 'c', newPriority: FluentBarPriority.low);
+        FluentBar.setPriority(id: 'c', priority: FluentBarPriority.low);
         await harness.settle(tester);
         checkInvariants(tester, harness);
         expect(queueIds(BarRegion.top), <String?>['a', 'b', 'c']);
@@ -591,7 +591,7 @@ void main() {
         _bar('a').show();
         await harness.settle(tester);
 
-        FluentBar.setPriority(id: 'nobody', newPriority: FluentBarPriority.critical);
+        FluentBar.setPriority(id: 'nobody', priority: FluentBarPriority.critical);
         await harness.settle(tester);
         checkInvariants(tester, harness);
 
@@ -689,7 +689,7 @@ void main() {
         await harness.cleanup(tester);
       });
 
-      testWidgets('dismissAndClear ends the shown bars and empties the queues', (WidgetTester tester) async {
+      testWidgets('closeAll without animation ends the shown bars and empties the queues', (WidgetTester tester) async {
         await harness.boot(tester, config: _config());
 
         _bar('t0').show();
@@ -697,7 +697,7 @@ void main() {
         _bar('b0').atBottom().show();
         await harness.settle(tester);
 
-        FluentBar.dismissAndClear();
+        unawaited(FluentBar.closeAll(skipAnimation: true));
         await _next(tester, harness);
         checkInvariants(tester, harness);
 

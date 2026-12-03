@@ -85,7 +85,7 @@ void main() {
     bool bottom = false,
     FluentBarPosition? position,
     FluentBarPriority? priority,
-    bool isForce = false,
+    bool isForced = false,
     FluentBarDuplicatePolicy? policy,
     FluentBarHapticType? haptic,
     Duration? duration,
@@ -99,7 +99,7 @@ void main() {
     duration: duration,
     isPersistent: duration == null ? true : null,
     options: FluentBarOptions<void>(
-      behavior: FluentBarBehavior(position: position ?? (bottom ? FluentBarPosition.bottom : null), priority: priority, isForce: isForce, duplicatePolicy: policy, haptic: haptic),
+      behavior: FluentBarBehavior(position: position ?? (bottom ? FluentBarPosition.bottom : null), priority: priority, isForced: isForced, duplicatePolicy: policy, haptic: haptic),
       callbacks: callbacks,
       progressState: progress,
     ),
@@ -251,8 +251,8 @@ void main() {
     testWidgets('left, right and center share the main region with top', (WidgetTester tester) async {
       await boot(tester);
       final FluentBarEntry<void>? first = show('Center', position: FluentBarPosition.center);
-      show('Left', position: FluentBarPosition.left);
-      show('Right', position: FluentBarPosition.right);
+      show('Left', position: FluentBarPosition.centerLeft);
+      show('Right', position: FluentBarPosition.centerRight);
       show('Top', position: FluentBarPosition.top);
 
       expect(FluentBar.topActiveItem, same(first));
@@ -321,7 +321,7 @@ void main() {
       expect(bottom, same(top));
       expect(top!.currentItem.message, 'Bottom');
 
-      final FluentBarEntry<void>? forced = show('Forced bottom', bottom: true, isForce: true);
+      final FluentBarEntry<void>? forced = show('Forced bottom', bottom: true, isForced: true);
       expect(FluentBar.activeItems, <FluentBarEntry<dynamic>?>[forced]);
       await cleanup(tester);
     });
@@ -391,7 +391,7 @@ void main() {
     });
 
     testWidgets('FIFO strategy shows bars in the order they were requested', (WidgetTester tester) async {
-      await boot(tester, config: const FluentBarConfig(defaultQueueStrategy: FluentBarFifoQueueStrategy()));
+      await boot(tester, config: const FluentBarConfig(queueStrategy: FluentBarFifoQueueStrategy()));
       show('Active');
       show('First', priority: FluentBarPriority.low);
       show('Second', priority: FluentBarPriority.critical);
@@ -404,7 +404,7 @@ void main() {
     });
 
     testWidgets('LIFO strategy shows the most recent bar first', (WidgetTester tester) async {
-      await boot(tester, config: const FluentBarConfig(defaultQueueStrategy: FluentBarLifoQueueStrategy()));
+      await boot(tester, config: const FluentBarConfig(queueStrategy: FluentBarLifoQueueStrategy()));
       show('Active');
       show('First');
       show('Second');
@@ -417,7 +417,7 @@ void main() {
     });
 
     testWidgets('a strategy that returns shouldForce replaces the active bar', (WidgetTester tester) async {
-      await boot(tester, config: const FluentBarConfig(defaultQueueStrategy: _AlwaysForceStrategy()));
+      await boot(tester, config: const FluentBarConfig(queueStrategy: _AlwaysForceStrategy()));
       FluentBarDismissReason? reason;
       show('First', callbacks: FluentBarCallbacks<void>(onDismiss: (_, FluentBarMetrics m) => reason = m.dismissReason));
       final FluentBarEntry<void>? second = show('Second');
@@ -429,7 +429,7 @@ void main() {
     });
 
     testWidgets('elements dropped by a strategy are disposed and reported as overflow', (WidgetTester tester) async {
-      await boot(tester, config: const FluentBarConfig(defaultQueueStrategy: _KeepLatestStrategy()));
+      await boot(tester, config: const FluentBarConfig(queueStrategy: _KeepLatestStrategy()));
       show('Active');
       final FluentBarEntry<void>? dropped = show('Dropped');
       show('Kept');
@@ -441,7 +441,7 @@ void main() {
     });
 
     testWidgets('a strategy failing on enqueue falls back to appending', (WidgetTester tester) async {
-      await boot(tester, config: const FluentBarConfig(defaultQueueStrategy: _ThrowOnEnqueueStrategy()));
+      await boot(tester, config: const FluentBarConfig(queueStrategy: _ThrowOnEnqueueStrategy()));
       final FluentBarEntry<void>? active = show('Active');
       show('Queued 1');
       show('Queued 2');
@@ -454,7 +454,7 @@ void main() {
     });
 
     testWidgets('a strategy failing on dequeue falls back to the first element', (WidgetTester tester) async {
-      await boot(tester, config: const FluentBarConfig(defaultQueueStrategy: _ThrowOnDequeueStrategy()));
+      await boot(tester, config: const FluentBarConfig(queueStrategy: _ThrowOnDequeueStrategy()));
       show('Active');
       show('Queued 1');
       show('Queued 2');
@@ -658,17 +658,17 @@ void main() {
       await tester.pump();
 
       expect(FluentBar.topActiveItem, same(forced));
-      expect(forced.isForce, isTrue);
+      expect(forced.isForced, isTrue);
       expect(reason, FluentBarDismissReason.force);
       expect(messages(FluentBar.topQueue), <String>['Queued']);
       expect(find.text('Forced'), findsOneWidget);
       await cleanup(tester);
     });
 
-    testWidgets('show() with isForce behaves like forceItem', (WidgetTester tester) async {
+    testWidgets('show() with isForced behaves like forceItem', (WidgetTester tester) async {
       await boot(tester);
       show('Active');
-      final FluentBarEntry<void>? forced = show('Forced', isForce: true);
+      final FluentBarEntry<void>? forced = show('Forced', isForced: true);
 
       expect(FluentBar.topActiveItem, same(forced));
       await cleanup(tester);
@@ -676,10 +676,10 @@ void main() {
 
     testWidgets('forced bars do not interrupt each other and are shown in request order', (WidgetTester tester) async {
       await boot(tester);
-      final FluentBarEntry<void>? first = show('Forced 1', isForce: true);
+      final FluentBarEntry<void>? first = show('Forced 1', isForced: true);
       show('Regular', priority: FluentBarPriority.critical);
-      show('Forced 2', isForce: true);
-      show('Forced 3', isForce: true);
+      show('Forced 2', isForced: true);
+      show('Forced 3', isForced: true);
 
       expect(FluentBar.topActiveItem, same(first));
       expect(messages(FluentBar.topQueue), <String>['Forced 2', 'Forced 3', 'Regular']);
@@ -693,7 +693,7 @@ void main() {
       await boot(tester);
       final FluentBarEntry<void>? bottom = show('Bottom', bottom: true);
       show('Top');
-      show('Forced top', isForce: true);
+      show('Forced top', isForced: true);
 
       expect(FluentBar.topActiveItem?.currentItem.message, 'Forced top');
       expect(FluentBar.bottomActiveItem, same(bottom));
@@ -727,7 +727,7 @@ void main() {
       entry.controller.force();
 
       expect(FluentBar.topActiveItem, same(entry));
-      expect(entry.isForce, isTrue);
+      expect(entry.isForced, isTrue);
       expect(entry.controller.remainingDurationNotifier.value, const Duration(seconds: 5));
       await cleanup(tester);
     });
@@ -752,7 +752,7 @@ void main() {
       show('Queued 1');
       show('Queued 2');
 
-      show('Forced', isForce: true);
+      show('Forced', isForced: true);
 
       expect(FluentBar.topActiveItem?.currentItem.message, 'Forced');
       expect(messages(FluentBar.topQueue), <String>['Queued 1', 'Queued 2']);
@@ -761,11 +761,11 @@ void main() {
 
     testWidgets('a forced bar that has to wait pushes the last regular one out of a full queue', (WidgetTester tester) async {
       await boot(tester, config: const FluentBarConfig(maxQueueLength: 2));
-      show('Forced active', isForce: true);
+      show('Forced active', isForced: true);
       show('Queued 1');
       final FluentBarEntry<void>? last = show('Queued 2');
 
-      show('Forced waiting', isForce: true);
+      show('Forced waiting', isForced: true);
 
       expect(messages(FluentBar.topQueue), <String>['Forced waiting', 'Queued 1']);
       expect(last!.internalController.isDisposed, isTrue);
@@ -783,13 +783,13 @@ void main() {
       final FluentBarEntry<void>? c = show('C', id: 'c');
       expect(messages(FluentBar.topQueue), <String>['A', 'B', 'C']);
 
-      FluentBar.setPriority(id: 'b', newPriority: FluentBarPriority.high);
+      FluentBar.setPriority(id: 'b', priority: FluentBarPriority.high);
       expect(messages(FluentBar.topQueue), <String>['B', 'A', 'C']);
 
-      FluentBar.setPriority(item: c!.currentItem, newPriority: FluentBarPriority.critical);
+      FluentBar.setPriority(item: c!.currentItem, priority: FluentBarPriority.critical);
       expect(messages(FluentBar.topQueue), <String>['C', 'B', 'A']);
 
-      FluentBar.setPriority(id: 'a', newPriority: FluentBarPriority.low);
+      FluentBar.setPriority(id: 'a', priority: FluentBarPriority.low);
       expect(messages(FluentBar.topQueue), <String>['C', 'B', 'A']);
       await cleanup(tester);
     });
@@ -799,8 +799,8 @@ void main() {
       show('Active');
       show('A', id: 'a');
 
-      FluentBar.setPriority(id: 'missing', newPriority: FluentBarPriority.critical);
-      FluentBar.setPriority(newPriority: FluentBarPriority.critical);
+      FluentBar.setPriority(id: 'missing', priority: FluentBarPriority.critical);
+      FluentBar.setPriority(priority: FluentBarPriority.critical);
 
       expect(messages(FluentBar.topQueue), <String>['A']);
       expect(errors, isEmpty);
@@ -891,13 +891,13 @@ void main() {
       expect(eventsOf('Queued'), contains(FluentBarAnalyticsEvent.dismissed));
     });
 
-    testWidgets('dismissAndClear removes queued and active bars at once', (WidgetTester tester) async {
+    testWidgets('closeAll without animation removes queued and active bars at once', (WidgetTester tester) async {
       await boot(tester);
       show('Top');
       show('Bottom', bottom: true);
       show('Queued');
 
-      FluentBar.dismissAndClear();
+      unawaited(FluentBar.closeAll(skipAnimation: true));
       await tester.pump();
 
       expect(FluentBar.activeItems, isEmpty);
@@ -905,7 +905,7 @@ void main() {
       expect(find.text('Top'), findsNothing);
       expect(find.text('Bottom'), findsNothing);
 
-      FluentBar.dismissAndClear();
+      unawaited(FluentBar.closeAll(skipAnimation: true));
       await FluentBar.closeAll();
       await FluentBar.closeActive();
       expect(errors, isEmpty);
@@ -1089,7 +1089,7 @@ void main() {
         'Local custom',
         bottom: true,
         type: typeWithCustom,
-        callbacks: FluentBarCallbacks<void>(haptic: () => custom.add('local')),
+        callbacks: FluentBarCallbacks<void>(customHaptic: () => custom.add('local')),
       );
       await tester.pump();
 
@@ -1100,7 +1100,7 @@ void main() {
 
     testWidgets('a throwing custom haptic is reported and the bar is still shown', (WidgetTester tester) async {
       await boot(tester);
-      show('Fragile', callbacks: FluentBarCallbacks<void>(haptic: () => throw Exception('boom')));
+      show('Fragile', callbacks: FluentBarCallbacks<void>(customHaptic: () => throw Exception('boom')));
       await tester.pump();
 
       expect(errorTypes(), <FluentBarErrorType>[FluentBarErrorType.hapticExternal]);
@@ -1130,7 +1130,7 @@ void main() {
         isPersistent: true,
         options: FluentBarOptions<void>(
           behavior: const FluentBarBehavior(position: FluentBarPosition.bottom, progressCompletedHaptic: FluentBarHapticType.medium),
-          callbacks: FluentBarCallbacks<void>(progressCompletedHaptic: () => custom++),
+          callbacks: FluentBarCallbacks<void>(customProgressCompletedHaptic: () => custom++),
           progressState: const FluentBarProgressValue(0.5),
         ),
       );

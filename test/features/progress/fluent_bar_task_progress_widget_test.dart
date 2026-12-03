@@ -23,7 +23,7 @@ void main() {
       expect(state.isCompleted, isFalse);
       expect(find.byKey(const ValueKey<String>('progress_loader')), findsOneWidget);
 
-      final LinearProgressIndicator indicator = tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator));
+      final FluentBarLineIndicator indicator = tester.widget<FluentBarLineIndicator>(find.byType(FluentBarLineIndicator));
       expect(indicator.value, isNull);
     });
 
@@ -41,7 +41,7 @@ void main() {
 
       expect(state.progress, equals(0.65));
       expect(state.isCompleted, isFalse);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(FluentBarRingIndicator), findsOneWidget);
       expect(find.byType(Row), findsOneWidget);
       expect(find.byType(Text), findsOneWidget);
     });
@@ -67,7 +67,7 @@ void main() {
       expect(state.isCompleted, isFalse);
       expect(find.byType(Column), findsOneWidget);
       expect(find.byType(DecoratedBox), findsOneWidget);
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.byType(FluentBarLineIndicator), findsOneWidget);
     });
 
     testWidgets('should use custom labelBuilder when provided in theme', (WidgetTester tester) async {
@@ -113,17 +113,17 @@ void main() {
         ),
       );
 
-      LinearProgressIndicator indicator = tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator));
+      FluentBarLineIndicator indicator = tester.widget<FluentBarLineIndicator>(find.byType(FluentBarLineIndicator));
       expect(indicator.value, equals(0.0));
 
       await tester.pump(const Duration(milliseconds: 150));
       await tester.pump(const Duration(milliseconds: 150));
-      indicator = tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator));
+      indicator = tester.widget<FluentBarLineIndicator>(find.byType(FluentBarLineIndicator));
       expect(indicator.value, greaterThan(0.0));
       expect(indicator.value, lessThan(0.8));
 
       await tester.pump(const Duration(milliseconds: 400));
-      indicator = tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator));
+      indicator = tester.widget<FluentBarLineIndicator>(find.byType(FluentBarLineIndicator));
       expect(indicator.value, equals(0.8));
     });
   });

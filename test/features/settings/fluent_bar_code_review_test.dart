@@ -108,7 +108,7 @@ void main() {
     final FluentBarEntry<void> entry = FluentBar.info<void>('Plain bar').persistent().show()!;
     await tester.pump();
 
-    entry.cancelProgress(fallbackMessage: 'Cancelled');
+    entry.cancelProgress(message: 'Cancelled');
     await tester.pump();
 
     expect(events, isNot(contains(FluentBarAnalyticsEvent.progressCanceled)));

@@ -17,7 +17,7 @@ class FluentBarTester {
   FluentBarTester._();
 
   /// Puts the library back to the state of a fresh app: ends the bars on screen and in the queue
-  /// at once (their `onDismiss` runs, as with `FluentBar.dismissAndClear`), restores the default
+  /// at once (their `onDismiss` runs, as with `FluentBar.closeAll(skipAnimation: true)`), restores the default
   /// config and the default clock, removes the error handlers and analytics listeners, and lets
   /// `FluentBar.initialize` be called again.
   ///

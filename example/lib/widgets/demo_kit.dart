@@ -244,9 +244,9 @@ class LiveBar extends ChangeNotifier {
 
     controller
       ..updateContent(title: next.title, message: next.message, type: next.type)
-      ..updateBehavior(behavior: next.behavior)
-      ..updateAppearance(next.appearance)
-      ..updateActions(next.actions);
+      ..patchBehavior((FluentBarBehavior behavior) => next.behavior)
+      ..patchAppearance((FluentBarAppearance<void> appearance) => next.appearance)
+      ..updateAction(next.action);
 
     if (next.isPersistent ?? false) {
       controller.updateDuration(null);

@@ -15,7 +15,7 @@ permissions:
 
 env:
   # Keep in sync with .fvmrc.
-  FLUTTER_VERSION: 3.47.5
+  FLUTTER_VERSION: 3.50.1
   # The oldest supported Flutter. Keep in sync with `environment` in pubspec.yaml.
   MIN_FLUTTER_VERSION: 3.32.0
 
@@ -142,3 +142,26 @@ jobs:
       - name: Build the example for the web
         working-directory: example
         run: flutter build web --release
+
+  # Bars read the theme of material_ui and cupertino_ui apps without their types. The beta run tells
+  # about a change in Flutter before it reaches stable, and does not block a pull request.
+  theme-compat:
+    name: Theme compatibility (${{ matrix.channel }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: ${{ matrix.channel == 'beta' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [stable, beta]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ matrix.channel }}
+          cache: true
+      - name: Test apps on material_ui and cupertino_ui
+        working-directory: tool/theme_compat
+        run: |
+          flutter pub get
+          flutter test

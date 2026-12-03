@@ -32,6 +32,9 @@ CI runs these on every pull request, plus the example tests, `dart doc --dry-run
 
 - **Tests.** A bug fix comes with a test that fails without it. A new feature comes with tests for
   its behaviour and edge cases. The suite is expected to stay green and coverage should not drop.
+  To check that the tests notice broken code, run `dart run tool/mutation.dart` (not in CI, it takes
+  about an hour for 300 changes); `build/mutation/report.md` lists the changes no test noticed and
+  the tests that caught nothing.
 - **Example.** Anything a user can see or call gets a place in the example app
   (`example/lib/screens/`), with the code snippet shown next to it.
 - **Docs.** Public API changes are reflected in `README.md`, the topic file in `doc/ai/` (and

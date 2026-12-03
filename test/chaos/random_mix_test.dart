@@ -83,13 +83,13 @@ class _Run {
         if (random.nextInt(3) == 0) FluentBar.clearQueue();
         log.add('$index clearQueue');
       case 12:
-        if (random.nextInt(6) == 0) FluentBar.dismissAndClear();
-        log.add('$index dismissAndClear');
+        if (random.nextInt(6) == 0) unawaited(FluentBar.closeAll(skipAnimation: true));
+        log.add('$index closeAll without animation');
       case 13 || 14 || 15:
         await tester.pump(Duration(milliseconds: 20 + random.nextInt(2500)));
         log.add('$index time');
       case 16:
-        FluentBar.setPriority(id: poolId(), newPriority: pick(FluentBarPriority.values));
+        FluentBar.setPriority(id: poolId(), priority: pick(FluentBarPriority.values));
         log.add('$index priority');
       case 17:
         final FluentBarEntry<dynamic>? entry = someEntry();

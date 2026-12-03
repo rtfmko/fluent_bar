@@ -1,6 +1,6 @@
 # Errors
 
-Version: 1.1.0. Read this to report the errors of the library to a crash reporter, or to find out what a reported error means.
+Version: 1.2.0. Read this to report the errors of the library to a crash reporter, or to find out what a reported error means.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Errors
@@ -71,7 +71,7 @@ FluentBar.addErrorHandler((FluentBarException error, StackTrace stackTrace) {
 | `callbackDuplicateComparator` | `duplicateComparator` threw | the two bars count as different |
 | `actionPressed` | `onPressed`, `onCancel` of `withCancelButton` or `onRetry` of `failProgress` threw | the loader goes away; a Cancel button lets the bar follow the progress again |
 | `patchCallback` | a `patch…` callback threw (`error`) or `patchAppearance` got another payload type (`warning`) | nothing changes |
-| `fluentBarTheme` | a theme method threw | the value of the base theme, or the built-in platform theme |
+| `fluentBarTheme` | a theme method or `appTheme` threw | the value of the base theme, or the built-in platform theme; after `appTheme` the theme of the app is found |
 | `fluentBarType` | a getter of a custom type threw | the default of that getter |
 | `darkMode` | `isDarkMode` of a theme threw (reported once per theme) | a subclass: the light variant; a `copyWith(isDarkMode:)`: the answer of the base theme |
 | `queueEnqueue` / `queueDequeue` | a queue strategy threw | the bar goes to the end / the first bar is shown |

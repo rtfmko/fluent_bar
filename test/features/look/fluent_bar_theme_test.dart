@@ -341,6 +341,18 @@ void main() {
 
       expect(entry.resolveDecoration(context, FluentBarTheme.material, light, const FluentBarConfig()).gradient, gradient);
     });
+
+    testWidgets('a local decoration without a color takes the local background color', (WidgetTester tester) async {
+      final BuildContext context = await pumpContext(tester);
+      final FluentBarEntry<void> entry = entryOf(
+        appearance: FluentBarAppearance<void>(
+          decoration: BoxDecoration(border: Border.all()),
+          backgroundColor: const Color(0xFF123456),
+        ),
+      );
+
+      expect(entry.resolveDecoration(context, FluentBarTheme.material, light, const FluentBarConfig()).color, const Color(0xFF123456));
+    });
   });
 
   group('copyWith', () {
@@ -471,7 +483,7 @@ void main() {
   });
 
   group('timeout bar', () {
-    Future<LinearProgressIndicator> pumpBar(
+    Future<FluentBarLineIndicator> pumpBar(
       WidgetTester tester,
       FluentBarTheme theme,
       FluentBarEntry<void> entry, {
@@ -485,7 +497,7 @@ void main() {
           ),
         ),
       );
-      return tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator));
+      return tester.widget<FluentBarLineIndicator>(find.byType(FluentBarLineIndicator));
     }
 
     for (final MapEntry<String, FluentBarTheme> theme in themes.entries) {
@@ -493,11 +505,11 @@ void main() {
         final FluentBarEntry<void> entry = entryOf();
         addTearDown(entry.internalController.dispose);
 
-        final LinearProgressIndicator bar = await pumpBar(tester, theme.value, entry);
+        final FluentBarLineIndicator bar = await pumpBar(tester, theme.value, entry);
 
         expect(bar.value, entry.controller.remainingProgressNotifier.value);
-        expect(bar.minHeight, theme.value.timeoutBarMinHeight(tester.element(find.byType(LinearProgressIndicator)), FluentBarType.info));
-        expect((bar.valueColor! as AlwaysStoppedAnimation<Color>).value.a, greaterThan(0));
+        expect(bar.minHeight, theme.value.timeoutBarMinHeight(tester.element(find.byType(FluentBarLineIndicator)), FluentBarType.info));
+        expect(bar.color.a, greaterThan(0));
       });
 
       testWidgets('${theme.key}: the bar color of the type wins over the theme', (WidgetTester tester) async {
@@ -505,9 +517,9 @@ void main() {
         final FluentBarEntry<void> entry = entryOf(type: type);
         addTearDown(entry.internalController.dispose);
 
-        final LinearProgressIndicator bar = await pumpBar(tester, theme.value, entry, type: type);
+        final FluentBarLineIndicator bar = await pumpBar(tester, theme.value, entry, type: type);
 
-        expect((bar.valueColor! as AlwaysStoppedAnimation<Color>).value, Colors.purple);
+        expect(bar.color, Colors.purple);
       });
     }
 
@@ -517,8 +529,8 @@ void main() {
       final FluentBarType overridden = FluentBarType.info.copyWith(timeoutBarColor: Colors.orange);
 
       for (final FluentBarTheme theme in <FluentBarTheme>[FluentBarTheme.material, FluentBarTheme.modern]) {
-        final LinearProgressIndicator bar = await pumpBar(tester, theme, entry, type: overridden);
-        expect((bar.valueColor! as AlwaysStoppedAnimation<Color>).value, Colors.orange);
+        final FluentBarLineIndicator bar = await pumpBar(tester, theme, entry, type: overridden);
+        expect(bar.color, Colors.orange);
       }
     });
 
@@ -534,7 +546,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       entry.controller.pause();
 
-      final LinearProgressIndicator bar = await pumpBar(tester, FluentBarTheme.material, entry);
+      final FluentBarLineIndicator bar = await pumpBar(tester, FluentBarTheme.material, entry);
 
       expect(bar.value, 0.25);
     });
@@ -548,10 +560,10 @@ void main() {
         timeoutBarBackgroundColor: (BuildContext c, FluentBarType t, FluentBarThemeMode? m) => Colors.green,
       );
 
-      final LinearProgressIndicator bar = await pumpBar(tester, outer, entry);
+      final FluentBarLineIndicator bar = await pumpBar(tester, outer, entry);
 
-      expect((bar.valueColor! as AlwaysStoppedAnimation<Color>).value, Colors.red);
-      expect(bar.backgroundColor, Colors.green);
+      expect(bar.color, Colors.red);
+      expect(bar.trackColor, Colors.green);
       expect(bar.minHeight, 7);
     });
 

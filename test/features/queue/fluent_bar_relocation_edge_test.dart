@@ -111,7 +111,7 @@ void main() {
     bar('Snack', bottom: true).show();
     await settle(tester);
 
-    upload.controller.updateBehavior(behavior: upload.currentItem.behavior.copyWith(position: FluentBarPosition.bottom));
+    upload.controller.patchBehavior((FluentBarBehavior current) => upload.currentItem.behavior.copyWith(position: FluentBarPosition.bottom));
     await tester.pump();
 
     final FluentBarEntry<void>? again = FluentBar.info<void>('Uploading').withId('upload').withLinearProgress(value: 0.6).show();

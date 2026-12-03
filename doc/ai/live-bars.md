@@ -1,6 +1,6 @@
 # Changing a bar after it is shown
 
-Version: 1.1.0. Read this to change, find or close a bar that is already on screen.
+Version: 1.2.0. Read this to change, find or close a bar that is already on screen.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Changing a bar after it is shown
@@ -16,7 +16,6 @@ entry?.subtractDuration(const Duration(seconds: 2));                            
 entry?.update(clearTitle: true);                                                // remove the title
 entry?.removeAction();                                                          // remove the button
 entry?.makePersistent();                                                        // no countdown any more
-entry?.controller.updateBehavior(isPersistent: true);                           // or set the flag with a new behavior
 entry?.patchBehavior((b) => b.copyWith(position: FluentBarPosition.bottom));    // change one setting
 entry?.patchAppearance((a) => a.copyWith(backgroundColor: Colors.teal));        // change one setting
 entry?.pause();  entry?.resume();
@@ -38,15 +37,15 @@ to remove a value use the `clear…` flag or the named method.**
 
 | To… | Use | Not |
 |---|---|---|
-| change one behavior / look setting | `patchBehavior((b) => b.copyWith(…))`, `patchAppearance((a) => a.copyWith(…))` | `updateBehavior` / `updateAppearance` - they replace the whole object |
-| replace all behavior / look settings | `controller.updateBehavior(behavior: …)`, `controller.updateAppearance(…)` | |
+| change one behavior / look setting | `patchBehavior((b) => b.copyWith(…))`, `patchAppearance((a) => a.copyWith(…))` | a patch that returns a new object - it replaces all the settings |
+| replace all behavior / look settings | `patchBehavior((_) => FluentBarBehavior(…))`, `patchAppearance((_) => FluentBarAppearance<T>(…))` | |
 | remove the title | `update(clearTitle: true)` | `update(title: null)` - keeps it |
-| remove the button | `removeAction()` (= `controller.updateActions(null)`) | |
+| remove the button | `removeAction()` (= `controller.updateAction(null)`) | |
 | make a bar persistent | `makePersistent()` (= `controller.updateDuration(null)`) | |
-| remove fields of a draft | `item.copyWith(clearTitle:, clearDuration:, clearPayload:, clearMeta:, clearActions:, clearProgressState:)` | passing `null` |
+| remove fields of a draft | `item.copyWith(clearTitle:, clearDuration:, clearPayload:, clearMeta:, clearAction:, clearProgressState:)` | passing `null` |
 
-The entry has shortcuts for most of them; `updateContent` (with `type:`), `updateBehavior`,
-`updateAppearance`, `setLoading` and `handleAction` exist only on `entry.controller`. Everything
+The entry has shortcuts for most of them; `updateContent` (with `type:`),
+`setLoading` and `handleAction` exist only on `entry.controller`. Everything
 works through `FluentBar.find(id)` too.
 
 ### Find and close
@@ -58,11 +57,11 @@ works through `FluentBar.find(id)` too.
 | close one bar | `FluentBar.close(id)` (returns `false` if there is none) or `entry.close()` |
 | close the bars on screen (one per region) | `FluentBar.closeActive()` |
 | close the bar of one region | `FluentBar.closeActive(position: FluentBarPosition.bottom)`: `bottom` is the bottom region, any other position the top one; with `enableMultiRegion: false` every position closes what is on screen |
-| close the bar that appeared last | `FluentBar.closeLatest()` (does nothing when no bar is on screen; takes `reason:`, `overlayState:`, `skipAnimation:`) |
+| close the bar that appeared last | `FluentBar.closeLatest()` (does nothing when no bar is on screen; takes `reason:`, `skipAnimation:`) |
 | clear the queue and close the visible bars, animated | `FluentBar.closeAll()` |
 | find / close the bars of one screen or feature | `FluentBar.findByTag(tag)`, `FluentBar.closeTag(tag)` (returns the count; removes queued ones too) |
 | drop waiting bars only | `FluentBar.clearQueue()` |
-| remove everything instantly | `FluentBar.dismissAndClear()` (in tests use `FluentBarTester.reset()`, see [setup.md](setup.md)) |
+| remove everything instantly | `FluentBar.closeAll(skipAnimation: true)` (in tests use `FluentBarTester.reset()`, see [setup.md](setup.md)) |
 
 Any call into the library is safe from `initState`, `build` and `dispose` (for example
 `FluentBar.close(id)` or `patchConfig` when a screen goes away): values change at once and
@@ -72,8 +71,8 @@ listeners are notified right after the frame. Do not wrap such calls in
 Closing from code gives the dismiss reason `manual`. `close`, `closeTag`, `closeActive`, `closeAll`,
 `entry.close` and `controller.close` take `reason:` (a `FluentBarDismissReason`, default `manual`) when another is more
 accurate; it applies to waiting bars too, which get `dismissed` and `onDismiss` once with that
-reason (`clearQueue` and `dismissAndClear` use `manual`); `closeActive` and `closeAll` also take `skipAnimation: true` (no exit animation) and, like
-the calls that show a bar, `overlayState:` (the overlay to use instead of the one the library
+reason (`clearQueue` uses `manual`); `closeActive` and `closeAll` also take `skipAnimation: true` (no exit animation). The calls
+that show a bar take `overlayState:` (the overlay to use instead of the one the library
 finds). Re-showing a bar with the same `id` replaces the item as a whole (only a running progress is
 carried over): a `persistent()` bar shown again without `persistent()` is no longer persistent. A bar with no `id` can only be reached through
 the entry returned by `show()`.

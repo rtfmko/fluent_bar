@@ -10,6 +10,10 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
+  # The demo runs on every Flutter from 3.32, so it uses Material of the SDK, which Flutter 3.50
+  # marks as deprecated in favour of material_ui.
+  errors:
+    deprecated_member_use: ignore
   exclude:
     - build/**
     - android/**

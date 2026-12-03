@@ -1,6 +1,6 @@
 # Showing a bar
 
-Version: 1.1.0. Read this to show a bar: the one-liners, the chain, presets, an action button, gestures, screen readers.
+Version: 1.2.0. Read this to show a bar: the one-liners, the chain, presets, an action button, gestures, screen readers.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Showing a bar
@@ -33,9 +33,9 @@ FluentBar.show<void>(
 );
 ```
 
-`FluentBarOptions<T>` fields: `meta`, `tags`, `behavior`, `actions`, `appearance`, `callbacks`, `progressState`.
+`FluentBarOptions<T>` fields: `meta`, `tags`, `behavior`, `action`, `appearance`, `callbacks`, `progressState`.
 `show` and every `showInfo` / `showSuccess` / `showWarning` / `showError` / `showCustom` also take
-`isPersistent`, `options` and `overlayState`; `showItem(item)` shows a finished draft.
+`isPersistent`, `options` and `overlayState`; `item.show()` shows a finished draft.
 
 ### Presets
 
@@ -49,7 +49,7 @@ FluentBar.show<void>(
 ### Chain methods (`FluentBarItem<T>`)
 
 - Content: `withTitle`, `withId`, `withPayload`, `withMeta`, `withPreset`, `withTag(tag)`, `withTags(tags)`
-- Lifetime: `withDuration`, `persistent`, `withTimeoutBar({position, direction})`, `withoutTimeoutBar`.
+- Lifetime: `withDuration`, `persistent`, `withTimeoutBar({position, direction, color})`, `withoutTimeoutBar`.
   `withDuration` turns `persistent` off, so the order matters: `.persistent().withDuration(d)` is a
   timed bar, `.withDuration(d).persistent()` stays
 - Progress: `withProgress(state)`, `withLinearProgress({value, state, showText, position, color,
@@ -69,7 +69,7 @@ FluentBar.show<void>(
   runs, so a bar with a hung task can still be closed. Suggest it for web and desktop apps and for
   persistent bars. In a custom content builder use `FluentBarCloseButton(controller: entry.controller)`;
   its other parameters are `icon`, `size` (18), `color`, `padding` and `semanticLabel`.
-- Look: `withBackground`, `withIcon(widget, {color, size})`, `withoutIcon`, `withTheme`,
+- Look: `withBackground`, `withIcon(widget, {color, size})`, `withIconColor(color)`, `withTextStyle({title, message, action})`, `withoutIcon`, `withTheme`,
   `withThemeMode`, `dark`, `light`, `withEntrance`, `withoutAnimations`, `withContent(builder)` (`(context, entry) => Widget`, replaces the whole content)
 - Action and callbacks: `withAction(label, {onPressed, closeOnAction = true, analyticsName})`,
   `withCancelButton(label, {child, onCancel, canceledMessage, canceledType})`, `onTap`, `onShow`,
@@ -88,13 +88,13 @@ FluentBar.show<void>(
   then close" pass `closeOnAction: false` and call `controller.close()` at the end of the handler.
 - `closeOnAction: false` keeps the bar; update or close it from the handler through `controller`.
 - `controller.setLoading(isLoading: true)` puts the whole bar into a loading state (gestures off).
-- Any widget instead of the button: `FluentBarActions(builder: (context, controller, type, mode) => …)`
-  passed with `item.copyWith(actions: FluentBarActions<T>(…))`. Inside it call
+- Any widget instead of the button: `FluentBarAction(builder: (context, controller, type, mode) => …)`
+  passed with `item.copyWith(action: FluentBarAction<T>(…))`. Inside it call
   `controller.handleAction(onPressed: …, closeOnAction: …)` to get the same loader, countdown hold
   and throttling as the default button.
-- `FluentBarActions` fields: `label`, `onPressed`, `closeOnAction` (default `true`), `builder` (see above).
+- `FluentBarAction` fields: `label`, `onPressed`, `closeOnAction` (default `true`), `builder` (see above).
   Other fields: `child` (a widget instead of `label`), `analyticsName`, `removeWhenProgressEnds`
-  (the button leaves with the progress), `throttleDuration` (400 ms), `maxActionLines`, `actionOverflow`, `actionLoaderColor`, `actionLoadingWidget`.
+  (the button leaves with the progress), `throttleDuration` (400 ms), `maxLines`, `overflow`, `loaderColor`, `loadingWidget`.
 
 ## Accessibility and motion
 

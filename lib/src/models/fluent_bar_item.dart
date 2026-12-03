@@ -49,7 +49,11 @@ class FluentBarItem<T> {
   final FluentBarBehavior behavior;
 
   /// The action button, if any.
-  final FluentBarActions<T>? actions;
+  final FluentBarAction<T>? action;
+
+  /// Deprecated: use [action].
+  @Deprecated('Use action instead')
+  FluentBarAction<T>? get actions => action;
 
   /// Theme, colors, icon, animations and other look.
   final FluentBarAppearance<T> appearance;
@@ -83,12 +87,14 @@ class FluentBarItem<T> {
     this.meta,
     this.progressState,
     FluentBarBehavior? behavior,
-    this.actions,
+    FluentBarAction<T>? action,
+    @Deprecated('Use action instead') FluentBarAction<T>? actions,
     FluentBarAppearance<T>? appearance,
     this.callbacks,
     this.preset,
     Set<String>? tags,
   }) : uuid = _generateUuid(),
+       action = action ?? actions,
        tags = tags == null || tags.isEmpty ? const <String>{} : Set<String>.unmodifiable(tags),
        behavior = behavior ?? const FluentBarBehavior(),
        appearance = appearance ?? FluentBarAppearance<T>();
@@ -105,7 +111,7 @@ class FluentBarItem<T> {
     this.meta,
     this.progressState,
     required this.behavior,
-    required this.actions,
+    required this.action,
     required this.appearance,
     required this.callbacks,
     this.preset,
@@ -121,7 +127,7 @@ class FluentBarItem<T> {
   /// methods merge instead.
   ///
   /// ```dart
-  /// item.copyWith(message: 'Updated', clearTitle: true, clearActions: true);
+  /// item.copyWith(message: 'Updated', clearTitle: true, clearAction: true);
   /// ```
   FluentBarItem<T> copyWith({
     String? uuid,
@@ -135,7 +141,8 @@ class FluentBarItem<T> {
     Map<String, dynamic>? meta,
     FluentBarProgressState? progressState,
     FluentBarBehavior? behavior,
-    FluentBarActions<T>? actions,
+    FluentBarAction<T>? action,
+    @Deprecated('Use action instead') FluentBarAction<T>? actions,
     FluentBarAppearance<T>? appearance,
     FluentBarCallbacks<T>? callbacks,
     String? preset,
@@ -145,7 +152,8 @@ class FluentBarItem<T> {
     bool clearPayload = false,
     bool clearMeta = false,
     bool clearProgressState = false,
-    bool clearActions = false,
+    bool clearAction = false,
+    @Deprecated('Use clearAction instead') bool clearActions = false,
   }) => FluentBarItem<T>._withUuid(
     uuid: uuid ?? this.uuid,
     id: id ?? this.id,
@@ -158,7 +166,7 @@ class FluentBarItem<T> {
     meta: clearMeta ? null : (meta ?? this.meta),
     progressState: clearProgressState ? null : (progressState ?? this.progressState),
     behavior: behavior ?? this.behavior,
-    actions: clearActions ? null : (actions ?? this.actions),
+    action: clearAction || clearActions ? null : (action ?? actions ?? this.action),
     appearance: appearance ?? this.appearance,
     callbacks: callbacks ?? this.callbacks,
     preset: preset ?? this.preset,
@@ -202,7 +210,7 @@ class FluentBarItem<T> {
   bool operator ==(Object other) => identical(this, other) || other is FluentBarItem && progressState == other.progressState && isSameIgnoringProgress(other);
 
   @override
-  int get hashCode => Object.hash(id, type, title, message, duration, payload, isPersistent, _metaHash, progressState, behavior, actions, appearance, preset, Object.hashAllUnordered(tags));
+  int get hashCode => Object.hash(id, type, title, message, duration, payload, isPersistent, _metaHash, progressState, behavior, action, appearance, preset, Object.hashAllUnordered(tags));
 
   @override
   String toString() =>

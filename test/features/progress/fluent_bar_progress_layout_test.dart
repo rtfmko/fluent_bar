@@ -25,11 +25,11 @@ void main() {
 
   group('text placement', () {
     testWidgets('circular in a compact position: the text is centered inside the ring', (WidgetTester tester) async {
-      for (final FluentBarProgressPosition position in <FluentBarProgressPosition>[FluentBarProgressPosition.left, FluentBarProgressPosition.right, FluentBarProgressPosition.replaceIcon]) {
+      for (final FluentBarProgressPosition position in <FluentBarProgressPosition>[FluentBarProgressPosition.start, FluentBarProgressPosition.end, FluentBarProgressPosition.replaceIcon]) {
         await tester.pumpWidget(progress(const FluentBarProgressFraction(1, 5), FluentBarProgressTheme(style: FluentBarProgressStyle.circular, position: position, showText: true, size: 40)));
         await tester.pumpAndSettle();
 
-        final Rect ring = tester.getRect(find.byType(CircularProgressIndicator));
+        final Rect ring = tester.getRect(find.byType(FluentBarRingIndicator));
         final Rect label = tester.getRect(find.byType(FluentBarProgressLabel));
         expect(ring.size, const Size(40, 40), reason: position.name);
         expect(ring.contains(label.center), isTrue, reason: position.name);
@@ -44,13 +44,13 @@ void main() {
           progress(const FluentBarProgressValue(0.5), FluentBarProgressTheme(style: FluentBarProgressStyle.circular, position: FluentBarProgressPosition.bottom, showText: true, textAlign: align)),
         );
         await tester.pumpAndSettle();
-        return (tester.getRect(find.byType(CircularProgressIndicator)), tester.getRect(find.byType(FluentBarProgressLabel)));
+        return (tester.getRect(find.byType(FluentBarRingIndicator)), tester.getRect(find.byType(FluentBarProgressLabel)));
       }
 
-      final (Rect ringR, Rect labelR) = await rects(FluentBarProgressTextAlign.right);
+      final (Rect ringR, Rect labelR) = await rects(FluentBarProgressTextAlign.end);
       expect(labelR.left, greaterThan(ringR.right));
 
-      final (Rect ringL, Rect labelL) = await rects(FluentBarProgressTextAlign.left);
+      final (Rect ringL, Rect labelL) = await rects(FluentBarProgressTextAlign.start);
       expect(labelL.right, lessThan(ringL.left));
 
       final (Rect ringC, Rect labelC) = await rects(FluentBarProgressTextAlign.center);
@@ -61,14 +61,14 @@ void main() {
       Future<(Rect, Rect)> rects(FluentBarProgressTextAlign align) async {
         await tester.pumpWidget(progress(const FluentBarProgressValue(0.5), FluentBarProgressTheme(showText: true, textAlign: align)));
         await tester.pumpAndSettle();
-        return (tester.getRect(find.byType(LinearProgressIndicator)), tester.getRect(find.byType(FluentBarProgressLabel)));
+        return (tester.getRect(find.byType(FluentBarLineIndicator)), tester.getRect(find.byType(FluentBarProgressLabel)));
       }
 
-      final (Rect barL, Rect labelL) = await rects(FluentBarProgressTextAlign.left);
+      final (Rect barL, Rect labelL) = await rects(FluentBarProgressTextAlign.start);
       expect(labelL.top, greaterThan(barL.bottom));
       expect(labelL.left, closeTo(barL.left, 0.5));
 
-      final (Rect barR, Rect labelR) = await rects(FluentBarProgressTextAlign.right);
+      final (Rect barR, Rect labelR) = await rects(FluentBarProgressTextAlign.end);
       expect(labelR.right, closeTo(barR.right, 0.5));
 
       final (Rect barC, Rect labelC) = await rects(FluentBarProgressTextAlign.center);
@@ -79,7 +79,7 @@ void main() {
       const BoxDecoration track = BoxDecoration(color: Colors.black);
       await tester.pumpWidget(progress(const FluentBarProgressValue(0.5), const FluentBarProgressTheme(trackDecoration: track)));
 
-      final DecoratedBox box = tester.widget<DecoratedBox>(find.ancestor(of: find.byType(LinearProgressIndicator), matching: find.byType(DecoratedBox)).first);
+      final DecoratedBox box = tester.widget<DecoratedBox>(find.ancestor(of: find.byType(FluentBarLineIndicator), matching: find.byType(DecoratedBox)).first);
       expect(box.decoration, track);
     });
   });
@@ -138,7 +138,7 @@ void main() {
     }
 
     testWidgets('circular beside the content: the icon takes the place of the icon of the bar and has its size', (WidgetTester tester) async {
-      const FluentBarProgressTheme theme = FluentBarProgressTheme(style: FluentBarProgressStyle.circular, position: FluentBarProgressPosition.left, size: 44);
+      const FluentBarProgressTheme theme = FluentBarProgressTheme(style: FluentBarProgressStyle.circular, position: FluentBarProgressPosition.start, size: 44);
       expect(await successIconSize(tester, theme), 30);
     });
 
@@ -164,7 +164,7 @@ void main() {
             body: Center(
               child: GestureDetector(
                 onTap: () => barTaps++,
-                child: FluentBarAction<void>(
+                child: FluentBarActionButton<void>(
                   controller: entry.controller,
                   closeOnAction: false,
                   loaderColor: Colors.white,
@@ -185,7 +185,7 @@ void main() {
 
       entry.controller.setLoading(isLoading: true);
       await tester.pump();
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(FluentBarRingIndicator), findsOneWidget);
 
       await tester.tap(find.text('ACTION'), warnIfMissed: false);
       await tester.pump();
@@ -194,7 +194,7 @@ void main() {
 
       entry.controller.setLoading(isLoading: false);
       await tester.pumpAndSettle();
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(FluentBarRingIndicator), findsNothing);
 
       await tester.tap(find.text('ACTION'));
       await tester.pump();

@@ -76,6 +76,58 @@ void main() {
 
       expect(calls, 1);
     });
+
+    const FluentBarConfig animated = FluentBarConfig(defaultTransitionDuration: Duration(milliseconds: 300), defaultReverseTransitionDuration: Duration(milliseconds: 300));
+
+    Future<void> expectCleanNextApp(WidgetTester tester) async {
+      final List<FluentBarException> errors = <FluentBarException>[];
+      FluentBar.addErrorHandler((FluentBarException error, StackTrace stackTrace) => errors.add(error));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(app());
+      final FluentBarEntry<void> next = FluentBar.info<void>('next').persistent().show()!;
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(FluentBar.topActiveItem, same(next));
+      expect(find.text('next'), findsOneWidget);
+      expect(errors, isEmpty);
+    }
+
+    testWidgets('in the middle of an exit animation leaves nothing behind', (WidgetTester tester) async {
+      await tester.pumpWidget(app(config: animated));
+      final FluentBarEntry<void> bar = FluentBar.info<void>('leaving').persistent().show()!;
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      bar.close();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      FluentBarTester.reset();
+      await expectCleanNextApp(tester);
+    });
+
+    testWidgets('in the middle of a move to a busy region leaves nothing behind', (WidgetTester tester) async {
+      await tester.pumpWidget(app(config: animated));
+      final FluentBarEntry<void> moved = FluentBar.info<void>('moved').persistent().show()!;
+      FluentBar.info<void>('busy').persistent().atBottom().show();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      moved.controller.patchBehavior((FluentBarBehavior behavior) => behavior.copyWith(position: FluentBarPosition.bottom));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      FluentBarTester.reset();
+      await expectCleanNextApp(tester);
+    });
+
+    testWidgets('after an app with FluentBarObserver, the next app with a scope gets the bars', (WidgetTester tester) async {
+      await tester.pumpWidget(MaterialApp(navigatorObservers: <NavigatorObserver>[FluentBarObserver.instance], home: const Scaffold()));
+      FluentBar.info<void>('observed').persistent().show();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('observed'), findsOneWidget);
+
+      FluentBarTester.reset();
+      await expectCleanNextApp(tester);
+    });
   });
 
   group('isBar', () {

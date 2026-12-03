@@ -33,8 +33,8 @@ void main() {
       await harness.boot(tester);
 
       FluentBar.info<void>('top', id: 'top').persistent().atTop().show();
-      FluentBar.info<void>('left', id: 'left').persistent().at(FluentBarPosition.left).show();
-      FluentBar.info<void>('right', id: 'right').persistent().at(FluentBarPosition.right).show();
+      FluentBar.info<void>('left', id: 'left').persistent().at(FluentBarPosition.centerLeft).show();
+      FluentBar.info<void>('right', id: 'right').persistent().at(FluentBarPosition.centerRight).show();
       FluentBar.info<void>('center', id: 'center').persistent().atCenter().show();
       await harness.settle(tester);
 
@@ -50,8 +50,8 @@ void main() {
     testWidgets('each shared position waits for the bar on screen and takes its turn', (WidgetTester tester) async {
       await harness.boot(tester);
 
-      FluentBar.info<void>('left', id: 'left').withDuration(const Duration(seconds: 2)).at(FluentBarPosition.left).show();
-      FluentBar.info<void>('right', id: 'right').withDuration(const Duration(seconds: 2)).at(FluentBarPosition.right).show();
+      FluentBar.info<void>('left', id: 'left').withDuration(const Duration(seconds: 2)).at(FluentBarPosition.centerLeft).show();
+      FluentBar.info<void>('right', id: 'right').withDuration(const Duration(seconds: 2)).at(FluentBarPosition.centerRight).show();
       await harness.settle(tester);
       checkInvariants(tester, harness);
 

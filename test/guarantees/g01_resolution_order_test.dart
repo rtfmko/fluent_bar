@@ -1,3 +1,4 @@
+import 'package:fluent_bar/src/widgets/fluent_bar_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,7 +153,7 @@ List<_Row> _rows() => <_Row>[
     bar: (FluentBarItem<void> i, bool a) => a ? i.withTimeoutBar() : i.withoutTimeoutBar(),
     type: (FluentBarType t, bool a) => t.copyWith(showTimeoutBar: a),
     config: (FluentBarConfig c, bool a) => c.copyWith(defaultShowTimeoutBar: a),
-    observe: (WidgetTester tester, FluentHarness h, FluentBarEntry<void>? probe) async => _inBar(find.byType(LinearProgressIndicator)).evaluate().isNotEmpty,
+    observe: (WidgetTester tester, FluentHarness h, FluentBarEntry<void>? probe) async => _inBar(find.byType(FluentBarLineIndicator)).evaluate().isNotEmpty,
   ),
   _Row(
     'timeout bar position',
@@ -162,7 +163,7 @@ List<_Row> _rows() => <_Row>[
     bar: (FluentBarItem<void> i, bool a) => i.withTimeoutBar(position: a ? FluentBarTimeoutBarPosition.top : FluentBarTimeoutBarPosition.bottom),
     type: (FluentBarType t, bool a) => t.copyWith(timeoutBarPosition: a ? FluentBarTimeoutBarPosition.top : FluentBarTimeoutBarPosition.bottom),
     config: (FluentBarConfig c, bool a) => c.copyWith(defaultTimeoutBarPosition: a ? FluentBarTimeoutBarPosition.top : FluentBarTimeoutBarPosition.bottom),
-    observe: (WidgetTester tester, FluentHarness h, FluentBarEntry<void>? probe) async => tester.getRect(_inBar(find.byType(LinearProgressIndicator))).center.dy < _chrome(tester).center.dy,
+    observe: (WidgetTester tester, FluentHarness h, FluentBarEntry<void>? probe) async => tester.getRect(_inBar(find.byType(FluentBarLineIndicator))).center.dy < _chrome(tester).center.dy,
   ),
   _Row(
     'timeout bar direction',
@@ -175,7 +176,7 @@ List<_Row> _rows() => <_Row>[
     config: (FluentBarConfig c, bool a) => c.copyWith(defaultTimeoutBarDirection: a ? FluentBarTimeoutBarDirection.reverse : FluentBarTimeoutBarDirection.forward),
     observe: (WidgetTester tester, FluentHarness h, FluentBarEntry<void>? probe) async {
       await h.advance(tester, const Duration(seconds: 1));
-      final double value = tester.widget<LinearProgressIndicator>(_inBar(find.byType(LinearProgressIndicator))).value!;
+      final double value = tester.widget<FluentBarLineIndicator>(_inBar(find.byType(FluentBarLineIndicator))).value!;
       return (value * 4).round();
     },
   ),
@@ -185,7 +186,7 @@ List<_Row> _rows() => <_Row>[
     b: true,
     bar: (FluentBarItem<void> i, bool a) => a ? i.withoutIcon() : _appearance(i, (FluentBarAppearance<void> x) => x.copyWith(showIcon: true)),
     type: (FluentBarType t, bool a) => t.copyWith(showIcon: !a),
-    config: (FluentBarConfig c, bool a) => c.copyWith(defaultShowIcons: !a),
+    config: (FluentBarConfig c, bool a) => c.copyWith(defaultShowIcon: !a),
     observe: (WidgetTester tester, FluentHarness h, FluentBarEntry<void>? probe) async => _inBar(find.byType(Icon)).evaluate().isNotEmpty,
   ),
   _Row(
@@ -292,7 +293,7 @@ List<_Row> _rows() => <_Row>[
     baseItem: (FluentBarItem<void> i) => i.withProgress(const FluentBarProgressState.value(0.5)),
     bar: (FluentBarItem<void> i, bool a) => _appearance(i, (FluentBarAppearance<void> x) => x.copyWith(progressTheme: FluentBarProgressTheme(showText: a))),
     type: (FluentBarType t, bool a) => t.copyWith(progressTheme: FluentBarProgressTheme(showText: a)),
-    config: (FluentBarConfig c, bool a) => c.copyWith(progressTheme: FluentBarProgressTheme(showText: a)),
+    config: (FluentBarConfig c, bool a) => c.copyWith(defaultProgressTheme: FluentBarProgressTheme(showText: a)),
     observe: (WidgetTester tester, FluentHarness h, FluentBarEntry<void>? probe) async {
       await h.advance(tester, const Duration(seconds: 1));
       return _inBar(find.text('50%')).evaluate().isNotEmpty;
@@ -318,7 +319,7 @@ List<_Row> _rows() => <_Row>[
     b: false,
     bar: (FluentBarItem<void> i, bool a) => i.withInsets(top: a ? 100 : 30),
     type: (FluentBarType t, bool a) => t.copyWith(topInset: a ? 100 : 30),
-    config: (FluentBarConfig c, bool a) => c.copyWith(topInset: a ? 100 : 30),
+    config: (FluentBarConfig c, bool a) => c.copyWith(defaultTopInset: a ? 100 : 30),
     observe: (WidgetTester tester, FluentHarness h, FluentBarEntry<void>? probe) async => _chrome(tester).top >= 100,
   ),
   _Row(
@@ -328,7 +329,7 @@ List<_Row> _rows() => <_Row>[
     baseItem: (FluentBarItem<void> i) => i.atBottom(),
     bar: (FluentBarItem<void> i, bool a) => i.withInsets(bottom: a ? 100 : 30),
     type: (FluentBarType t, bool a) => t.copyWith(bottomInset: a ? 100 : 30),
-    config: (FluentBarConfig c, bool a) => c.copyWith(bottomInset: a ? 100 : 30),
+    config: (FluentBarConfig c, bool a) => c.copyWith(defaultBottomInset: a ? 100 : 30),
     observe: (WidgetTester tester, FluentHarness h, FluentBarEntry<void>? probe) async => _chrome(tester).bottom <= 380,
   ),
   _Row(

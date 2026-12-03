@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:fluent_bar/src/internal.dart';
-import 'package:flutter/material.dart';
 
 /// The standard content of a bar: icon, title, message, action, progress and countdown line, drawn with the resolved theme.
 class DefaultFluentBarWidget<T> extends StatelessWidget {
@@ -39,7 +38,7 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
     if (style == FluentBarThemeStyle.material) return FluentBarTheme.material;
     if (style == FluentBarThemeStyle.windows) return FluentBarTheme.windows;
 
-    final TargetPlatform platform = Theme.of(context).platform;
+    final TargetPlatform platform = FluentBarAppLook.platformOf(context);
     if (platform == TargetPlatform.iOS || platform == TargetPlatform.macOS) {
       return FluentBarTheme.cupertino;
     } else if (platform == TargetPlatform.windows) {
@@ -103,20 +102,20 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
         final Widget successIcon =
             progressTheme.successIcon ??
             Icon(
-              Icons.check_circle,
+              FluentBarIcons.check,
               color: progressTheme.successIconColor ?? theme.iconColor(context, config.resolveType(FluentBarType.success), themeMode: themeMode),
               size: effectiveSuccessIconSize,
             );
 
         taskProgressWidget = FluentBarColorFade(
-          color: entry.resolveIconColor(context, theme, themeMode, config) ?? Colors.white,
+          color: entry.resolveIconColor(context, theme, themeMode, config) ?? FluentBarColors.white,
           duration: restyle,
           builder: (BuildContext context, Color? color) => FluentBarTaskProgressWidget(
             progressNotifier: entry.internalController.progressStateNotifier,
             theme: progressTheme,
             textEffect: textEffect,
             afterSuccess: afterSuccess,
-            defaultColor: color ?? Colors.white,
+            defaultColor: color ?? FluentBarColors.white,
             successIcon: successIcon,
           ),
         );
@@ -181,7 +180,7 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
     final TextDirection textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr;
     final List<Widget> rowChildren = <Widget>[];
 
-    if (taskProgressWidget != null && progressTheme.position == FluentBarProgressPosition.left) {
+    if (taskProgressWidget != null && progressTheme.position == FluentBarProgressPosition.start) {
       rowChildren.addAll(<Widget>[Flexible(fit: FlexFit.loose, child: taskProgressWidget), SizedBox(width: spacing)]);
     }
 
@@ -235,12 +234,12 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
     final int textIndex = rowChildren.length;
     // The theme is user code: its values are read here, in the guarded build, and not in the layout builder below.
     final String? title = entry.currentItem.title;
-    final TextStyle titleStyle = theme.titleStyle(context, resolvedType, themeMode: themeMode);
+    final TextStyle titleStyle = entry.resolveTitleStyle(context, theme, themeMode, config);
     final double titleSpacing = theme.titleSpacing(context, resolvedType, themeMode: themeMode);
     final TextAlign? titleAlign = entry.resolveTitleTextAlign(context, theme, themeMode, config);
     final int titleLines = entry.resolveMaxTitleLines(context, theme, themeMode, config);
     final TextOverflow? titleOverflow = entry.resolveTitleOverflow(context, theme, themeMode, config);
-    final TextStyle messageStyle = theme.messageStyle(context, resolvedType, themeMode: themeMode);
+    final TextStyle messageStyle = entry.resolveMessageStyle(context, theme, themeMode, config);
     final TextAlign? messageAlign = entry.resolveMessageTextAlign(context, theme, themeMode, config);
     final int messageLines = entry.resolveMaxMessageLines(context, theme, themeMode, config);
     final TextOverflow? messageOverflow = entry.resolveMessageOverflow(context, theme, themeMode, config);
@@ -261,7 +260,8 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
     );
     rowChildren.add(const SizedBox.shrink());
 
-    if (taskProgressWidget != null && progressTheme.position == FluentBarProgressPosition.right) {
+    final bool hasEndProgress = taskProgressWidget != null && progressTheme.position == FluentBarProgressPosition.end;
+    if (hasEndProgress) {
       rowChildren.addAll(<Widget>[SizedBox(width: spacing), Flexible(fit: FlexFit.loose, child: taskProgressWidget)]);
     }
 
@@ -303,7 +303,7 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
     // the text instead of beside it.
     final double textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
     final double gap = spacing;
-    final double gapAboveAction = entry.currentItem.actions == null ? 0 : gap / 2;
+    final double gapAboveAction = entry.currentItem.action == null ? 0 : gap / 2;
     final double closeExtent = showCloseButton ? closeIconSize + closePadding.horizontal + gap / 2 : 0;
     // Only the three placements make sense here; stretch and baseline would break the bar.
     final CrossAxisAlignment closePlacement = closeAlignment == CrossAxisAlignment.start || closeAlignment == CrossAxisAlignment.end ? closeAlignment : CrossAxisAlignment.center;
@@ -322,10 +322,10 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
     Widget content = LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final bool stacked = constraints.maxWidth - closeExtent < _stackActionBelow * textScale;
-        final List<Widget> children = <Widget>[...rowChildren];
+        final List<Widget> children = rowChildren.sublist(textIndex);
         // Under the text the action starts where the text starts, and the icon and a centered
         // close button go to the top, next to the first line.
-        children[textIndex] = textColumn(
+        children[0] = textColumn(
           below: stacked
               ? Padding(
                   padding: EdgeInsets.only(top: gapAboveAction),
@@ -340,14 +340,39 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
                 )
               : null,
         );
-        if (!stacked) children.add(actionsSlot);
+        // Progress at the end shares the free room with the text.
+        final double reserved = hasEndProgress ? _minTextBesideAction * textScale * 2 + spacing : _minTextBesideAction * textScale;
+        final CrossAxisAlignment rowAlignment = stacked ? CrossAxisAlignment.start : CrossAxisAlignment.center;
 
         return Row(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: stacked && closePlacement == CrossAxisAlignment.center ? CrossAxisAlignment.start : closePlacement,
           children: <Widget>[
             Expanded(
-              child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: stacked ? CrossAxisAlignment.start : CrossAxisAlignment.center, children: children),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: rowAlignment,
+                children: <Widget>[
+                  ...rowChildren.take(textIndex),
+                  Expanded(
+                    // A long action beside the text leaves the text some room.
+                    child: LayoutBuilder(
+                      builder: (BuildContext context, BoxConstraints room) => Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: rowAlignment,
+                        children: <Widget>[
+                          ...children,
+                          if (!stacked)
+                            ConstrainedBox(
+                              constraints: BoxConstraints(maxWidth: math.max(0, room.maxWidth - reserved)),
+                              child: actionsSlot,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
             ?closeButton,
           ],
@@ -429,6 +454,9 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
   /// The width of the content row, at text scale 1, below which the action goes under the text.
   static const double _stackActionBelow = 150;
 
+  /// The width, at text scale 1, that an action beside the text leaves to the text.
+  static const double _minTextBesideAction = 48;
+
   /// "Which icon this is", to tell whether it changed. Widgets cannot be compared directly: an
   /// `Icon(Icons.star)` created again is another instance, and the bar would replay the switch
   /// animation on every update. So an icon is the same if the widget type and key match, and
@@ -451,11 +479,11 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
 
   Widget _buildActions(BuildContext context, FluentBarType type, FluentBarTheme theme, FluentBarThemeMode themeMode) {
     final FluentBarItem<T> item = entry.currentItem;
-    final FluentBarActions<T>? actions = item.actions;
+    final FluentBarAction<T>? action = item.action;
 
-    if (actions == null) return const SizedBox.shrink(key: ValueKey<String>('no_actions'));
+    if (action == null) return const SizedBox.shrink(key: ValueKey<String>('no_actions'));
 
-    if (actions.builder != null) {
+    if (action.builder != null) {
       return Padding(
         key: const ValueKey<String>('custom_actions'),
         padding: EdgeInsetsDirectional.only(start: theme.spacing(context, type, themeMode: themeMode)),
@@ -464,7 +492,7 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
           debugContext: 'action',
           fallback: (BuildContext context) => const SizedBox.shrink(),
           child: FluentBarErrorHandler.instance.executeSafe<Widget>(
-            overrideCall: () => actions.builder!(context, entry.controller, type, themeMode),
+            overrideCall: () => action.builder!(context, entry.controller, type, themeMode),
             fallbackCall: () => const SizedBox.shrink(key: ValueKey<String>('error_actions')),
             type: FluentBarErrorType.customButtonBuilder,
             debugContext: '_buildActions.builder',
@@ -474,13 +502,13 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
     }
 
     return Padding(
-      key: ValueKey<String>('default_actions_${actions.label}'),
+      key: ValueKey<String>('default_actions_${action.label}'),
       padding: EdgeInsetsDirectional.only(start: theme.spacing(context, type, themeMode: themeMode)),
       child: _buildDefaultActionButton(
         context,
         theme,
         type,
-        actions,
+        action,
         item.resolveActionLoaderColor(context, theme, type, themeMode),
         item.resolveActionLoadingWidget(context, theme, type, themeMode: themeMode),
         themeMode,
@@ -488,45 +516,37 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
     );
   }
 
-  Widget _buildDefaultActionButton(
-    BuildContext context,
-    FluentBarTheme theme,
-    FluentBarType type,
-    FluentBarActions<T> actions,
-    Color loaderColor,
-    Widget? loadingWidget,
-    FluentBarThemeMode themeMode,
-  ) {
+  Widget _buildDefaultActionButton(BuildContext context, FluentBarTheme theme, FluentBarType type, FluentBarAction<T> action, Color loaderColor, Widget? loadingWidget, FluentBarThemeMode themeMode) {
     final Duration restyle = entry.resolveDisableAnimations(config) ? Duration.zero : kFluentBarRestyleDuration;
 
-    final Widget? customChild = actions.child;
+    final Widget? customChild = action.child;
     final Widget innerChild =
         (customChild == null
             ? null
             : FluentBarUserWidgetGuard(type: FluentBarErrorType.customButtonBuilder, debugContext: 'action', fallback: (BuildContext context) => const SizedBox.shrink(), child: customChild)) ??
         _fadingText(
-          actions.label ?? '',
-          theme.actionStyle(context, type, themeMode: themeMode),
+          action.label ?? '',
+          entry.resolveActionStyle(context, theme, themeMode, config),
           restyle,
           textAlign: entry.resolveActionTextAlign(context, theme, themeMode, config),
-          maxLines: actions.resolveActionMaxLines(context, theme, type, themeMode: themeMode),
-          overflow: actions.resolveActionOverflow(context, theme, type, themeMode: themeMode),
+          maxLines: action.resolveActionMaxLines(context, theme, type, themeMode: themeMode),
+          overflow: action.resolveActionOverflow(context, theme, type, themeMode: themeMode),
           softWrap: true,
         );
 
     final Widget buttonContent = FluentBarDecorationFade(
       duration: restyle,
-      constraints: entry.resolveActionsConstraints(context, theme, themeMode, config),
+      constraints: entry.resolveActionConstraints(context, theme, themeMode, config),
       padding: theme.actionInternalPadding(context, type, themeMode: themeMode),
       decoration: theme.actionDecoration(context, type, themeMode: themeMode),
       child: innerChild,
     );
 
-    return FluentBarAction<T>(
+    return FluentBarActionButton<T>(
       controller: entry.controller,
-      onPressed: actions.onPressed,
-      closeOnAction: actions.closeOnAction,
-      throttleDuration: actions.throttleDuration,
+      onPressed: action.onPressed,
+      closeOnAction: action.closeOnAction,
+      throttleDuration: action.throttleDuration,
       loaderColor: loaderColor,
       loadingWidget: loadingWidget,
       child: buttonContent,

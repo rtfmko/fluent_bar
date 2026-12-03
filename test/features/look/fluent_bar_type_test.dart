@@ -47,6 +47,10 @@ void main() {
         expect(type.useSafeArea, isNull);
         expect(type.backgroundColor, isNull);
         expect(type.timeoutBarColor, isNull);
+        expect(type.iconColor, isNull);
+        expect(type.titleStyle, isNull);
+        expect(type.messageStyle, isNull);
+        expect(type.actionStyle, isNull);
         expect(type.transitionDuration, isNull);
         expect(type.reverseTransitionDuration, isNull);
         expect(type.position, isNull);
@@ -101,19 +105,104 @@ void main() {
       expect(FluentBarType.error.duration, const Duration(seconds: 6), reason: 'the base type is not modified');
     });
 
-    test('builders of the base type survive a copy that does not touch them', () {
+    test('every setting of the base type survives a copy that does not touch it', () {
       Widget position(BuildContext context, Widget child) => child;
       Widget transition(BuildContext context, Animation<double> animation, Widget child) => child;
       Widget builder(BuildContext context, FluentBarEntry<dynamic> entry) => const SizedBox();
       Widget effect(BuildContext context, AnimationController controller, Widget child) => child;
+      void haptic() {}
+      void completedHaptic() {}
+      const Widget icon = SizedBox(width: 1);
+      const Widget closeIcon = SizedBox(width: 2);
+      const FluentBarProgressTheme progressTheme = FluentBarProgressTheme(style: FluentBarProgressStyle.circular);
 
-      final FluentBarType base = FluentBarType.info.copyWith(positionBuilder: position, transitionBuilder: transition, builder: builder, customEffectBuilder: effect);
+      final FluentBarType base = FluentBarType.info.copyWith(
+        isSwipeEnabled: false,
+        isPersistent: true,
+        disableAnimations: true,
+        dismissOnTap: false,
+        pauseOnTouch: false,
+        semantics: FluentBarSemantics.quiet,
+        topInset: 11,
+        bottomInset: 12,
+        showIcon: false,
+        showTimeoutBar: true,
+        showCloseButton: true,
+        closeIcon: closeIcon,
+        useSafeArea: false,
+        themeMode: FluentBarThemeMode.dark,
+        backgroundColor: const Color(0xFF123456),
+        timeoutBarColor: const Color(0xFF654321),
+        iconColor: const Color(0xFF111111),
+        titleStyle: const TextStyle(fontSize: 21),
+        messageStyle: const TextStyle(fontSize: 22),
+        actionStyle: const TextStyle(fontSize: 23),
+        transitionDuration: const Duration(milliseconds: 111),
+        reverseTransitionDuration: const Duration(milliseconds: 222),
+        position: FluentBarPosition.bottom,
+        dismissDirection: DismissDirection.vertical,
+        haptic: FluentBarHapticType.heavy,
+        progressCompletedHaptic: FluentBarHapticType.light,
+        priority: FluentBarPriority.high,
+        entranceAnimation: FluentBarEntranceAnimation.fade,
+        timeoutBarDirection: FluentBarTimeoutBarDirection.reverse,
+        timeoutBarPosition: FluentBarTimeoutBarPosition.top,
+        icon: icon,
+        progressTheme: progressTheme,
+        duplicatePolicy: FluentBarDuplicatePolicy.ignore,
+        relocationStrategy: FluentBarRelocationStrategy.forceReplace,
+        timeoutUpdateInterval: FluentBarUpdateRate.fps60,
+        positionBuilder: position,
+        transitionBuilder: transition,
+        builder: builder,
+        customEffectBuilder: effect,
+        customHaptic: haptic,
+        customProgressCompletedHaptic: completedHaptic,
+      );
       final FluentBarType copy = base.copyWith(duration: const Duration(seconds: 1));
 
+      expect(copy.isSwipeEnabled, isFalse);
+      expect(copy.isPersistent, isTrue);
+      expect(copy.disableAnimations, isTrue);
+      expect(copy.dismissOnTap, isFalse);
+      expect(copy.pauseOnTouch, isFalse);
+      expect(copy.semantics, FluentBarSemantics.quiet);
+      expect(copy.topInset, 11);
+      expect(copy.bottomInset, 12);
+      expect(copy.showIcon, isFalse);
+      expect(copy.showTimeoutBar, isTrue);
+      expect(copy.showCloseButton, isTrue);
+      expect(copy.closeIcon, closeIcon);
+      expect(copy.useSafeArea, isFalse);
+      expect(copy.themeMode, FluentBarThemeMode.dark);
+      expect(copy.backgroundColor, const Color(0xFF123456));
+      expect(copy.timeoutBarColor, const Color(0xFF654321));
+      expect(copy.iconColor, const Color(0xFF111111));
+      expect(copy.titleStyle, const TextStyle(fontSize: 21));
+      expect(copy.messageStyle, const TextStyle(fontSize: 22));
+      expect(copy.actionStyle, const TextStyle(fontSize: 23));
+      expect(copy.transitionDuration, const Duration(milliseconds: 111));
+      expect(copy.reverseTransitionDuration, const Duration(milliseconds: 222));
+      expect(copy.position, FluentBarPosition.bottom);
+      expect(copy.dismissDirection, DismissDirection.vertical);
+      expect(copy.haptic, FluentBarHapticType.heavy);
+      expect(copy.progressCompletedHaptic, FluentBarHapticType.light);
+      expect(copy.priority, FluentBarPriority.high);
+      expect(copy.entranceAnimation, FluentBarEntranceAnimation.fade);
+      expect(copy.timeoutBarDirection, FluentBarTimeoutBarDirection.reverse);
+      expect(copy.timeoutBarPosition, FluentBarTimeoutBarPosition.top);
+      expect(copy.icon, icon);
+      expect(copy.progressTheme, progressTheme);
+      expect(copy.duplicatePolicy, FluentBarDuplicatePolicy.ignore);
+      expect(copy.relocationStrategy, FluentBarRelocationStrategy.forceReplace);
+      expect(copy.timeoutUpdateInterval, FluentBarUpdateRate.fps60);
       expect(copy.positionBuilder, position);
       expect(copy.transitionBuilder, transition);
       expect(copy.builder, builder);
       expect(copy.customEffectBuilder, effect);
+      expect(copy.customHaptic, haptic);
+      expect(copy.customProgressCompletedHaptic, completedHaptic);
+      expect(copy.duration, const Duration(seconds: 1));
     });
 
     test('queue-related settings can be overridden', () {

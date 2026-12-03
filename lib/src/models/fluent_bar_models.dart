@@ -1,4 +1,5 @@
 export 'fluent_bar_analytics_payload.dart';
+export 'fluent_bar_app_theme.dart';
 export 'fluent_bar_config.dart';
 export 'fluent_bar_entry.dart';
 export 'fluent_bar_enums.dart';

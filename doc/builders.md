@@ -1,6 +1,6 @@
 # Builders
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/README.md)
 
 ## Builders: replace any part
 
@@ -14,9 +14,9 @@ config (see [Overriding settings](settings.md#overriding-settings)).
 | Where the bar sits | `FluentBarBehavior(positionBuilder: (context, child) => …)` | `positionBuilder` | `defaultPositionBuilder` |
 | How it enters and leaves | `FluentBarAppearance(transitionBuilder: (context, animation, child) => …)` | `transitionBuilder` | `defaultTransitionBuilder` |
 | An attention effect | `FluentBarAppearance(customEffectBuilder: …)` + `entry.customEffect()` | `customEffectBuilder` | - |
-| The progress indicator | `FluentBarProgressTheme(progressBuilder: (context, notifier) => …)` | `progressTheme` | `progressTheme` |
-| The progress text | `FluentBarProgressTheme(labelBuilder: (state) => …)` | `progressTheme` | `progressTheme` |
-| The action button | `FluentBarActions(builder: (context, controller, type, mode) => …)` | - | - |
+| The progress indicator | `FluentBarProgressTheme(progressBuilder: (context, notifier) => …)` | `progressTheme` | `defaultProgressTheme` |
+| The progress text | `FluentBarProgressTheme(labelBuilder: (state) => …)` | `progressTheme` | `defaultProgressTheme` |
+| The action button | `FluentBarAction(builder: (context, controller, type, mode) => …)` | - | - |
 | The icon | `.withIcon()` | `icon` | theme `defaultIcon` |
 | The close icon | `.withCloseButton(icon: …)` | `closeIcon` | theme `closeIcon` |
 | Container, countdown line | `.withTheme()` with the theme hooks `wrapContainer`, `wrapInteractiveContainer`, `buildTimeoutBar` | theme only | `defaultTheme` |
@@ -60,5 +60,5 @@ screen reader reads for the button.
 A builder that throws does not break the bar: the error is reported and the default part is drawn.
 
 > **Demo:** [Builders → Content builder](https://rtfmko.github.io/fluent_bar/#/builders/content-builder) (`builders/content-builder`) · [Builders → Standard parts in your own layout](https://rtfmko.github.io/fluent_bar/#/builders/standard-parts) (`builders/standard-parts`) · [Builders → Position builder](https://rtfmko.github.io/fluent_bar/#/builders/position-builder) (`builders/position-builder`) · [Builders → Transition & effect builders](https://rtfmko.github.io/fluent_bar/#/builders/transition-effect) (`builders/transition-effect`) · [Builders → Progress & label builders](https://rtfmko.github.io/fluent_bar/#/builders/progress-label) (`builders/progress-label`) · [Builders → Action builder](https://rtfmko.github.io/fluent_bar/#/builders/action-builder) (`builders/action-builder`) · [Builders → Theme hooks](https://rtfmko.github.io/fluent_bar/#/builders/theme-hooks) (`builders/theme-hooks`)<br>
-> **API:** [`FluentBarAppearance`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarAppearance-class.html) · [`FluentBarBehavior`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarBehavior-class.html) · [`FluentBarActions`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarActions-class.html) · [`FluentBarProgressTheme`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarProgressTheme-class.html) · [`FluentBarTaskProgressWidget`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarTaskProgressWidget-class.html)
+> **API:** [`FluentBarAppearance`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarAppearance-class.html) · [`FluentBarBehavior`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarBehavior-class.html) · [`FluentBarAction`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarAction-class.html) · [`FluentBarProgressTheme`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarProgressTheme-class.html) · [`FluentBarTaskProgressWidget`](https://pub.dev/documentation/fluent_bar/latest/fluent_bar/FluentBarTaskProgressWidget-class.html)
 

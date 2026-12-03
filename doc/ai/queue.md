@@ -1,6 +1,6 @@
 # Queue, priority, duplicates
 
-Version: 1.1.0. Read this for several bars at once: the queue, priorities, forced bars, duplicates, tags.
+Version: 1.2.0. Read this for several bars at once: the queue, priorities, forced bars, duplicates, tags.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Queue, priority, duplicates
@@ -9,7 +9,7 @@ The rules in `AI_GUIDE.md` apply here too.
 FluentBar.error<void>('Connection lost').withPriority(FluentBarPriority.critical).show();
 FluentBar.error<void>('Session expired').forced().show();              // replaces the bar on screen
 FluentBar.forceQueued(id: 'sync');
-FluentBar.setPriority(id: 'sync', newPriority: FluentBarPriority.high);
+FluentBar.setPriority(id: 'sync', priority: FluentBarPriority.high);
 ```
 
 **Regions.** Two regions, each shows one bar at a time and has its own queue: top (positions `top`, `left`, `right`, `center`) and bottom (`bottom`). A top bar and a bottom bar
@@ -17,7 +17,7 @@ can be visible together; two bars of one region never are. `enableMultiRegion: f
 and one visible bar for the whole screen. The region follows `position` (bar, type, config), not
 `positionBuilder`, which only moves where the bar is drawn.
 
-**Order of waiting bars** (`defaultQueueStrategy`):
+**Order of waiting bars** (`queueStrategy`):
 
 - `FluentBarSmartQueueStrategy` (default): forced bars first, then by priority (`critical` > `high` >
   `normal` > `low`), then in the order of requests.
@@ -88,7 +88,7 @@ class NewestFirstStrategy extends FluentBarQueueStrategy {
     required List<FluentBarEntry<dynamic>> queue,
     required FluentBarEntry<dynamic> incoming,
     required FluentBarConfig config,
-  }) => FluentBarQueueOperationResult(queue: [incoming, ...queue].take(config.maxQueueLength).toList(), shouldForce: incoming.isForce);
+  }) => FluentBarQueueOperationResult(queue: [incoming, ...queue].take(config.maxQueueLength).toList(), shouldForce: incoming.isForced);
 
   @override
   (FluentBarEntry<dynamic>?, List<FluentBarEntry<dynamic>>) onDequeue({
@@ -97,7 +97,7 @@ class NewestFirstStrategy extends FluentBarQueueStrategy {
   }) => queue.isEmpty ? (null, queue) : (queue.first, queue.sublist(1));
 }
 
-FluentBar.patchConfig((c) => c.copyWith(defaultQueueStrategy: const NewestFirstStrategy()));
+FluentBar.patchConfig((c) => c.copyWith(queueStrategy: const NewestFirstStrategy()));
 ```
 
 To compare priorities in a strategy use `entry.item.behavior.priority?.weight` (`low` < `normal` <

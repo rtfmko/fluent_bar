@@ -118,7 +118,7 @@ void main() {
       await cleanup(tester);
     });
 
-    testWidgets('on dismissAndClear', (WidgetTester tester) async {
+    testWidgets('on closeAll without animation', (WidgetTester tester) async {
       await boot(tester);
       bar('t0').show();
       bar('t1').show();
@@ -126,7 +126,7 @@ void main() {
       bar('b1').atBottom().show();
       await settle(tester);
 
-      FluentBar.dismissAndClear();
+      unawaited(FluentBar.closeAll(skipAnimation: true));
       await settle(tester);
 
       for (final String id in <String>['t0', 't1', 'b0', 'b1']) {

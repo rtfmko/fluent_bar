@@ -62,7 +62,7 @@ void main() {
       await settle(tester);
       expect(closeButton, findsNothing);
 
-      FluentBar.dismissAndClear();
+      unawaited(FluentBar.closeAll(skipAnimation: true));
       await settle(tester);
       FluentBar.info<void>('With a button').persistent().withCloseButton().show();
       await settle(tester);
@@ -113,7 +113,7 @@ void main() {
         await settle(tester);
         expect(closeButton, findsNothing);
 
-        FluentBar.dismissAndClear();
+        unawaited(FluentBar.closeAll(skipAnimation: true));
         await settle(tester);
         preset.value().withCloseButton().show();
         await settle(tester);

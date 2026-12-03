@@ -1,5 +1,4 @@
 import 'package:fluent_bar/src/internal.dart';
-import 'package:flutter/material.dart';
 
 /// A button that closes a bar with [FluentBarDismissReason.closeButton].
 ///
@@ -44,7 +43,7 @@ class FluentBarCloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String label = semanticLabel ?? Localizations.of<MaterialLocalizations>(context, MaterialLocalizations)?.closeButtonLabel ?? 'Close';
+    final String label = semanticLabel ?? FluentBarInheritedAppTheme.of(context).closeButtonLabel ?? closeLabelOf(context);
 
     return Semantics(
       container: true,
@@ -59,7 +58,7 @@ class FluentBarCloseButton extends StatelessWidget {
             padding: padding,
             child: IconTheme.merge(
               data: IconThemeData(size: size, color: color),
-              child: ExcludeSemantics(child: icon ?? const Icon(Icons.close_rounded)),
+              child: ExcludeSemantics(child: icon ?? const Icon(FluentBarIcons.close)),
             ),
           ),
         ),

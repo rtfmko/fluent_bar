@@ -196,6 +196,14 @@ void checkInvariants(WidgetTester tester, FluentHarness harness, {bool uniqueIds
     }
   }
 
+  for (final (String name, int length, int notified) in <(String, int, int)>[
+    ('top', FluentBar.topQueue.length, FluentBar.topQueueLengthNotifier.value),
+    ('bottom', FluentBar.bottomQueue.length, FluentBar.bottomQueueLengthNotifier.value),
+    ('all', FluentBar.allQueue.length, FluentBar.allQueueLengthNotifier.value),
+  ]) {
+    if (length != notified) problems.add('G8: the $name queue holds $length bars, its length notifier says $notified');
+  }
+
   final List<FluentBarEntry<dynamic>> alive = <FluentBarEntry<dynamic>>[
     ...?(FluentBar.topActiveItem == null ? null : <FluentBarEntry<dynamic>>[FluentBar.topActiveItem!]),
     ...?(FluentBar.bottomActiveItem == null ? null : <FluentBarEntry<dynamic>>[FluentBar.bottomActiveItem!]),

@@ -22,7 +22,7 @@ class FluentBarOptions<T> {
   final FluentBarBehavior? behavior;
 
   /// The action button.
-  final FluentBarActions<T>? actions;
+  final FluentBarAction<T>? action;
 
   /// Theme, colors, icon, animations and other look.
   final FluentBarAppearance<T>? appearance;
@@ -34,5 +34,18 @@ class FluentBarOptions<T> {
   final FluentBarProgressState? progressState;
 
   /// Creates a set of options; everything left out comes from the type and the config.
-  const FluentBarOptions({this.meta, this.tags, this.behavior, this.actions, this.appearance, this.callbacks, this.progressState});
+  const FluentBarOptions({
+    this.meta,
+    this.tags,
+    this.behavior,
+    FluentBarAction<T>? action,
+    @Deprecated('Use action instead') FluentBarAction<T>? actions,
+    this.appearance,
+    this.callbacks,
+    this.progressState,
+  }) : action = action ?? actions;
+
+  /// Deprecated: use [action].
+  @Deprecated('Use action instead')
+  FluentBarAction<T>? get actions => action;
 }

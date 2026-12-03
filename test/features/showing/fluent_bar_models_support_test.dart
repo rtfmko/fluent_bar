@@ -3,26 +3,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('FluentBarActions Tests', () {
+  group('FluentBarAction Tests', () {
     test('should initialize with correct default values', () {
-      const FluentBarActions<void> actions = FluentBarActions<void>(label: 'Click');
+      const FluentBarAction<void> actions = FluentBarAction<void>(label: 'Click');
 
       expect(actions.label, 'Click');
       expect(actions.closeOnAction, isTrue);
-      expect(actions.maxActionLines, isNull);
-      expect(actions.actionOverflow, isNull);
+      expect(actions.maxLines, isNull);
+      expect(actions.overflow, isNull);
       expect(actions.throttleDuration, const Duration(milliseconds: 400));
-      expect(actions.actionLoaderColor, isNull);
-      expect(actions.actionLoadingWidget, isNull);
+      expect(actions.loaderColor, isNull);
+      expect(actions.loadingWidget, isNull);
       expect(actions.child, isNull);
       expect(actions.onPressed, isNull);
       expect(actions.builder, isNull);
     });
 
     test('should support copyWith for empty, partial and full updates', () {
-      const FluentBarActions<void> actions = FluentBarActions<void>(label: 'Old');
+      const FluentBarAction<void> actions = FluentBarAction<void>(label: 'Old');
 
-      final FluentBarActions<void> copiedEmpty = actions.copyWith();
+      final FluentBarAction<void> copiedEmpty = actions.copyWith();
       expect(copiedEmpty, equals(actions));
 
       Future<void> dummyPressed(FluentBarController<void> controller, void payload) async {}
@@ -30,8 +30,8 @@ void main() {
       const SizedBox widgetChild = SizedBox();
       const SizedBox loadingWidget = SizedBox(width: 1);
 
-      expect(actions.copyWith(actionLoaderColor: Colors.red).actionLoaderColor, Colors.red);
-      expect(actions.copyWith(actionLoadingWidget: loadingWidget).actionLoadingWidget, loadingWidget);
+      expect(actions.copyWith(loaderColor: Colors.red).loaderColor, Colors.red);
+      expect(actions.copyWith(loadingWidget: loadingWidget).loadingWidget, loadingWidget);
       expect(actions.copyWith(throttleDuration: Duration.zero).throttleDuration, Duration.zero);
 
       expect(actions.copyWith(label: 'New').label, 'New');
@@ -39,17 +39,17 @@ void main() {
       expect(actions.copyWith(closeOnAction: false).closeOnAction, isFalse);
       expect(actions.copyWith(onPressed: dummyPressed).onPressed, dummyPressed);
       expect(actions.copyWith(builder: dummyBuilder).builder, dummyBuilder);
-      expect(actions.copyWith(maxActionLines: 3).maxActionLines, 3);
-      expect(actions.copyWith(actionOverflow: TextOverflow.clip).actionOverflow, TextOverflow.clip);
+      expect(actions.copyWith(maxLines: 3).maxLines, 3);
+      expect(actions.copyWith(overflow: TextOverflow.clip).overflow, TextOverflow.clip);
 
-      final FluentBarActions<void> modified = actions.copyWith(
+      final FluentBarAction<void> modified = actions.copyWith(
         label: 'New',
         child: widgetChild,
         closeOnAction: false,
         onPressed: dummyPressed,
         builder: dummyBuilder,
-        actionOverflow: TextOverflow.clip,
-        maxActionLines: 2,
+        overflow: TextOverflow.clip,
+        maxLines: 2,
       );
 
       expect(modified.label, 'New');
@@ -57,16 +57,16 @@ void main() {
       expect(modified.closeOnAction, isFalse);
       expect(modified.onPressed, dummyPressed);
       expect(modified.builder, dummyBuilder);
-      expect(modified.actionOverflow, TextOverflow.clip);
-      expect(modified.maxActionLines, 2);
+      expect(modified.overflow, TextOverflow.clip);
+      expect(modified.maxLines, 2);
     });
 
     test('should correctly implement equality and hashCode contract', () {
-      const FluentBarActions<void> actions1 = FluentBarActions<void>(label: 'Action', closeOnAction: true, maxActionLines: 1);
+      const FluentBarAction<void> actions1 = FluentBarAction<void>(label: 'Action', closeOnAction: true, maxLines: 1);
 
-      const FluentBarActions<void> actions2 = FluentBarActions<void>(label: 'Action', closeOnAction: true, maxActionLines: 1);
+      const FluentBarAction<void> actions2 = FluentBarAction<void>(label: 'Action', closeOnAction: true, maxLines: 1);
 
-      const FluentBarActions<void> actionsDifferent = FluentBarActions<void>(label: 'Different', closeOnAction: false);
+      const FluentBarAction<void> actionsDifferent = FluentBarAction<void>(label: 'Different', closeOnAction: false);
 
       expect(actions1, equals(actions2));
       expect(actions1.hashCode, equals(actions2.hashCode));
@@ -184,7 +184,7 @@ void main() {
     test('should initialize with correct default values', () {
       const FluentBarBehavior behavior = FluentBarBehavior();
 
-      expect(behavior.isForce, isFalse);
+      expect(behavior.isForced, isNull);
       expect(behavior.isSwipeEnabled, isNull);
       expect(behavior.useSafeArea, isNull);
       expect(behavior.priority, isNull);
@@ -201,7 +201,7 @@ void main() {
       final FluentBarBehavior copiedEmpty = behavior.copyWith();
       expect(copiedEmpty, equals(behavior));
 
-      expect(behavior.copyWith(isForce: true).isForce, isTrue);
+      expect(behavior.copyWith(isForced: true).isForced, isTrue);
       expect(behavior.copyWith(isSwipeEnabled: false).isSwipeEnabled, isFalse);
       expect(behavior.copyWith(useSafeArea: true).useSafeArea, isTrue);
       expect(behavior.copyWith(priority: FluentBarPriority.high).priority, FluentBarPriority.high);
@@ -212,7 +212,7 @@ void main() {
       expect(behavior.copyWith(haptic: FluentBarHapticType.heavy).haptic, FluentBarHapticType.heavy);
 
       final FluentBarBehavior modified = behavior.copyWith(
-        isForce: true,
+        isForced: true,
         isSwipeEnabled: false,
         useSafeArea: false,
         priority: FluentBarPriority.high,
@@ -223,7 +223,7 @@ void main() {
         haptic: FluentBarHapticType.medium,
       );
 
-      expect(modified.isForce, isTrue);
+      expect(modified.isForced, isTrue);
       expect(modified.isSwipeEnabled, isFalse);
       expect(modified.useSafeArea, isFalse);
       expect(modified.priority, FluentBarPriority.high);
@@ -237,7 +237,7 @@ void main() {
     test('should correctly implement equality and hashCode contract', () {
       const FluentBarBehavior behavior1 = FluentBarBehavior(
         priority: FluentBarPriority.high,
-        isForce: true,
+        isForced: true,
         position: FluentBarPosition.bottom,
         isSwipeEnabled: false,
         useSafeArea: true,
@@ -246,7 +246,7 @@ void main() {
 
       const FluentBarBehavior behavior2 = FluentBarBehavior(
         priority: FluentBarPriority.high,
-        isForce: true,
+        isForced: true,
         position: FluentBarPosition.bottom,
         isSwipeEnabled: false,
         useSafeArea: true,
@@ -272,8 +272,8 @@ void main() {
     test('should initialize with correct default values', () {
       const FluentBarCallbacks<String> callbacks = FluentBarCallbacks<String>();
 
-      expect(callbacks.haptic, isNull);
-      expect(callbacks.progressCompletedHaptic, isNull);
+      expect(callbacks.customHaptic, isNull);
+      expect(callbacks.customProgressCompletedHaptic, isNull);
       expect(callbacks.onShow, isNull);
       expect(callbacks.onTap, isNull);
       expect(callbacks.onDismiss, isNull);
@@ -285,8 +285,8 @@ void main() {
       const FluentBarCallbacks<String> callbacks = FluentBarCallbacks<String>();
 
       final FluentBarCallbacks<String> copiedEmpty = callbacks.copyWith();
-      expect(copiedEmpty.haptic, isNull);
-      expect(copiedEmpty.progressCompletedHaptic, isNull);
+      expect(copiedEmpty.customHaptic, isNull);
+      expect(copiedEmpty.customProgressCompletedHaptic, isNull);
       expect(copiedEmpty.onShow, isNull);
       expect(copiedEmpty.onTap, isNull);
       expect(copiedEmpty.onDismiss, isNull);
@@ -301,8 +301,8 @@ void main() {
       void dummyProgressCompleted(FluentBarItem<String> item) {}
       void dummyProgressCanceled(FluentBarItem<String> item) {}
 
-      expect(callbacks.copyWith(haptic: dummyHaptic).haptic, dummyHaptic);
-      expect(callbacks.copyWith(progressCompletedHaptic: dummyProgressHaptic).progressCompletedHaptic, dummyProgressHaptic);
+      expect(callbacks.copyWith(customHaptic: dummyHaptic).customHaptic, dummyHaptic);
+      expect(callbacks.copyWith(customProgressCompletedHaptic: dummyProgressHaptic).customProgressCompletedHaptic, dummyProgressHaptic);
       expect(callbacks.copyWith(onShow: dummyShow).onShow, dummyShow);
       expect(callbacks.copyWith(onTap: dummyTap).onTap, dummyTap);
       expect(callbacks.copyWith(onDismiss: dummyDismiss).onDismiss, dummyDismiss);
@@ -310,8 +310,8 @@ void main() {
       expect(callbacks.copyWith(onProgressCanceled: dummyProgressCanceled).onProgressCanceled, dummyProgressCanceled);
 
       final FluentBarCallbacks<String> modified = callbacks.copyWith(
-        haptic: dummyHaptic,
-        progressCompletedHaptic: dummyProgressHaptic,
+        customHaptic: dummyHaptic,
+        customProgressCompletedHaptic: dummyProgressHaptic,
         onShow: dummyShow,
         onTap: dummyTap,
         onDismiss: dummyDismiss,
@@ -319,8 +319,8 @@ void main() {
         onProgressCanceled: dummyProgressCanceled,
       );
 
-      expect(modified.haptic, dummyHaptic);
-      expect(modified.progressCompletedHaptic, dummyProgressHaptic);
+      expect(modified.customHaptic, dummyHaptic);
+      expect(modified.customProgressCompletedHaptic, dummyProgressHaptic);
       expect(modified.onShow, dummyShow);
       expect(modified.onTap, dummyTap);
       expect(modified.onDismiss, dummyDismiss);

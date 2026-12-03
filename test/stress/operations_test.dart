@@ -30,7 +30,7 @@ int _mixedOperations(int count, int perRegion, Random random) {
         case 0:
           FluentBar.forceQueued(id: id);
         case 1:
-          FluentBar.setPriority(id: id, newPriority: FluentBarPriority.values[random.nextInt(FluentBarPriority.values.length)]);
+          FluentBar.setPriority(id: id, priority: FluentBarPriority.values[random.nextInt(FluentBarPriority.values.length)]);
         default:
           FluentBar.force<void>(FluentBar.warning<void>('forced $i', id: 'f-${i % 7}').persistent().atBottom().forced());
       }

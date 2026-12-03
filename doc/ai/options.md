@@ -1,18 +1,18 @@
 # Per-bar options and enum values
 
-Version: 1.1.0. Read this to look up a parameter of a bar, a field of a model or the values of an enum.
+Version: 1.2.0. Read this to look up a parameter of a bar, a field of a model or the values of an enum.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Per-bar options and enum values
 
 Use these exact names; do not invent others.
 
-- `FluentBarBehavior`: `position`, `priority`, `isForce`, `duplicatePolicy`, `relocationStrategy`,
+- `FluentBarBehavior`: `position`, `priority`, `isForced`, `duplicatePolicy`, `relocationStrategy`,
   `isSwipeEnabled`, `dismissOnTap`, `pauseOnTouch`, `semantics`, `dismissDirection`, `useSafeArea`,
   `topInset`, `bottomInset`, `haptic`, `progressCompletedHaptic`, `timeoutUpdateInterval`, `positionBuilder`.
 - `FluentBarAppearance<T>`: `theme`, `themeMode`, `backgroundColor`, `decoration`, `padding`, `margin`,
-  `constraints`, `actionsConstraints`, `icon`, `iconColor`, `iconSize`, `showIcon`, `showCloseButton`, `closeIcon`, `showTimeoutBar`,
-  `timeoutBarPosition`, `timeoutBarDirection`, `entranceAnimation`, `transitionDuration`,
+  `constraints`, `actionConstraints`, `icon`, `iconColor`, `iconSize`, `titleStyle`, `messageStyle`, `actionStyle`, `showIcon`, `showCloseButton`, `closeIcon`, `showTimeoutBar`,
+  `timeoutBarPosition`, `timeoutBarDirection`, `timeoutBarColor`, `entranceAnimation`, `transitionDuration`,
   `reverseTransitionDuration`, `disableAnimations`, `maxTitleLines`, `maxMessageLines`,
   `titleOverflow`, `messageOverflow`, `titleTextAlign`, `messageTextAlign`, `actionTextAlign`,
   `progressTheme`, `builder`, `transitionBuilder`, `customEffectBuilder`.
@@ -23,10 +23,10 @@ Use these exact names; do not invent others.
 
 Everything else that is public, so nothing has to be guessed:
 
-- `FluentBar`, besides showing: `showItem(item)` / `force(item)` for a ready `FluentBarItem`.
-  Every call that shows or closes a bar takes `overlayState:`, the overlay to use instead of the one
+- `FluentBar`, besides showing: `item.show()` / `force(item)` for a ready `FluentBarItem`.
+  Every call that shows a bar takes `overlayState:`, the overlay to use instead of the one
   the library finds (the scope, then the navigator). `initialize` takes `navigatorKey:`.
-  `FluentBarOptions<T>` fields: `meta`, `tags`, `behavior`, `actions`, `appearance`, `callbacks`,
+  `FluentBarOptions<T>` fields: `meta`, `tags`, `behavior`, `action`, `appearance`, `callbacks`,
   `progressState`; `FluentBar.show` and the `show…` calls take `isPersistent` and `options`.
   Also `currentConfig`; `measuredTopInset` / `measuredBottomInset` (heights reported by the inset
   widgets); `allQueueLength`, `topQueueLength`, `bottomQueueLength`; `removeErrorHandler`.
@@ -44,10 +44,10 @@ Everything else that is public, so nothing has to be guessed:
   `isBar({id, tag, message})`.
 - Entry shortcuts: `updateValue(0…1)`, `updateFraction(current, total)`,
   `updateBytes(received, total)`, `updateProgress(state)`,
-  `completeProgress`, `failProgress`, `cancelProgress`, `isForce`, `force()`.
+  `completeProgress`, `failProgress`, `cancelProgress`, `isForced`, `force()`.
 - `FluentBarItem`: `id`, `uuid` (always set, unique per draft), `type`, `title`, `message`,
   `duration`, `isPersistent`, `payload`, `meta`, `preset`, `tags`, `progressState`, `behavior`,
-  `appearance`, `actions`, `callbacks`.
+  `appearance`, `action`, `callbacks`.
 - `FluentBarProgressState` subclasses: `FluentBarProgressValue` (`value`),
   `FluentBarProgressFraction` (`current`, `total`), `FluentBarProgressBytes` (`received`, `total`,
   `label`, `hasTotal`, `text`, static `formatBytes(bytes)`), `FluentBarProgressIndeterminate`; all have
@@ -63,7 +63,7 @@ Everything else that is public, so nothing has to be guessed:
   `isSwipeEnabled`, `dismissOnTap`, `pauseOnTouch`, `semantics`, `dismissDirection`, `useSafeArea`,
   `topInset`, `bottomInset`, `duplicatePolicy`, `relocationStrategy`, `timeoutUpdateInterval`, `haptic`,
   `progressCompletedHaptic`, `customHaptic`, `customProgressCompletedHaptic`, `showIcon`, `icon`,
-  `backgroundColor`, `themeMode`, `showCloseButton`, `closeIcon`, `showTimeoutBar`, `timeoutBarColor`, `timeoutBarPosition`,
+  `backgroundColor`, `iconColor`, `titleStyle`, `messageStyle`, `actionStyle` (merged over a base type in `copyWith`), `themeMode`, `showCloseButton`, `closeIcon`, `showTimeoutBar`, `timeoutBarColor`, `timeoutBarPosition`,
   `timeoutBarDirection`, `entranceAnimation`, `transitionDuration`, `reverseTransitionDuration`,
   `disableAnimations`, `progressTheme`, `builder`, `positionBuilder`, `transitionBuilder`,
   `customEffectBuilder`. `copyWith` takes the same names except `name` and `kind`: a copy keeps
@@ -73,7 +73,7 @@ Everything else that is public, so nothing has to be guessed:
   {themeMode, overrideSize})`, `wrapInteractiveContainer(context, child, type, {themeMode})`,
   `wrapContainer(context, child, entry, type, {themeMode})` and `buildTimeoutBar(context, entry, theme,
   type, {themeMode})`. Required: `boxDecoration`, `titleStyle`, `messageStyle`; optional
-  `actionStyle`, `actionDecoration`, `actionInternalPadding`, `actionsConstraints`,
+  `actionStyle`, `actionDecoration`, `actionInternalPadding`, `actionConstraints`,
   `actionMaxLines`, `actionOverflow`, `actionTextAlign`, `actionLoaderColor`,
   `actionLoadingWidget`, `backgroundColor`, `borderRadius`, `constraints`, `padding`, `margin`,
   `spacing`, `titleSpacing`, `iconSize`, `iconColor`, `defaultIcon`, `closeIcon`, `closeIconSize`,

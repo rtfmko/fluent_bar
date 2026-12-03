@@ -1,8 +1,7 @@
 import 'package:fluent_bar/src/internal.dart';
-import 'package:flutter/material.dart';
 
 /// The action button of a bar: runs the handler, shows a loader meanwhile and ignores repeated taps.
-class FluentBarAction<T> extends StatelessWidget {
+class FluentBarActionButton<T> extends StatelessWidget {
   /// The controller of the bar the button belongs to.
   final FluentBarController<T> controller;
 
@@ -25,7 +24,7 @@ class FluentBarAction<T> extends StatelessWidget {
   final Widget? loadingWidget;
 
   /// Creates an action button around [child].
-  const FluentBarAction({
+  const FluentBarActionButton({
     super.key,
     required this.controller,
     required this.child,
@@ -73,5 +72,5 @@ class FluentBarAction<T> extends StatelessWidget {
     child: child,
   );
 
-  Widget _buildDefaultLoader(BuildContext context) => SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation<Color>(loaderColor)));
+  Widget _buildDefaultLoader(BuildContext context) => SizedBox(width: 16, height: 16, child: FluentBarRingIndicator(strokeWidth: 2, color: loaderColor));
 }

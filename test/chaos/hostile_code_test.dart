@@ -298,7 +298,7 @@ void main() {
   testWidgets('a queue strategy that throws is reported and bars still go through the queue', (WidgetTester tester) async {
     await harness.boot(
       tester,
-      config: const FluentBarConfig(defaultTransitionDuration: Duration.zero, defaultReverseTransitionDuration: Duration.zero, defaultQueueStrategy: _HostileStrategy()),
+      config: const FluentBarConfig(defaultTransitionDuration: Duration.zero, defaultReverseTransitionDuration: Duration.zero, queueStrategy: _HostileStrategy()),
     );
 
     for (int i = 0; i < 4; i++) {
@@ -318,7 +318,7 @@ void main() {
   testWidgets('a queue strategy that throws from the third call keeps the queue consistent', (WidgetTester tester) async {
     await harness.boot(
       tester,
-      config: FluentBarConfig(defaultTransitionDuration: Duration.zero, defaultReverseTransitionDuration: Duration.zero, defaultQueueStrategy: _FlakyStrategy()),
+      config: FluentBarConfig(defaultTransitionDuration: Duration.zero, defaultReverseTransitionDuration: Duration.zero, queueStrategy: _FlakyStrategy()),
     );
 
     for (int i = 0; i < 8; i++) {
@@ -584,11 +584,14 @@ void main() {
     await finish(tester, harness);
   });
 
-  testWidgets('FluentBar.future with success and error texts that throw reports and returns the result', (WidgetTester tester) async {
+  testWidgets('showFuture with success and error texts that throw reports and returns the result', (WidgetTester tester) async {
     await harness.boot(tester, config: quickConfig);
 
     final Completer<int> done = Completer<int>();
-    final Future<int> result = FluentBar.future<int>(done.future, loading: 'loading', id: 'fut', success: (int value) => boom('success'), error: (Object error) => boom('error'));
+    final Future<int> result = FluentBar.info<void>(
+      'loading',
+      id: 'fut',
+    ).showFuture<int>(done.future, success: (int value) => boom('success'), onError: (Object error, StackTrace stackTrace) => boom('error'));
     await harness.settle(tester);
     done.complete(7);
     expect(await result, 7);
@@ -598,11 +601,11 @@ void main() {
     await finish(tester, harness);
   });
 
-  testWidgets('FluentBar.future that fails with a hostile error rethrows the error and leaves the bar healthy', (WidgetTester tester) async {
+  testWidgets('showFuture that fails with a hostile error rethrows the error and leaves the bar healthy', (WidgetTester tester) async {
     await harness.boot(tester, config: quickConfig);
 
     final Completer<int> done = Completer<int>();
-    final Future<int> result = FluentBar.future<int>(done.future, loading: 'loading', id: 'fut', error: (Object error) => boom('error'));
+    final Future<int> result = FluentBar.info<void>('loading', id: 'fut').showFuture<int>(done.future, onError: (Object error, StackTrace stackTrace) => boom('error'));
     final Future<void> expectation = expectLater(result, throwsA(isA<ToStringBomb>()));
     await harness.settle(tester);
     done.completeError(const ToStringBomb());
@@ -613,10 +616,10 @@ void main() {
     await finish(tester, harness);
   });
 
-  testWidgets('FluentBar.future that never completes keeps the bar closable', (WidgetTester tester) async {
+  testWidgets('showFuture that never completes keeps the bar closable', (WidgetTester tester) async {
     await harness.boot(tester, config: quickConfig);
 
-    unawaited(FluentBar.future<int>(Completer<int>().future, loading: 'loading', id: 'fut'));
+    unawaited(FluentBar.info<void>('loading', id: 'fut').showFuture<int>(Completer<int>().future));
     await harness.settle(tester);
     await harness.advance(tester, const Duration(seconds: 10));
 

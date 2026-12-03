@@ -442,7 +442,7 @@ FluentBar.closeActive();             // what is on screen, with animation
 FluentBar.closeLatest();             // the bar that appeared last
 FluentBar.closeAll();                // screen + queue, with animation
 FluentBar.clearQueue();              // only the waiting bars
-FluentBar.dismissAndClear();         // everything, instantly''',
+FluentBar.closeAll(skipAnimation: true);         // everything, instantly''',
         child: DemoWrap(
           children: <Widget>[
             DemoButton(
@@ -459,7 +459,7 @@ FluentBar.dismissAndClear();         // everything, instantly''',
             DemoButton('closeLatest()', onPressed: FluentBar.closeLatest),
             DemoButton('clearQueue()', onPressed: FluentBar.clearQueue),
             DemoButton('closeAll()', onPressed: FluentBar.closeAll),
-            DemoButton('dismissAndClear()', tone: DemoTone.danger, onPressed: FluentBar.dismissAndClear),
+            DemoButton('closeAll(skipAnimation: true)', tone: DemoTone.danger, onPressed: () => FluentBar.closeAll(skipAnimation: true)),
           ],
         ),
       ),

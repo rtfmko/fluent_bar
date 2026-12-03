@@ -92,30 +92,30 @@ void main() {
       expect(FluentBar.measuredTopInset.value, kToolbarHeight);
       expect(barRect(tester, 'Top').top, kToolbarHeight);
 
-      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(topInset: 30));
+      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(defaultTopInset: 30));
       await settle(tester);
       expect(barRect(tester, 'Top').top, 30);
 
-      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(topInset: 100));
+      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(defaultTopInset: 100));
       await settle(tester);
       expect(barRect(tester, 'Top').top, 100);
 
-      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(topInset: 0));
+      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(defaultTopInset: 0));
       await settle(tester);
       expect(barRect(tester, 'Top').top, 0);
 
-      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(clearTopInset: true));
+      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(clearDefaultTopInset: true));
       await settle(tester);
       expect(barRect(tester, 'Top').top, kToolbarHeight);
 
-      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(topInset: 100));
+      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(defaultTopInset: 100));
       await settle(tester);
 
       entry.controller.updateContent(type: const _LoweredType());
       await settle(tester);
       expect(barRect(tester, 'Top').top, 120);
 
-      entry.controller.updateBehavior(behavior: entry.currentItem.behavior.copyWith(topInset: 0));
+      entry.controller.patchBehavior((FluentBarBehavior current) => entry.currentItem.behavior.copyWith(topInset: 0));
       await settle(tester);
       expect(barRect(tester, 'Top').top, 0);
 
@@ -158,15 +158,15 @@ void main() {
       await settle(tester);
       expect(barRect(tester, 'Top').top, 40, reason: 'no inset: only the system padding');
 
-      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(topInset: 100));
+      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(defaultTopInset: 100));
       await settle(tester);
       expect(barRect(tester, 'Top').top, 100, reason: 'the inset is larger than the system padding');
 
-      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(topInset: 10));
+      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(defaultTopInset: 10));
       await settle(tester);
       expect(barRect(tester, 'Top').top, 40, reason: 'the system padding is larger than the inset');
 
-      entry.controller.updateBehavior(behavior: entry.currentItem.behavior.copyWith(useSafeArea: false));
+      entry.controller.patchBehavior((FluentBarBehavior current) => entry.currentItem.behavior.copyWith(useSafeArea: false));
       await settle(tester);
       expect(barRect(tester, 'Top').top, 10);
 
@@ -174,7 +174,7 @@ void main() {
     });
 
     testWidgets('negative and NaN insets are treated as zero', (WidgetTester tester) async {
-      await boot(tester, showPanels: false, config: const FluentBarConfig(topInset: -50));
+      await boot(tester, showPanels: false, config: const FluentBarConfig(defaultTopInset: -50));
       bar('Top').show();
       bar('Bottom').atBottom().withInsets(bottom: double.nan).show();
       await settle(tester);
@@ -185,7 +185,7 @@ void main() {
     });
 
     testWidgets('side positions and bars with a position builder ignore the insets', (WidgetTester tester) async {
-      await boot(tester, config: const FluentBarConfig(topInset: 100, bottomInset: 100));
+      await boot(tester, config: const FluentBarConfig(defaultTopInset: 100, defaultBottomInset: 100));
       bar('Center').atCenter().show();
       await settle(tester);
 
@@ -204,7 +204,7 @@ void main() {
       expect(FluentBarType.guard(const _LoweredType()).topInset, 120);
       expect(FluentBarType.guard(const _LoweredType()).bottomInset, 90);
 
-      expect(const FluentBarConfig(topInset: 10), isNot(const FluentBarConfig()));
+      expect(const FluentBarConfig(defaultTopInset: 10), isNot(const FluentBarConfig()));
       expect(const FluentBarBehavior(topInset: 1, bottomInset: 2), const FluentBarBehavior(topInset: 1, bottomInset: 2));
       expect(const FluentBarBehavior(topInset: 1).hashCode, isNot(const FluentBarBehavior().hashCode));
     });

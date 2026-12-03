@@ -130,7 +130,7 @@ void main() {
           ),
         );
 
-        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        expect(find.byType(FluentBarLineIndicator), findsOneWidget);
       }
 
       controller.dispose();

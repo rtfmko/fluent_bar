@@ -3,13 +3,13 @@ import 'package:fluent_bar/src/internal.dart';
 /// Shows waiting bars by priority, then in the order they were requested. The default.
 ///
 /// ```dart
-/// FluentBar.patchConfig((config) => config.copyWith(defaultQueueStrategy: const FluentBarSmartQueueStrategy()));
+/// FluentBar.patchConfig((config) => config.copyWith(queueStrategy: const FluentBarSmartQueueStrategy()));
 /// ```
 class FluentBarSmartQueueStrategy implements FluentBarQueueStrategy {
   /// Creates the strategy.
   const FluentBarSmartQueueStrategy();
 
-  static int _weight(FluentBarEntry<dynamic> entry, FluentBarConfig config) => entry.resolvePriority(config).weight + (entry.isForce ? 1000 : 0);
+  static int _weight(FluentBarEntry<dynamic> entry, FluentBarConfig config) => entry.resolvePriority(config).weight + (entry.isForced ? 1000 : 0);
 
   @override
   FluentBarQueueOperationResult onEnqueue({required List<FluentBarEntry<dynamic>> queue, required FluentBarEntry<dynamic> incoming, required FluentBarConfig config}) {
@@ -21,7 +21,7 @@ class FluentBarSmartQueueStrategy implements FluentBarQueueStrategy {
       return a.sequence.compareTo(b.sequence);
     });
 
-    return FluentBarQueueOperationResult(queue: mutableQueue, shouldForce: incoming.isForce);
+    return FluentBarQueueOperationResult(queue: mutableQueue, shouldForce: incoming.isForced);
   }
 
   @override

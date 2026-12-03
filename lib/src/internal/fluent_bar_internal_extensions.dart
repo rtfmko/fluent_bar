@@ -4,20 +4,19 @@ import 'package:fluent_bar/src/internal.dart';
 extension FluentBarPositionX on FluentBarPosition {
   /// The region of this position: bottom for `bottom`, main for everything else.
   FluentBarRegion toRegion() => switch (this) {
-    FluentBarPosition.top || FluentBarPosition.left || FluentBarPosition.right || FluentBarPosition.center => FluentBarRegion.main,
+    FluentBarPosition.top || FluentBarPosition.centerLeft || FluentBarPosition.centerRight || FluentBarPosition.center => FluentBarRegion.main,
     FluentBarPosition.bottom => FluentBarRegion.bottom,
   };
 }
 
 /// Resolves the settings of an action button against a theme.
-extension FluentBarActionsExtensionX<T> on FluentBarActions<T> {
+extension FluentBarActionExtensionX<T> on FluentBarAction<T> {
   /// How many lines the action label may take: the action, then the theme.
-  int resolveActionMaxLines(BuildContext context, FluentBarTheme theme, FluentBarType type, {FluentBarThemeMode? themeMode}) =>
-      maxActionLines ?? theme.actionMaxLines(context, type, themeMode: themeMode);
+  int resolveActionMaxLines(BuildContext context, FluentBarTheme theme, FluentBarType type, {FluentBarThemeMode? themeMode}) => maxLines ?? theme.actionMaxLines(context, type, themeMode: themeMode);
 
   /// How an action label that does not fit is cut: the action, then the theme.
   TextOverflow? resolveActionOverflow(BuildContext context, FluentBarTheme theme, FluentBarType type, {FluentBarThemeMode? themeMode}) =>
-      actionOverflow ?? theme.actionOverflow(context, type, themeMode: themeMode);
+      overflow ?? theme.actionOverflow(context, type, themeMode: themeMode);
 }
 
 /// Layout helpers for a progress theme.
@@ -26,14 +25,14 @@ extension FluentBarProgressThemeExtensionX on FluentBarProgressTheme {
   bool get isCircular => style == FluentBarProgressStyle.circular;
 
   /// Whether the indicator sits beside the content or in place of the icon, where space is tight.
-  bool get isCompactPosition => position == FluentBarProgressPosition.replaceIcon || position == FluentBarProgressPosition.left || position == FluentBarProgressPosition.right;
+  bool get isCompactPosition => position == FluentBarProgressPosition.replaceIcon || position == FluentBarProgressPosition.start || position == FluentBarProgressPosition.end;
 
   /// The horizontal alignment of the text under a linear indicator.
   CrossAxisAlignment get linearCrossAxisAlignment {
     switch (textAlign) {
-      case FluentBarProgressTextAlign.left:
+      case FluentBarProgressTextAlign.start:
         return CrossAxisAlignment.start;
-      case FluentBarProgressTextAlign.right:
+      case FluentBarProgressTextAlign.end:
         return CrossAxisAlignment.end;
       case FluentBarProgressTextAlign.center:
         return CrossAxisAlignment.center;
@@ -76,10 +75,11 @@ extension FluentBarEntryResolution<T> on FluentBarEntry<T> {
 
   /// Resolution order: the bar, its type, the config, then [measured] - the height of the app bar
   /// reported by `FluentBarTopInset` (0 if there is none).
-  double resolveTopInset(FluentBarConfig config, {required double measured}) => (currentItem.behavior.topInset ?? resolvedType(config).topInset ?? config.topInset ?? measured).nonNegative;
+  double resolveTopInset(FluentBarConfig config, {required double measured}) => (currentItem.behavior.topInset ?? resolvedType(config).topInset ?? config.defaultTopInset ?? measured).nonNegative;
 
   /// Resolution order: the bar, its type, the config, then [measured] (see `FluentBarBottomInset`).
-  double resolveBottomInset(FluentBarConfig config, {required double measured}) => (currentItem.behavior.bottomInset ?? resolvedType(config).bottomInset ?? config.bottomInset ?? measured).nonNegative;
+  double resolveBottomInset(FluentBarConfig config, {required double measured}) =>
+      (currentItem.behavior.bottomInset ?? resolvedType(config).bottomInset ?? config.defaultBottomInset ?? measured).nonNegative;
 
   /// Whether the bar keeps clear of the system safe area. Resolved from the bar, then its type, then the config.
   bool resolveUseSafeArea(FluentBarConfig config) => currentItem.behavior.useSafeArea ?? resolvedType(config).useSafeArea ?? config.defaultUseSafeArea;
@@ -95,7 +95,7 @@ extension FluentBarEntryResolution<T> on FluentBarEntry<T> {
       currentItem.appearance.timeoutBarPosition ?? resolvedType(config).timeoutBarPosition ?? config.defaultTimeoutBarPosition;
 
   /// Whether the icon is shown. Resolved from the bar, then its type, then the config.
-  bool resolveShowIcon(FluentBarConfig config) => currentItem.appearance.showIcon ?? resolvedType(config).showIcon ?? config.defaultShowIcons;
+  bool resolveShowIcon(FluentBarConfig config) => currentItem.appearance.showIcon ?? resolvedType(config).showIcon ?? config.defaultShowIcon;
 
   /// Whether the animations of the bar are turned off. Resolved from the bar, then its type, then the config.
   bool resolveDisableAnimations(FluentBarConfig config) => currentItem.appearance.disableAnimations ?? resolvedType(config).disableAnimations ?? config.defaultDisableAnimations;
@@ -123,9 +123,33 @@ extension FluentBarEntryResolution<T> on FluentBarEntry<T> {
   double resolveIconSize(BuildContext context, FluentBarTheme theme, FluentBarThemeMode themeMode, FluentBarConfig config) =>
       currentItem.appearance.iconSize ?? theme.iconSize(context, resolvedType(config), themeMode: themeMode);
 
-  /// The color of the icon. Resolved from the bar, then the theme.
-  Color? resolveIconColor(BuildContext context, FluentBarTheme theme, FluentBarThemeMode themeMode, FluentBarConfig config) =>
-      currentItem.appearance.iconColor ?? theme.iconColor(context, resolvedType(config), themeMode: themeMode);
+  /// The color of the icon. Resolved from the bar, then its type, then the config, then the theme.
+  Color? resolveIconColor(BuildContext context, FluentBarTheme theme, FluentBarThemeMode themeMode, FluentBarConfig config) {
+    final FluentBarType type = resolvedType(config);
+    return currentItem.appearance.iconColor ?? type.iconColor ?? config.defaultIconColor ?? theme.iconColor(context, type, themeMode: themeMode);
+  }
+
+  /// The color of the countdown line. Resolved from the bar, then [type], then the config, then the theme.
+  Color? resolveTimeoutBarColor(BuildContext context, FluentBarTheme theme, FluentBarType type, FluentBarThemeMode? themeMode, FluentBarConfig config) =>
+      currentItem.appearance.timeoutBarColor ?? type.timeoutBarColor ?? config.defaultTimeoutBarColor ?? theme.timeoutBarColor(context, type, themeMode: themeMode);
+
+  /// The style of the title: the style of the theme with the styles of the config, the type and the bar merged over it.
+  TextStyle resolveTitleStyle(BuildContext context, FluentBarTheme theme, FluentBarThemeMode themeMode, FluentBarConfig config) {
+    final FluentBarType type = resolvedType(config);
+    return theme.titleStyle(context, type, themeMode: themeMode).merge(config.defaultTitleStyle).merge(type.titleStyle).merge(currentItem.appearance.titleStyle);
+  }
+
+  /// The style of the message: the style of the theme with the styles of the config, the type and the bar merged over it.
+  TextStyle resolveMessageStyle(BuildContext context, FluentBarTheme theme, FluentBarThemeMode themeMode, FluentBarConfig config) {
+    final FluentBarType type = resolvedType(config);
+    return theme.messageStyle(context, type, themeMode: themeMode).merge(config.defaultMessageStyle).merge(type.messageStyle).merge(currentItem.appearance.messageStyle);
+  }
+
+  /// The style of the action label: the style of the theme with the styles of the config, the type and the bar merged over it.
+  TextStyle resolveActionStyle(BuildContext context, FluentBarTheme theme, FluentBarThemeMode themeMode, FluentBarConfig config) {
+    final FluentBarType type = resolvedType(config);
+    return theme.actionStyle(context, type, themeMode: themeMode).merge(config.defaultActionStyle).merge(type.actionStyle).merge(currentItem.appearance.actionStyle);
+  }
 
   /// The icon of the bar. Resolved from the bar, then its type, then the theme: a theme with its own
   /// `defaultIcon` does not hide the icon of a type.
@@ -191,8 +215,8 @@ extension FluentBarEntryResolution<T> on FluentBarEntry<T> {
       currentItem.appearance.constraints ?? theme.constraints(context, resolvedType(config), themeMode: themeMode);
 
   /// The size limits of the action button. Resolved from the bar, then the theme.
-  BoxConstraints resolveActionsConstraints(BuildContext context, FluentBarTheme theme, FluentBarThemeMode themeMode, FluentBarConfig config) =>
-      currentItem.appearance.actionsConstraints ?? theme.actionsConstraints(context, resolvedType(config), themeMode: themeMode);
+  BoxConstraints resolveActionConstraints(BuildContext context, FluentBarTheme theme, FluentBarThemeMode themeMode, FluentBarConfig config) =>
+      currentItem.appearance.actionConstraints ?? theme.actionConstraints(context, resolvedType(config), themeMode: themeMode);
 
   /// The space around the bar. Resolved from the bar, then the theme.
   EdgeInsets resolveMargin(BuildContext context, FluentBarTheme theme, FluentBarThemeMode themeMode, FluentBarConfig config) =>
@@ -320,9 +344,9 @@ extension FluentBarEntryResolution<T> on FluentBarEntry<T> {
 
     return switch (resolvePosition(config)) {
       FluentBarPosition.top => DismissDirection.up,
-      FluentBarPosition.right => DismissDirection.horizontal,
+      FluentBarPosition.centerRight => DismissDirection.horizontal,
       FluentBarPosition.bottom => DismissDirection.down,
-      FluentBarPosition.left => DismissDirection.horizontal,
+      FluentBarPosition.centerLeft => DismissDirection.horizontal,
       FluentBarPosition.center => DismissDirection.horizontal,
     };
   }
@@ -349,7 +373,7 @@ extension FluentBarEntryResolution<T> on FluentBarEntry<T> {
   /// The levels merge field by field: the bar overrides only what it set itself, the rest comes
   /// from the type, then from the config.
   FluentBarProgressTheme resolveProgressTheme(FluentBarConfig config) =>
-      (currentItem.appearance.progressTheme ?? const FluentBarProgressTheme()).mergedOver(resolvedType(config).progressTheme).mergedOver(config.progressTheme);
+      (currentItem.appearance.progressTheme ?? const FluentBarProgressTheme()).mergedOver(resolvedType(config).progressTheme).mergedOver(config.defaultProgressTheme);
 
   /// How the progress text changes when the value updates.
   FluentBarProgressTextEffect resolveProgressTextEffect(FluentBarConfig config) => resolveProgressTheme(config).textEffect;
@@ -383,7 +407,7 @@ extension FluentBarEntryResolution<T> on FluentBarEntry<T> {
   }
 
   /// A custom haptic (the bar, then its type) always wins over the [FluentBarHapticType] value.
-  FutureOr<void> Function()? resolveHapticCallback(FluentBarConfig config) => currentItem.callbacks?.haptic ?? resolvedType(config).customHaptic;
+  FutureOr<void> Function()? resolveHapticCallback(FluentBarConfig config) => currentItem.callbacks?.customHaptic ?? resolvedType(config).customHaptic;
 
   /// The guarded custom effect builder of the bar, if there is one: the bar, then its type.
   Widget? Function(BuildContext context, AnimationController controller, Widget child)? resolveCustomEffectBuilder(FluentBarConfig config) {
@@ -461,7 +485,7 @@ extension FluentBarItemMerging<T> on FluentBarItem<T> {
           isPersistent == other.isPersistent &&
           mapEquals(meta, other.meta) &&
           behavior == other.behavior &&
-          actions == other.actions &&
+          action == other.action &&
           appearance == other.appearance &&
           preset == other.preset &&
           setEquals(tags, other.tags);
@@ -493,7 +517,7 @@ extension FluentBarItemResolution<T> on FluentBarItem<T> {
 
   /// The color of the loader on the action button: the action, then the theme.
   Color resolveActionLoaderColor(BuildContext context, FluentBarTheme theme, FluentBarType type, FluentBarThemeMode themeMode) =>
-      actions?.actionLoaderColor ?? theme.actionLoaderColor(context, type, themeMode: themeMode);
+      action?.loaderColor ?? theme.actionLoaderColor(context, type, themeMode: themeMode);
 
   /// What happens when the bar is shown again with the same id. Resolved from the bar, then its type, then the config.
   FluentBarDuplicatePolicy resolveDuplicatePolicy(FluentBarConfig config) => behavior.duplicatePolicy ?? resolvedType(config).duplicatePolicy ?? config.defaultDuplicatePolicy;
@@ -502,11 +526,11 @@ extension FluentBarItemResolution<T> on FluentBarItem<T> {
   FluentBarHapticType resolveProgressCompletedHaptic(FluentBarConfig config) => behavior.progressCompletedHaptic ?? resolvedType(config).progressCompletedHaptic;
 
   /// A custom haptic (the bar, then its type) always wins over the [FluentBarHapticType] value.
-  FutureOr<void> Function()? resolveProgressCompletedHapticCallback(FluentBarConfig config) => callbacks?.progressCompletedHaptic ?? resolvedType(config).customProgressCompletedHaptic;
+  FutureOr<void> Function()? resolveProgressCompletedHapticCallback(FluentBarConfig config) => callbacks?.customProgressCompletedHaptic ?? resolvedType(config).customProgressCompletedHaptic;
 
   /// The widget shown on the action button while its handler runs: the action, then the theme.
   Widget? resolveActionLoadingWidget(BuildContext context, FluentBarTheme theme, FluentBarType type, {FluentBarThemeMode? themeMode}) =>
-      actions?.actionLoadingWidget ?? theme.actionLoadingWidget(context, type, themeMode: themeMode);
+      action?.loadingWidget ?? theme.actionLoadingWidget(context, type, themeMode: themeMode);
 }
 
 /// A whole percent for display. Rounded down (99.6% is not "100%" yet), with a correction for

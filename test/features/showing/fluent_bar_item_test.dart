@@ -26,7 +26,7 @@ void main() {
       expect(a.duration, isNull);
       expect(a.isPersistent, isNull);
       expect(a.progressState, isNull);
-      expect(a.actions, isNull);
+      expect(a.action, isNull);
       expect(a.callbacks, isNull);
     });
 
@@ -46,20 +46,20 @@ void main() {
     test('copyWith can clear nullable fields explicitly', () {
       final FluentBarItem<String> item = itemOf().copyWith(
         progressState: const FluentBarProgressValue(0.5),
-        actions: const FluentBarActions<String>(label: 'Undo'),
+        action: const FluentBarAction<String>(label: 'Undo'),
       );
 
-      final FluentBarItem<String> cleared = item.copyWith(clearTitle: true, clearDuration: true, clearPayload: true, clearMeta: true, clearProgressState: true, clearActions: true);
+      final FluentBarItem<String> cleared = item.copyWith(clearTitle: true, clearDuration: true, clearPayload: true, clearMeta: true, clearProgressState: true, clearAction: true);
 
       expect(cleared.title, isNull);
       expect(cleared.duration, isNull);
       expect(cleared.payload, isNull);
       expect(cleared.meta, isNull);
       expect(cleared.progressState, isNull);
-      expect(cleared.actions, isNull);
+      expect(cleared.action, isNull);
 
       expect(item.copyWith().progressState, const FluentBarProgressValue(0.5));
-      expect(item.copyWith().actions?.label, 'Undo');
+      expect(item.copyWith().action?.label, 'Undo');
     });
 
     test('equality compares content, not identity or uuid', () {

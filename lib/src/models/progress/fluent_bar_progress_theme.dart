@@ -104,7 +104,7 @@ class FluentBarProgressTheme {
   bool get announceUpdates => _announceUpdates ?? false;
 
   /// Where the text sits relative to the indicator.
-  FluentBarProgressTextAlign get textAlign => _textAlign ?? FluentBarProgressTextAlign.right;
+  FluentBarProgressTextAlign get textAlign => _textAlign ?? FluentBarProgressTextAlign.end;
 
   /// How the text changes when the value updates.
   FluentBarProgressTextEffect get textEffect => _textEffect ?? FluentBarProgressTextEffect.count;

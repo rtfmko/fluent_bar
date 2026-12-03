@@ -1,5 +1,5 @@
 // Names that the snippets in the docs use but do not declare. Used by tool/check_snippets.dart.
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, deprecated_member_use
 import 'dart:async';
 
 import 'package:fluent_bar/fluent_bar.dart';

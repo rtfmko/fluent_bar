@@ -3,7 +3,7 @@ name: fluent_bar-progress
 description: Use when a fluent_bar must show progress for a download, upload or long task, wrap a Future (showFuture), or offer a Cancel or Retry button.
 ---
 
-Version: 1.1.0
+Version: 1.2.0
 
 # Progress bars
 
@@ -15,7 +15,7 @@ Version: 1.1.0
 4. Give the bar an `id`. Showing it again with the same `id` and a progress updates it in place.
 5. Do not smooth or throttle updates. The indicator animates by distance.
 6. For a Cancel button use `withCancelButton`. Do not hand-write `withAction('Cancel', closeOnAction: false, ...)`.
-7. For a Retry button use `failProgress(retryLabel:, onRetry:)`. Do not build it with `updateActions` and `makePersistent`. Pass both `retryLabel` and `onRetry`, or neither.
+7. For a Retry button use `failProgress(retryLabel:, onRetry:)`. Do not build it with `updateAction` and `makePersistent`. Pass both `retryLabel` and `onRetry`, or neither.
 8. Whether progress is endless or filled is decided by the state: `indeterminate()`, bytes without a total, or `withLinearProgress()` without a value are endless.
 
 ## Show and update
@@ -39,7 +39,7 @@ States: `FluentBarProgressState.value(0.4)`, `.fraction(current, total)`, `.byte
 final entry = FluentBar.find('upload');
 entry?.completeProgress(message: 'Uploaded', type: FluentBarType.success);
 entry?.failProgress(message: 'Upload failed');
-entry?.cancelProgress(fallbackMessage: 'Upload cancelled', fallbackType: FluentBarType.warning);
+entry?.cancelProgress(message: 'Upload cancelled', type: FluentBarType.warning);
 entry?.cancelProgress(dismiss: true);
 ```
 
@@ -114,6 +114,6 @@ A bar with a Retry button is held on screen until the user answers. `onRetry` is
 
 ## More
 
-- [Progress guide](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/progress.md)
-- [Changing a bar after it is shown](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/live-bars.md)
-- [Recipes for dio, bloc and others](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/doc/ai/recipes.md)
+- [Progress guide](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/progress.md)
+- [Changing a bar after it is shown](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/live-bars.md)
+- [Recipes for dio, bloc and others](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/recipes.md)

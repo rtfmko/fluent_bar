@@ -148,6 +148,15 @@ class _ThemesScreenState extends State<ThemesScreen> {
     return item;
   }
 
+  FluentBarItem<void> _instead(FluentBarItem<void> item) {
+    final FluentBarTheme? theme = _effectiveTheme();
+    if (theme != null) item = item.withTheme(theme);
+    if (_mode != FluentBarThemeMode.system) item = item.withThemeMode(_mode);
+    FluentBar.close('colors_type', reason: FluentBarDismissReason.force);
+    FluentBar.close('colors_bar', reason: FluentBarDismissReason.force);
+    return item.at(_previewPosition).forced();
+  }
+
   void _set(VoidCallback change) {
     setState(change);
     _bar.refresh();
@@ -178,6 +187,55 @@ class _ThemesScreenState extends State<ThemesScreen> {
     showTimeoutBar: true,
     entranceAnimation: FluentBarEntranceAnimation.elastic,
   );
+
+  static const Color _brand = Color(0xFF0EA5E9);
+  static const Color _accent = Color(0xFFF59E0B);
+
+  bool get _appColors => FluentBar.currentConfig.defaultTitleStyle != null;
+
+  void _setAppColors(bool enabled) => _set(
+    () => FluentBar.patchConfig(
+      (FluentBarConfig c) => enabled
+          ? c.copyWith(
+              defaultTitleStyle: const TextStyle(color: _brand),
+              defaultActionStyle: const TextStyle(color: _brand),
+              defaultIconColor: _brand,
+              defaultTimeoutBarColor: _brand,
+            )
+          : c.copyWith(clearDefaultTitleStyle: true, clearDefaultActionStyle: true, clearDefaultIconColor: true, clearDefaultTimeoutBarColor: true),
+    ),
+  );
+
+  static final FluentBarType _accentType = FluentBarType.info.copyWith(
+    titleStyle: const TextStyle(color: _accent),
+    iconColor: _accent,
+    timeoutBarColor: _accent,
+  );
+
+  String get _colorsCode =>
+      '''
+// Every bar of the app${_appColors ? '' : ' (off now)'}:
+FluentBar.patchConfig((config) => config.copyWith(
+  defaultTitleStyle: const TextStyle(color: Color(0xFF0EA5E9)),
+  defaultActionStyle: const TextStyle(color: Color(0xFF0EA5E9)),
+  defaultIconColor: const Color(0xFF0EA5E9),
+  defaultTimeoutBarColor: const Color(0xFF0EA5E9),
+));
+
+// Every bar of one type:
+final FluentBarType accent = FluentBarType.info.copyWith(
+  titleStyle: const TextStyle(color: Color(0xFFF59E0B)),
+  iconColor: const Color(0xFFF59E0B),
+  timeoutBarColor: const Color(0xFFF59E0B),
+);
+FluentBar.custom(accent, 'Two new comments', title: 'Type').withTimeoutBar().show();
+
+// One bar:
+FluentBar.info('Backup finished', title: 'Bar')
+    .withTextStyle(title: const TextStyle(color: Color(0xFF22C55E)), message: const TextStyle(fontStyle: FontStyle.italic))
+    .withIconColor(const Color(0xFF22C55E))
+    .withTimeoutBar(color: const Color(0xFF22C55E))
+    .show();''';
 
   bool _isOverridden(FluentBarType type) => FluentBar.currentConfig.typeOverrides?.containsKey(type) ?? false;
 
@@ -248,6 +306,30 @@ class MaintenanceBarType extends FluentBarType {
             ],
           ),
         ),
+        ValueListenableBuilder<FluentBarAppTheme?>(
+          valueListenable: AppState.appTheme,
+          builder: (BuildContext context, FluentBarAppTheme? appTheme, _) => DemoSection(
+            icon: Icons.brightness_6_outlined,
+            id: 'themes/app-theme',
+            description:
+                'With the mode "system" a bar follows the app: its brightness and font are found without any setup, in Material, Cupertino and their standalone packages. An app with a theme of its own passes it with appTheme.',
+            code: appTheme?.brightness == null
+                ? 'MaterialApp(builder: FluentBarScope.builder());   // found by the library'
+                : '''
+MaterialApp(
+  builder: FluentBarScope.builder(
+    appTheme: (context) => const FluentBarAppTheme(brightness: Brightness.${appTheme!.brightness!.name}),
+  ),
+);''',
+            child: DemoChoice<Brightness?>(
+              label: 'Brightness of the app for the bars (set Mode above to system)',
+              values: const <Brightness?>[null, Brightness.light, Brightness.dark],
+              selected: appTheme?.brightness,
+              labelOf: (Brightness? b) => b == null ? 'found by the library' : 'appTheme: ${b.name}',
+              onChanged: (Brightness? b) => AppState.appTheme.value = b == null ? null : FluentBarAppTheme(brightness: b),
+            ),
+          ),
+        ),
         DemoSection(
           icon: Icons.architecture_rounded,
           id: 'themes/tweak',
@@ -287,6 +369,44 @@ FluentBar.custom(${_type.code}, 'Saved').withTheme(tweaked).show();''',
                   _margin = v;
                   _tweak = true;
                 }),
+              ),
+            ],
+          ),
+        ),
+        DemoSection(
+          icon: Icons.format_color_text_rounded,
+          id: 'themes/colors',
+          description:
+              'Text styles, the icon color and the color of the countdown line are set on the bar, its type or the config, without a theme or a widget of your own. A style is merged over the theme: TextStyle(color: ...) changes only the color and keeps the font and size. The bar beats the type, the type beats the config. The buttons replace the preview for a few seconds, in the theme picked above.',
+          code: _colorsCode,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              DemoSwitch(label: 'Colors for the whole app', hint: 'Title, action, icon and countdown line in blue for every bar', value: _appColors, onChanged: _setAppColors),
+              const SizedBox(height: 8),
+              DemoWrap(
+                children: <Widget>[
+                  DemoButton(
+                    'Color of a type',
+                    icon: Icons.category_outlined,
+                    onPressed: () =>
+                        _instead(FluentBar.custom<void>(_accentType, 'Two new comments', title: 'Type', id: 'colors_type').withAction('Open', onPressed: (_, _) {}).withTimeoutBar()).show(),
+                  ),
+                  DemoButton(
+                    'Color of one bar',
+                    icon: Icons.brush_outlined,
+                    onPressed: () => _instead(
+                      FluentBar.info<void>('Backup finished', title: 'Bar', id: 'colors_bar')
+                          .withTextStyle(
+                            title: const TextStyle(color: Color(0xFF22C55E)),
+                            message: const TextStyle(fontStyle: FontStyle.italic),
+                          )
+                          .withIconColor(const Color(0xFF22C55E))
+                          .withTimeoutBar(color: const Color(0xFF22C55E))
+                          .withAction('Open', onPressed: (_, _) {}),
+                    ).show(),
+                  ),
+                ],
               ),
             ],
           ),

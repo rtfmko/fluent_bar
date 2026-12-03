@@ -116,8 +116,21 @@ abstract class FluentBarType {
   /// The background color of bars of this type; `null` takes it from the theme.
   Color? get backgroundColor => null;
 
-  /// The color of the countdown line of bars of this type; `null` takes it from the theme.
+  /// The color of the countdown line of bars of this type; `null` takes it from the config, then the theme.
   Color? get timeoutBarColor => null;
+
+  /// The color of the icon of bars of this type; `null` takes it from the config, then the theme.
+  Color? get iconColor => null;
+
+  /// The style of the title of bars of this type, merged over the style from the theme and the
+  /// config: `TextStyle(color: …)` changes only the color.
+  TextStyle? get titleStyle => null;
+
+  /// The style of the message of bars of this type, merged over the style from the theme and the config.
+  TextStyle? get messageStyle => null;
+
+  /// The style of the action label of bars of this type, merged over the style from the theme and the config.
+  TextStyle? get actionStyle => null;
 
   /// The lifetime of bars of this type. `null` means `FluentBarConfig.defaultDuration`.
   Duration? get duration => null;
@@ -208,6 +221,10 @@ abstract class FluentBarType {
     FluentBarThemeMode? themeMode,
     Color? backgroundColor,
     Color? timeoutBarColor,
+    Color? iconColor,
+    TextStyle? titleStyle,
+    TextStyle? messageStyle,
+    TextStyle? actionStyle,
     Duration? duration,
     Duration? transitionDuration,
     Duration? reverseTransitionDuration,
@@ -248,6 +265,10 @@ abstract class FluentBarType {
     overriddenThemeMode: themeMode,
     overriddenBackgroundColor: backgroundColor,
     overriddenTimeoutBarColor: timeoutBarColor,
+    overriddenIconColor: iconColor,
+    overriddenTitleStyle: titleStyle,
+    overriddenMessageStyle: messageStyle,
+    overriddenActionStyle: actionStyle,
     overriddenDuration: duration,
     overriddenTransitionDuration: transitionDuration,
     overriddenReverseTransitionDuration: reverseTransitionDuration,

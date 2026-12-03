@@ -116,12 +116,15 @@ void main() {
 
       FluentBarProgressTheme theme() => entry.item.appearance.progressTheme!;
 
-      entry.controller.updateAppearance(entry.item.appearance.copyWith(progressTheme: theme().copyWith(labelBuilder: (FluentBarProgressState state) => 'three of ten')));
+      entry.controller.patchAppearance(
+        (FluentBarAppearance<void> current) => entry.item.appearance.copyWith(progressTheme: theme().copyWith(labelBuilder: (FluentBarProgressState state) => 'three of ten')),
+      );
       await settle(tester);
       expect(find.text('three of ten'), findsOneWidget);
 
-      entry.controller.updateAppearance(
-        entry.item.appearance.copyWith(progressTheme: theme().copyWith(progressBuilder: (BuildContext context, ValueListenable<FluentBarProgressState?> notifier) => const Text('own indicator'))),
+      entry.controller.patchAppearance(
+        (FluentBarAppearance<void> current) =>
+            entry.item.appearance.copyWith(progressTheme: theme().copyWith(progressBuilder: (BuildContext context, ValueListenable<FluentBarProgressState?> notifier) => const Text('own indicator'))),
       );
       await settle(tester);
       expect(find.text('own indicator'), findsOneWidget);
@@ -136,9 +139,9 @@ void main() {
       FluentBar.configNotifier.addListener(listener);
 
       String label(FluentBarProgressState state) => 'cfg';
-      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(progressTheme: c.progressTheme.copyWith(labelBuilder: label)));
+      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(defaultProgressTheme: c.defaultProgressTheme.copyWith(labelBuilder: label)));
       expect(notifications, 1);
-      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(progressTheme: c.progressTheme.copyWith(labelBuilder: label)));
+      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(defaultProgressTheme: c.defaultProgressTheme.copyWith(labelBuilder: label)));
       expect(notifications, 1);
 
       FluentBar.configNotifier.removeListener(listener);
@@ -158,7 +161,7 @@ void main() {
       await tester.tap(find.text('OK'));
       await settle(tester);
       expect(undone, 0);
-      expect(base.actions!.label, 'Undo');
+      expect(base.action!.label, 'Undo');
 
       await cleanup(tester);
     });
@@ -167,29 +170,29 @@ void main() {
       const Widget loader = SizedBox(key: ValueKey<String>('loader'));
       final FluentBarItem<void> item = FluentBar.info<void>('m')
           .copyWith(
-            actions: FluentBarActions<void>(
+            action: FluentBarAction<void>(
               label: 'Old',
               child: const Text('old child'),
               onPressed: (_, _) {},
-              maxActionLines: 2,
-              actionOverflow: TextOverflow.fade,
+              maxLines: 2,
+              overflow: TextOverflow.fade,
               throttleDuration: const Duration(seconds: 1),
-              actionLoaderColor: Colors.red,
-              actionLoadingWidget: loader,
+              loaderColor: Colors.red,
+              loadingWidget: loader,
             ),
           )
           .withAction('New', closeOnAction: false);
 
-      final FluentBarActions<void> actions = item.actions!;
+      final FluentBarAction<void> actions = item.action!;
       expect(actions.label, 'New');
       expect(actions.onPressed, isNull);
       expect(actions.child, isNull);
       expect(actions.closeOnAction, isFalse);
-      expect(actions.maxActionLines, 2);
-      expect(actions.actionOverflow, TextOverflow.fade);
+      expect(actions.maxLines, 2);
+      expect(actions.overflow, TextOverflow.fade);
       expect(actions.throttleDuration, const Duration(seconds: 1));
-      expect(actions.actionLoaderColor, Colors.red);
-      expect(actions.actionLoadingWidget, same(loader));
+      expect(actions.loaderColor, Colors.red);
+      expect(actions.loadingWidget, same(loader));
     });
   });
 
@@ -215,7 +218,7 @@ void main() {
 
     testWidgets('the keyboard and the bottom panel do not add up: the larger one wins; no safe area changes nothing', (WidgetTester tester) async {
       await boot(tester, size: const Size(400, 800));
-      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(bottomInset: 80));
+      FluentBar.patchConfig((FluentBarConfig c) => c.copyWith(defaultBottomInset: 80));
       FluentBar.snack<void>('Bar').withId('snack').persistent().withoutSafeArea().show();
       await settle(tester);
       final double abovePanel = tester.getBottomLeft(find.text('Bar')).dy;
@@ -240,7 +243,7 @@ void main() {
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       await settle(tester);
       expect(tester.getCenter(find.text('Centered')).dy, closeTo(250, 20));
-      FluentBar.dismissAndClear();
+      unawaited(FluentBar.closeAll(skipAnimation: true));
       await settle(tester);
 
       tester.view.viewInsets = FakeViewPadding.zero;
@@ -271,6 +274,21 @@ void main() {
   });
 
   group('nowhere to show bars', () {
+    testWidgets('no warning when nothing waits any more: a bar closed before the frame is not a missing setup', (WidgetTester tester) async {
+      manager.resetForTesting();
+      await tester.pumpWidget(const MaterialApp(home: Scaffold(body: SizedBox())));
+      await tester.pump();
+      errors.clear();
+
+      FluentBar.showInfo<void>('Gone', id: 'gone')!.close();
+      expect(FluentBar.allQueueLength, 0);
+      await settle(tester);
+
+      expect(errors, isEmpty);
+
+      await cleanup(tester);
+    });
+
     testWidgets('an app without a scope, an observer or a navigator key gets one warning, and bars appear once a scope is there', (WidgetTester tester) async {
       manager.resetForTesting();
       await tester.pumpWidget(const MaterialApp(home: Scaffold(body: SizedBox())));
@@ -408,7 +426,7 @@ void main() {
 
       entry.close();
       await settle(tester);
-      FluentBar.dismissAndClear();
+      unawaited(FluentBar.closeAll(skipAnimation: true));
       await settle(tester);
 
       expect(find.text('Bye'), findsNothing);
@@ -424,13 +442,13 @@ void main() {
     test('withGestures changes the two gesture flags (also to "not set") and keeps every other field', () {
       Widget place(BuildContext context, Widget child) => child;
       final FluentBarBehavior full = FluentBarBehavior(
-        isForce: true,
+        isForced: true,
         isSwipeEnabled: true,
         useSafeArea: false,
         dismissOnTap: true,
         pauseOnTouch: false,
         priority: FluentBarPriority.high,
-        position: FluentBarPosition.left,
+        position: FluentBarPosition.centerLeft,
         dismissDirection: DismissDirection.horizontal,
         duplicatePolicy: FluentBarDuplicatePolicy.ignore,
         timeoutUpdateInterval: FluentBarUpdateRate.low,

@@ -63,22 +63,16 @@ void main() {
       final Completer<int> ok = Completer<int>();
       final Completer<int> bad = Completer<int>();
       unawaited(
-        FluentBar.future<int>(
-          ok.future,
-          loading: 'Loading 1',
+        FluentBar.info<void>(
+          'Loading 1',
           id: 'l1',
-          success: (int value) => 'Done $value',
-          options: FluentBarOptions<void>(callbacks: FluentBarCallbacks<void>(onProgressCompleted: (_) => completed++)),
-        ),
+        ).copyWith(callbacks: FluentBarCallbacks<void>(onProgressCompleted: (_) => completed++)).showFuture<int>(ok.future, success: (int value) => 'Done $value'),
       );
       unawaited(
-        FluentBar.future<int>(
-          bad.future,
-          loading: 'Loading 2',
-          id: 'l2',
-          error: (Object e) => 'Failed',
-          options: FluentBarOptions<void>(callbacks: FluentBarCallbacks<void>(onProgressFailed: (_) => failed++)),
-        ).catchError((Object _) => 0),
+        FluentBar.info<void>('Loading 2', id: 'l2')
+            .copyWith(callbacks: FluentBarCallbacks<void>(onProgressFailed: (_) => failed++))
+            .showFuture<int>(bad.future, onError: (Object e, StackTrace stackTrace) => 'Failed')
+            .catchError((Object _) => 0),
       );
       await tester.pump();
       expect(FluentBar.allQueueLength, 2);
@@ -115,7 +109,7 @@ void main() {
       await tester.pump();
       expect(FluentBar.allQueueLength, 1);
 
-      queued!.controller.cancelProgress(fallbackMessage: 'Canceled');
+      queued!.controller.cancelProgress(message: 'Canceled');
       await tester.pump();
 
       expect(canceled, 1);

@@ -27,10 +27,6 @@ void main() {
   });
 
   group('HapticHelper', () {
-    test('is a singleton', () {
-      expect(HapticHelper.instance, same(helper));
-    });
-
     test('maps every haptic type to its platform feedback', () async {
       helper.triggerHaptic(FluentBarHapticType.light);
       helper.triggerHaptic(FluentBarHapticType.medium);

@@ -1,6 +1,6 @@
 # Where things are
 
-Version: 1.1.0. Read this to find a class in the source of the package, or a live example in the demo app to send the user to.
+Version: 1.2.0. Read this to find a class in the source of the package, or a live example in the demo app to send the user to.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Where things are in the source
@@ -17,7 +17,7 @@ The rules in `AI_GUIDE.md` apply here too.
 | `lib/src/controllers/` | the controller implementation (internal) and `FluentBarObserver` |
 | `lib/src/exceptions/`, `lib/src/error_handler/` | `FluentBarException`; the error handler that user code runs through |
 | `lib/src/internal/`, `lib/src/utils/` | private helpers (internal) |
-| `lib/src/widgets/` | the bar widgets, `FluentBarTopInset`, `FluentBarBottomInset`, `FluentBarCloseButton`, `FluentBarOwner`, `FluentBarProgressLabel`, `FluentBarTaskProgressWidget` |
+| `lib/src/widgets/` | the bar widgets, `FluentBarAppThemeProvider`, `FluentBarTopInset`, `FluentBarBottomInset`, `FluentBarCloseButton`, `FluentBarOwner`, `FluentBarProgressLabel`, `FluentBarTaskProgressWidget` |
 | `example/lib/screens/` | a runnable screen for every feature |
 
 Where each topic is shown live. The example app is also online at https://rtfmko.github.io/fluent_bar/.
@@ -33,7 +33,7 @@ When you send the user there, give both the path and the code, for example
 | Positions, insets, relocation, touch, close button, actions, screen readers, live control | Behavior & gestures (`behavior_screen.dart`) | `behavior/positions`, `behavior/insets`, `behavior/relocation`, `behavior/touch`, `behavior/close-button`, `behavior/actions`, `behavior/custom-action-swipe-inset`, `behavior/live-bar`, `behavior/screen-readers`, `behavior/entrance-haptics` |
 | Strategies, priorities, forcing, duplicates, tags and `FluentBarOwner` | Queue & duplicates (`queue_screen.dart`) | `queue/settings`, `queue/fill`, `queue/jump`, `queue/duplicates`, `queue/clean-up`, `queue/tags` |
 | One setting on three levels, where to put a setting | Overriding settings (`overrides_screen.dart`) | `overrides/who-wins`, `overrides/where` |
-| Themes, light / dark, types, `typeOverrides` | Themes & types (`themes_screen.dart`) | `themes/theme`, `themes/tweak`, `themes/type`, `themes/type-overrides` |
+| Themes, light / dark, types, `typeOverrides` | Themes & types (`themes_screen.dart`) | `themes/theme`, `themes/app-theme`, `themes/tweak`, `themes/colors`, `themes/type`, `themes/type-overrides` |
 | Every builder, standard parts, theme hooks | Builders (`builders_screen.dart`) | `builders/content-builder`, `builders/standard-parts`, `builders/position-builder`, `builders/transition-effect`, `builders/progress-label`, `builders/action-builder`, `builders/theme-hooks` |
 | Every config default, applied live | Global config (`config_screen.dart`) | `config/code`, `config/placement`, `config/look`, `config/lifetime`, `config/gestures`, `config/queue`, `config/analytics-events`, `config/progress` |
 | Lifecycle, metrics and raw analytics of each bar | Monitor (`monitor_screen.dart`) | `monitor/generator`, `monitor/queues`, `monitor/bars` |

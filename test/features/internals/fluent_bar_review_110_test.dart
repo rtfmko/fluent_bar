@@ -105,7 +105,7 @@ void main() {
     await harness.boot(
       tester,
       size: const Size(150, 600),
-      config: quickConfig.copyWith(defaultTheme: const _ThrowingSpacingTheme(), defaultShowIcons: false),
+      config: quickConfig.copyWith(defaultTheme: const _ThrowingSpacingTheme(), defaultShowIcon: false),
     );
     FluentBar.info<void>('a').persistent().show();
     await harness.settle(tester);

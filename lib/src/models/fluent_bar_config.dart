@@ -29,7 +29,7 @@ class FluentBarConfig {
   final bool enableMultiRegion;
 
   /// Whether bars show an icon. Used when neither the bar nor its type sets it.
-  final bool defaultShowIcons;
+  final bool defaultShowIcon;
 
   /// Turns off the animations of every bar. Used when neither the bar nor its type sets it.
   final bool defaultDisableAnimations;
@@ -69,11 +69,11 @@ class FluentBarConfig {
   /// `null` (default) means measured: the height of the bottom panel wrapped in
   /// `FluentBarBottomInset`, or zero without one. A number is a fixed inset instead of the
   /// measured one. A bar and a type may set their own: the bar, its type, this field, the measured value.
-  final double? bottomInset;
+  final double? defaultBottomInset;
 
-  /// The distance of top bars from the top edge of the screen. Works like [bottomInset]: `null` is
+  /// The distance of top bars from the top edge of the screen. Works like [defaultBottomInset]: `null` is
   /// the height of the app bar wrapped in `FluentBarTopInset` (status bar included), a number is fixed.
-  final double? topInset;
+  final double? defaultTopInset;
 
   /// The lifetime of a bar when neither the bar nor its type sets one.
   final Duration defaultDuration;
@@ -113,7 +113,7 @@ class FluentBarConfig {
   final FluentBarTimeoutBarPosition defaultTimeoutBarPosition;
 
   /// The order of waiting bars.
-  final FluentBarQueueStrategy defaultQueueStrategy;
+  final FluentBarQueueStrategy queueStrategy;
 
   /// What happens when a visible bar moves into a busy region. Used when neither the bar nor its type sets it.
   final FluentBarRelocationStrategy defaultRelocationStrategy;
@@ -140,7 +140,23 @@ class FluentBarConfig {
   final FluentBarEntranceAnimation defaultEntranceAnimation;
 
   /// The look of progress indicators; merged field by field under the bar and its type.
-  final FluentBarProgressTheme progressTheme;
+  final FluentBarProgressTheme defaultProgressTheme;
+
+  /// The color of the countdown line of every bar. Used when neither the bar nor its type sets it; `null` takes it from the theme.
+  final Color? defaultTimeoutBarColor;
+
+  /// The color of the icon of every bar. Used when neither the bar nor its type sets it; `null` takes it from the theme.
+  final Color? defaultIconColor;
+
+  /// The style of the title of every bar, merged over the style from the theme and under the type
+  /// and the bar: `TextStyle(color: …)` changes only the color.
+  final TextStyle? defaultTitleStyle;
+
+  /// The style of the message of every bar, merged over the style from the theme and under the type and the bar.
+  final TextStyle? defaultMessageStyle;
+
+  /// The style of the action label of every bar, merged over the style from the theme and under the type and the bar.
+  final TextStyle? defaultActionStyle;
 
   /// Replaces types for the whole app: every bar of the key type behaves as the value type.
   final Map<FluentBarType, FluentBarType>? typeOverrides;
@@ -179,10 +195,31 @@ class FluentBarConfig {
   /// ```
   final void Function(String line)? debugLogger;
 
+  /// Deprecated: use [defaultBottomInset].
+  @Deprecated('Use defaultBottomInset instead')
+  double? get bottomInset => defaultBottomInset;
+
+  /// Deprecated: use [defaultTopInset].
+  @Deprecated('Use defaultTopInset instead')
+  double? get topInset => defaultTopInset;
+
+  /// Deprecated: use [defaultShowIcon].
+  @Deprecated('Use defaultShowIcon instead')
+  bool get defaultShowIcons => defaultShowIcon;
+
+  /// Deprecated: use [queueStrategy].
+  @Deprecated('Use queueStrategy instead')
+  FluentBarQueueStrategy get defaultQueueStrategy => queueStrategy;
+
+  /// Deprecated: use [defaultProgressTheme].
+  @Deprecated('Use defaultProgressTheme instead')
+  FluentBarProgressTheme get progressTheme => defaultProgressTheme;
+
   /// Creates a config; everything left out keeps its default.
   const FluentBarConfig({
     this.enableMultiRegion = true,
-    this.defaultShowIcons = true,
+    bool? defaultShowIcon,
+    @Deprecated('Use defaultShowIcon instead') bool? defaultShowIcons,
     this.defaultDisableAnimations = false,
     this.defaultUseSafeArea = true,
     this.defaultShowTimeoutBar = false,
@@ -193,8 +230,10 @@ class FluentBarConfig {
     this.defaultPauseOnTouch = true,
     this.defaultSemantics = FluentBarSemantics.announce,
     int maxQueueLength = 15,
-    this.bottomInset,
-    this.topInset,
+    double? defaultBottomInset,
+    double? defaultTopInset,
+    @Deprecated('Use defaultBottomInset instead') double? bottomInset,
+    @Deprecated('Use defaultTopInset instead') double? topInset,
     this.defaultDuration = const Duration(seconds: 4),
     this.enableHaptics = true,
     this.respectSystemReduceMotion = true,
@@ -203,7 +242,8 @@ class FluentBarConfig {
     this.defaultPosition = FluentBarPosition.top,
     this.defaultDismissDirection,
     this.defaultTimeoutBarPosition = FluentBarTimeoutBarPosition.bottom,
-    this.defaultQueueStrategy = const FluentBarSmartQueueStrategy(),
+    FluentBarQueueStrategy? queueStrategy,
+    @Deprecated('Use queueStrategy instead') FluentBarQueueStrategy? defaultQueueStrategy,
     this.defaultRelocationStrategy = FluentBarRelocationStrategy.queueNext,
     this.defaultTimeoutUpdateInterval = FluentBarUpdateRate.medium,
     this.themeStyle = FluentBarThemeStyle.auto,
@@ -212,7 +252,13 @@ class FluentBarConfig {
     this.defaultThemeMode = FluentBarThemeMode.system,
     this.defaultTimeoutBarDirection = FluentBarTimeoutBarDirection.forward,
     this.defaultEntranceAnimation = FluentBarEntranceAnimation.slide,
-    this.progressTheme = const FluentBarProgressTheme(),
+    FluentBarProgressTheme? defaultProgressTheme,
+    @Deprecated('Use defaultProgressTheme instead') FluentBarProgressTheme? progressTheme,
+    this.defaultTimeoutBarColor,
+    this.defaultIconColor,
+    this.defaultTitleStyle,
+    this.defaultMessageStyle,
+    this.defaultActionStyle,
     this.typeOverrides,
     this.disabledAnalyticsEvents = const <FluentBarAnalyticsEvent>{},
     this.duplicateComparator,
@@ -221,7 +267,12 @@ class FluentBarConfig {
     this.defaultBuilder,
     this.debugLogFilter,
     this.debugLogger,
-  }) : maxQueueLength = maxQueueLength < 1 ? 1 : (maxQueueLength > 100 ? 100 : maxQueueLength);
+  }) : defaultShowIcon = defaultShowIcon ?? defaultShowIcons ?? true,
+       maxQueueLength = maxQueueLength < 1 ? 1 : (maxQueueLength > 100 ? 100 : maxQueueLength),
+       defaultBottomInset = defaultBottomInset ?? bottomInset,
+       defaultTopInset = defaultTopInset ?? topInset,
+       queueStrategy = queueStrategy ?? defaultQueueStrategy ?? const FluentBarSmartQueueStrategy(),
+       defaultProgressTheme = defaultProgressTheme ?? progressTheme ?? const FluentBarProgressTheme();
 
   /// A copy with the given fields replaced. `null` keeps a field; the `clear...` flags reset one.
   ///
@@ -231,7 +282,8 @@ class FluentBarConfig {
   /// ```
   FluentBarConfig copyWith({
     bool? enableMultiRegion,
-    bool? defaultShowIcons,
+    bool? defaultShowIcon,
+    @Deprecated('Use defaultShowIcon instead') bool? defaultShowIcons,
     bool? defaultDisableAnimations,
     bool? defaultUseSafeArea,
     bool? defaultShowTimeoutBar,
@@ -242,8 +294,10 @@ class FluentBarConfig {
     bool? defaultPauseOnTouch,
     FluentBarSemantics? defaultSemantics,
     int? maxQueueLength,
-    double? bottomInset,
-    double? topInset,
+    double? defaultBottomInset,
+    double? defaultTopInset,
+    @Deprecated('Use defaultBottomInset instead') double? bottomInset,
+    @Deprecated('Use defaultTopInset instead') double? topInset,
     Duration? defaultDuration,
     bool? enableHaptics,
     bool? respectSystemReduceMotion,
@@ -252,7 +306,8 @@ class FluentBarConfig {
     FluentBarPosition? defaultPosition,
     DismissDirection? defaultDismissDirection,
     FluentBarTimeoutBarPosition? defaultTimeoutBarPosition,
-    FluentBarQueueStrategy? defaultQueueStrategy,
+    FluentBarQueueStrategy? queueStrategy,
+    @Deprecated('Use queueStrategy instead') FluentBarQueueStrategy? defaultQueueStrategy,
     FluentBarRelocationStrategy? defaultRelocationStrategy,
     FluentBarUpdateRate? defaultTimeoutUpdateInterval,
     FluentBarThemeStyle? themeStyle,
@@ -261,7 +316,13 @@ class FluentBarConfig {
     FluentBarThemeMode? defaultThemeMode,
     FluentBarTimeoutBarDirection? defaultTimeoutBarDirection,
     FluentBarEntranceAnimation? defaultEntranceAnimation,
-    FluentBarProgressTheme? progressTheme,
+    FluentBarProgressTheme? defaultProgressTheme,
+    @Deprecated('Use defaultProgressTheme instead') FluentBarProgressTheme? progressTheme,
+    Color? defaultTimeoutBarColor,
+    Color? defaultIconColor,
+    TextStyle? defaultTitleStyle,
+    TextStyle? defaultMessageStyle,
+    TextStyle? defaultActionStyle,
     Map<FluentBarType, FluentBarType>? typeOverrides,
     Set<FluentBarAnalyticsEvent>? disabledAnalyticsEvents,
     FluentBarDuplicateComparator? duplicateComparator,
@@ -271,9 +332,16 @@ class FluentBarConfig {
     bool Function(FluentBarException error)? debugLogFilter,
     void Function(String line)? debugLogger,
     // null in copyWith means "keep", so clearing needs separate flags.
-    bool clearBottomInset = false,
-    bool clearTopInset = false,
+    bool clearDefaultBottomInset = false,
+    bool clearDefaultTopInset = false,
+    @Deprecated('Use clearDefaultBottomInset instead') bool clearBottomInset = false,
+    @Deprecated('Use clearDefaultTopInset instead') bool clearTopInset = false,
     bool clearDefaultTheme = false,
+    bool clearDefaultTimeoutBarColor = false,
+    bool clearDefaultIconColor = false,
+    bool clearDefaultTitleStyle = false,
+    bool clearDefaultMessageStyle = false,
+    bool clearDefaultActionStyle = false,
     bool clearCloseButtonLabel = false,
     bool clearTypeOverrides = false,
     bool clearDuplicateComparator = false,
@@ -284,7 +352,7 @@ class FluentBarConfig {
     bool clearDebugLogger = false,
   }) => FluentBarConfig(
     enableMultiRegion: enableMultiRegion ?? this.enableMultiRegion,
-    defaultShowIcons: defaultShowIcons ?? this.defaultShowIcons,
+    defaultShowIcon: defaultShowIcon ?? defaultShowIcons ?? this.defaultShowIcon,
     defaultDisableAnimations: defaultDisableAnimations ?? this.defaultDisableAnimations,
     defaultUseSafeArea: defaultUseSafeArea ?? this.defaultUseSafeArea,
     defaultShowTimeoutBar: defaultShowTimeoutBar ?? this.defaultShowTimeoutBar,
@@ -295,8 +363,8 @@ class FluentBarConfig {
     defaultPauseOnTouch: defaultPauseOnTouch ?? this.defaultPauseOnTouch,
     defaultSemantics: defaultSemantics ?? this.defaultSemantics,
     maxQueueLength: maxQueueLength ?? this.maxQueueLength,
-    bottomInset: clearBottomInset ? null : (bottomInset ?? this.bottomInset),
-    topInset: clearTopInset ? null : (topInset ?? this.topInset),
+    defaultBottomInset: clearDefaultBottomInset || clearBottomInset ? null : (defaultBottomInset ?? bottomInset ?? this.defaultBottomInset),
+    defaultTopInset: clearDefaultTopInset || clearTopInset ? null : (defaultTopInset ?? topInset ?? this.defaultTopInset),
     defaultDuration: defaultDuration ?? this.defaultDuration,
     enableHaptics: enableHaptics ?? this.enableHaptics,
     respectSystemReduceMotion: respectSystemReduceMotion ?? this.respectSystemReduceMotion,
@@ -305,7 +373,7 @@ class FluentBarConfig {
     defaultPosition: defaultPosition ?? this.defaultPosition,
     defaultDismissDirection: defaultDismissDirection ?? this.defaultDismissDirection,
     defaultTimeoutBarPosition: defaultTimeoutBarPosition ?? this.defaultTimeoutBarPosition,
-    defaultQueueStrategy: defaultQueueStrategy ?? this.defaultQueueStrategy,
+    queueStrategy: queueStrategy ?? defaultQueueStrategy ?? this.queueStrategy,
     defaultRelocationStrategy: defaultRelocationStrategy ?? this.defaultRelocationStrategy,
     defaultTimeoutUpdateInterval: defaultTimeoutUpdateInterval ?? this.defaultTimeoutUpdateInterval,
     themeStyle: themeStyle ?? this.themeStyle,
@@ -314,7 +382,12 @@ class FluentBarConfig {
     defaultThemeMode: defaultThemeMode ?? this.defaultThemeMode,
     defaultTimeoutBarDirection: defaultTimeoutBarDirection ?? this.defaultTimeoutBarDirection,
     defaultEntranceAnimation: defaultEntranceAnimation ?? this.defaultEntranceAnimation,
-    progressTheme: progressTheme ?? this.progressTheme,
+    defaultProgressTheme: defaultProgressTheme ?? progressTheme ?? this.defaultProgressTheme,
+    defaultTimeoutBarColor: clearDefaultTimeoutBarColor ? null : (defaultTimeoutBarColor ?? this.defaultTimeoutBarColor),
+    defaultIconColor: clearDefaultIconColor ? null : (defaultIconColor ?? this.defaultIconColor),
+    defaultTitleStyle: clearDefaultTitleStyle ? null : (defaultTitleStyle ?? this.defaultTitleStyle),
+    defaultMessageStyle: clearDefaultMessageStyle ? null : (defaultMessageStyle ?? this.defaultMessageStyle),
+    defaultActionStyle: clearDefaultActionStyle ? null : (defaultActionStyle ?? this.defaultActionStyle),
     typeOverrides: clearTypeOverrides ? null : (typeOverrides ?? this.typeOverrides),
     disabledAnalyticsEvents: disabledAnalyticsEvents ?? this.disabledAnalyticsEvents,
     duplicateComparator: clearDuplicateComparator ? null : (duplicateComparator ?? this.duplicateComparator),
@@ -331,7 +404,7 @@ class FluentBarConfig {
       other is FluentBarConfig &&
           runtimeType == other.runtimeType &&
           enableMultiRegion == other.enableMultiRegion &&
-          defaultShowIcons == other.defaultShowIcons &&
+          defaultShowIcon == other.defaultShowIcon &&
           defaultDisableAnimations == other.defaultDisableAnimations &&
           defaultUseSafeArea == other.defaultUseSafeArea &&
           defaultShowTimeoutBar == other.defaultShowTimeoutBar &&
@@ -342,8 +415,8 @@ class FluentBarConfig {
           defaultPauseOnTouch == other.defaultPauseOnTouch &&
           defaultSemantics == other.defaultSemantics &&
           maxQueueLength == other.maxQueueLength &&
-          bottomInset == other.bottomInset &&
-          topInset == other.topInset &&
+          defaultBottomInset == other.defaultBottomInset &&
+          defaultTopInset == other.defaultTopInset &&
           defaultDuration == other.defaultDuration &&
           enableHaptics == other.enableHaptics &&
           respectSystemReduceMotion == other.respectSystemReduceMotion &&
@@ -352,7 +425,7 @@ class FluentBarConfig {
           defaultPosition == other.defaultPosition &&
           defaultDismissDirection == other.defaultDismissDirection &&
           defaultTimeoutBarPosition == other.defaultTimeoutBarPosition &&
-          defaultQueueStrategy == other.defaultQueueStrategy &&
+          queueStrategy == other.queueStrategy &&
           defaultRelocationStrategy == other.defaultRelocationStrategy &&
           defaultTimeoutUpdateInterval == other.defaultTimeoutUpdateInterval &&
           themeStyle == other.themeStyle &&
@@ -361,7 +434,12 @@ class FluentBarConfig {
           defaultThemeMode == other.defaultThemeMode &&
           defaultTimeoutBarDirection == other.defaultTimeoutBarDirection &&
           defaultEntranceAnimation == other.defaultEntranceAnimation &&
-          progressTheme == other.progressTheme &&
+          defaultProgressTheme == other.defaultProgressTheme &&
+          defaultTimeoutBarColor == other.defaultTimeoutBarColor &&
+          defaultIconColor == other.defaultIconColor &&
+          defaultTitleStyle == other.defaultTitleStyle &&
+          defaultMessageStyle == other.defaultMessageStyle &&
+          defaultActionStyle == other.defaultActionStyle &&
           mapEquals(typeOverrides, other.typeOverrides) &&
           setEquals(disabledAnalyticsEvents, other.disabledAnalyticsEvents);
 
@@ -388,8 +466,8 @@ class FluentBarConfig {
       defaultPositionBuilder == other.defaultPositionBuilder &&
       defaultTransitionBuilder == other.defaultTransitionBuilder &&
       defaultBuilder == other.defaultBuilder &&
-      progressTheme.labelBuilder == other.progressTheme.labelBuilder &&
-      progressTheme.progressBuilder == other.progressTheme.progressBuilder;
+      defaultProgressTheme.labelBuilder == other.defaultProgressTheme.labelBuilder &&
+      defaultProgressTheme.progressBuilder == other.defaultProgressTheme.progressBuilder;
 
   /// Whether [debugLogFilter] and [debugLogger] are the same as in [other]. They are kept apart from
   /// [hasSameFunctionsAs]: they change nothing on screen, so a new closure must not rebuild the bars.
@@ -399,7 +477,7 @@ class FluentBarConfig {
   @override
   int get hashCode => Object.hashAll(<Object?>[
     enableMultiRegion,
-    defaultShowIcons,
+    defaultShowIcon,
     defaultDisableAnimations,
     defaultUseSafeArea,
     defaultShowTimeoutBar,
@@ -410,8 +488,8 @@ class FluentBarConfig {
     defaultPauseOnTouch,
     defaultSemantics,
     maxQueueLength,
-    bottomInset,
-    topInset,
+    defaultBottomInset,
+    defaultTopInset,
     defaultDuration,
     enableHaptics,
     respectSystemReduceMotion,
@@ -420,7 +498,7 @@ class FluentBarConfig {
     defaultPosition,
     defaultDismissDirection,
     defaultTimeoutBarPosition,
-    defaultQueueStrategy,
+    queueStrategy,
     defaultRelocationStrategy,
     defaultTimeoutUpdateInterval,
     themeStyle,
@@ -429,7 +507,12 @@ class FluentBarConfig {
     defaultThemeMode,
     defaultTimeoutBarDirection,
     defaultEntranceAnimation,
-    progressTheme,
+    defaultProgressTheme,
+    defaultTimeoutBarColor,
+    defaultIconColor,
+    defaultTitleStyle,
+    defaultMessageStyle,
+    defaultActionStyle,
     if (typeOverrides == null) null else Object.hashAllUnordered(typeOverrides!.entries.map((MapEntry<FluentBarType, FluentBarType> e) => Object.hash(e.key, e.value))),
     Object.hashAllUnordered(disabledAnalyticsEvents),
   ]);

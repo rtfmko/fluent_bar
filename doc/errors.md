@@ -1,6 +1,6 @@
 # Errors
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.1.0/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/README.md)
 
 The library never lets your code break a bar or the app. When a callback, builder, theme, type
 or queue strategy throws, or when a call cannot be done as asked, the library catches it, reports
@@ -101,7 +101,7 @@ Each row says when the report comes and what the library does after it.
 
 | `FluentBarErrorType` | When | What the library does |
 |---|---|---|
-| `fluentBarTheme` | A method of a theme threw. | Takes the value from the base theme, or draws the whole bar with the built-in theme of the platform. |
+| `fluentBarTheme` | A method of a theme threw, or `appTheme`. | Takes the value from the base theme, or draws the whole bar with the built-in theme of the platform; after `appTheme` finds the theme of the app by itself. |
 | `fluentBarType` | A getter of a custom `FluentBarType` threw. | Uses the default value of that getter. |
 | `darkMode` | `FluentBarTheme.isDarkMode` threw. Reported once per theme. | A theme subclass that throws gets the light variant. A `copyWith(isDarkMode: …)` that throws gets the answer of the base theme. |
 | `queueEnqueue` | `onEnqueue` of a queue strategy threw. | Puts the bar at the end of the queue. |

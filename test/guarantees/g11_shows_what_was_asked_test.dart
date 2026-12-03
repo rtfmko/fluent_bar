@@ -375,8 +375,8 @@ void main() {
         await harness.settle(tester);
         expect(find.text('Undo'), findsOneWidget);
 
-        entry.updateActions(const FluentBarActions<void>(label: 'Redo'));
-        entry.updateActions(const FluentBarActions<void>(label: 'Retry'));
+        entry.updateAction(const FluentBarAction<void>(label: 'Redo'));
+        entry.updateAction(const FluentBarAction<void>(label: 'Retry'));
         await _wait(tester);
         checkInvariants(tester, harness);
 
@@ -408,7 +408,7 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
 
-        entry.updateActions(const FluentBarActions<void>(label: 'Redo'));
+        entry.updateAction(const FluentBarAction<void>(label: 'Redo'));
         await _wait(tester);
         checkInvariants(tester, harness);
 

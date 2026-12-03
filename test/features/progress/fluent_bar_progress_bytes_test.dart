@@ -13,9 +13,11 @@ void main() {
       expect(FluentBarProgressBytes.formatBytes(1536), '1.5 KB');
       expect(FluentBarProgressBytes.formatBytes(3250586), '3.1 MB');
       expect(FluentBarProgressBytes.formatBytes(50 * mb), '50 MB');
+      expect(FluentBarProgressBytes.formatBytes(102 * 1024 + 400), '102 KB');
       expect(FluentBarProgressBytes.formatBytes(150 * mb + 300000), '150 MB');
       expect(FluentBarProgressBytes.formatBytes(3 * 1024 * mb), '3 GB');
       expect(FluentBarProgressBytes.formatBytes(5 * 1024 * 1024 * mb), '5 TB');
+      expect(FluentBarProgressBytes.formatBytes(2048 * 1024 * 1024 * mb), '2048 TB');
     });
 
     test('can borrow the unit of another number and drop the unit', () {
@@ -41,6 +43,7 @@ void main() {
     });
 
     test('reaching the size completes it, going over does not break it', () {
+      expect(const FluentBarProgressBytes(2, 4).progress, 0.5);
       expect(const FluentBarProgressBytes(50 * mb, 50 * mb).isCompleted, isTrue);
       expect(const FluentBarProgressBytes(50 * mb, 50 * mb).progress, 1.0);
 
@@ -55,6 +58,7 @@ void main() {
 
       expect(state.progress, 0.0);
       expect(state.text, '0 / 50 MB');
+      expect(const FluentBarProgressBytes(-5, null).text, '0 B');
     });
   });
 
@@ -163,7 +167,7 @@ void main() {
         await tester.pump();
 
         double? shownValue() =>
-            circular ? tester.widget<CircularProgressIndicator>(find.byType(CircularProgressIndicator)).value : tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value;
+            circular ? tester.widget<FluentBarRingIndicator>(find.byType(FluentBarRingIndicator)).value : tester.widget<FluentBarLineIndicator>(find.byType(FluentBarLineIndicator)).value;
 
         entry.updateBytes(5 * mb, null);
         await tester.pump();
