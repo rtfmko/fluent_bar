@@ -1,6 +1,6 @@
 # Themes, types and builders
 
-Version: 1.2.0. Read this to change how bars look: themes, light and dark, custom types, replacing a part of the bar.
+Version: 1.3.0. Read this to change how bars look: themes, light and dark, custom types, replacing a part of the bar.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Themes

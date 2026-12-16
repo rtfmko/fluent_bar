@@ -32,10 +32,17 @@ extension FluentBarManagerOverlay on FluentBarManager {
   void _presentInRegion(FluentBarEntry<dynamic> entry, FluentBarRegion region, OverlayState overlay) {
     final FluentBarInternalController<dynamic> internalController = entry.internalController;
 
+    // State listeners, the haptic callback and onShow are user code and may close the bar (or
+    // show another one) on the spot: after each of them the bar must still be the one shown here.
+    bool isStillShown() => identical(_activeItems[region], entry) && !internalController.isDisposed;
+
     _activeItems[region] = entry;
     _dismissingEntries[region] = null;
     _shownOrders[region] = ++_showCounter;
+    // A close() from a state listener is then a close of a shown bar: it ends once and frees the region.
+    internalController.manager = this;
     internalController.changeState(FluentBarLifecycleState.showing);
+    if (!isStillShown()) return;
 
     // The overlay is mounted here (see _getOverlayState), but the insert may still fail, for
     // example if it was passed in from outside in a broken state.
@@ -47,6 +54,8 @@ extension FluentBarManagerOverlay on FluentBarManager {
       overlayEntry.dispose();
       _activeItems[region] = null;
       _discard(entry, reason: FluentBarDismissReason.manual);
+      // The region is free again: the next waiting bar tries after the frame, in the app overlay.
+      _scheduleDequeue();
       return;
     }
     _activeOverlayEntries[region] = overlayEntry;
@@ -57,8 +66,12 @@ extension FluentBarManagerOverlay on FluentBarManager {
     // The bar stays `showing` while it moves in and becomes `visible` when the widget reports the
     // end of the entrance animation. With animations off both happen here, one after the other.
     final Duration entrance = entry.resolveDisableAnimations(_config) ? Duration.zero : entry.resolveTransitionDuration(_config);
+    _watchAppVisibility();
+    internalController.setAppHidden(isHidden: _isAppHidden);
     internalController.startTimersOnShow(isPersistent ? null : actualDuration, this, entrance: entrance);
+    if (!isStillShown()) return;
     _triggerHaptic(entry);
+    if (!isStillShown()) return;
 
     final FluentBarItem<dynamic> item = entry.currentItem;
     unawaited(_safeExecute(item.notifyShown, FluentBarErrorType.callbackShow));

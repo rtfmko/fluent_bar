@@ -31,6 +31,9 @@ extension FluentBarManagerQueue on FluentBarManager {
     _configNotifier.value = _config;
 
     _rebuildActiveBars();
+    for (final FluentBarEntry<dynamic> active in activeItems) {
+      active.internalController.applyConfigChange();
+    }
 
     _rebalanceRegions();
 
@@ -141,8 +144,7 @@ extension FluentBarManagerQueue on FluentBarManager {
     for (final FluentBarRegion candidate in FluentBarRegion.values) {
       final FluentBarEntry<dynamic>? active = _activeItems[candidate];
       // A bar that moves to another region stays the same bar, unless it was closed on the way.
-      final bool isLeaving = _dismissingEntries[candidate] != null && (!_relocating.contains(active) || _closedWhileRelocating.containsKey(active));
-      if (active != null && !isLeaving && matches(active)) {
+      if (active != null && !_isLeaving(candidate) && matches(active)) {
         _handleActiveDuplicate(active, item, policy);
         return active is FluentBarEntry<T> ? active : null;
       }
@@ -501,7 +503,13 @@ extension FluentBarManagerQueue on FluentBarManager {
   });
 
   /// Shows an existing entry out of turn.
-  FluentBarEntry<T> forceEntry<T>(FluentBarEntry<T> entry, {OverlayState? overlayState}) => _forceAndShowEntry(entry, _regionOf(entry), overlayState: overlayState);
+  ///
+  /// An ended entry is left as it is. A shown entry is forced in the region it is shown in, which
+  /// after a config change may differ from the region of its position.
+  FluentBarEntry<T> forceEntry<T>(FluentBarEntry<T> entry, {OverlayState? overlayState}) {
+    if (entry.internalController.isDisposed) return entry;
+    return _forceAndShowEntry(entry, _activeRegionOf(entry.internalController) ?? _regionOf(entry), overlayState: overlayState);
+  }
 
   /// Pulls the queued bar with [id] to the screen out of turn.
   void forceItemFromQueue({required String id, OverlayState? overlayState}) {
@@ -587,12 +595,18 @@ extension FluentBarManagerQueue on FluentBarManager {
     if (insertIndex == 0) _forcedNexts[region] = entry;
 
     final OverlayState? targetOverlay = _getOverlayState(overlayState: overlayState);
-    final FluentBarRegion? occupied = _occupiedRegion(region);
-    final FluentBarEntry<dynamic>? active = occupied == null ? null : _activeItems[occupied];
+    // With one queue the slot is free only when no region shows a bar: after a config change
+    // both may still hold one.
+    final List<FluentBarRegion> occupied = <FluentBarRegion>[
+      for (final FluentBarRegion other in FluentBarRegion.values)
+        if (_activeItems[other] != null && (other == region || !_config.enableMultiRegion)) other,
+    ];
+    // A forced bar on screen is not replaced: the entry waits for it, and the others stay.
+    final bool isBlocked = occupied.any((FluentBarRegion other) => _activeItems[other]!.isForced);
 
     // A forced entry that goes straight to the screen takes no place in the queue, so nothing
     // has to be evicted because of it.
-    final bool showsImmediately = _forcedNexts[region] == entry && targetOverlay != null && (active == null || !active.isForced);
+    final bool showsImmediately = _forcedNexts[region] == entry && targetOverlay != null && !isBlocked;
     final int limit = _config.maxQueueLength + (showsImmediately ? 1 : 0);
 
     while (regionQueue.length > limit) {
@@ -602,10 +616,12 @@ extension FluentBarManagerQueue on FluentBarManager {
     }
     _updateQueueNotifier(region);
 
-    if (active == null) {
+    if (occupied.isEmpty) {
       _showNextForRegion(region, overlayState: targetOverlay);
-    } else if (!active.isForced) {
-      unawaited(_dismissCurrentInRegion(occupied!, reason: FluentBarDismissReason.force, overlayState: targetOverlay, skipAnimation: true));
+    } else if (!isBlocked) {
+      for (final FluentBarRegion other in occupied) {
+        unawaited(_dismissCurrentInRegion(other, reason: FluentBarDismissReason.force, overlayState: targetOverlay, skipAnimation: true));
+      }
     }
 
     return entry;

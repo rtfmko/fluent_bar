@@ -1,9 +1,9 @@
 ---
 name: fluent_bar-migration
-description: Use when upgrading fluent_bar to 1.1.0 or 1.2.0, when the analyzer reports a deprecated fluent_bar member, or when code uses names such as FluentBar.future, mainQueue, forceItem, SmartQueueStrategy, FluentBarActions or dismissAndClear.
+description: Use when upgrading fluent_bar to 1.1.0, 1.2.0 or 1.3.0, when the analyzer reports a deprecated fluent_bar member, or when code uses names such as FluentBar.future, mainQueue, forceItem, SmartQueueStrategy, FluentBarActions or dismissAndClear.
 ---
 
-Version: 1.2.0
+Version: 1.3.0
 
 # Migrate fluent_bar
 
@@ -32,7 +32,7 @@ Version: 1.2.0
 | `FifoQueueStrategy` | `FluentBarFifoQueueStrategy` | `FifoQueueStrategy` |
 | `LifoQueueStrategy` | `FluentBarLifoQueueStrategy` | `LifoQueueStrategy` |
 
-## Renamed in 1.2.0
+## Renamed in 1.2.0 (and `overlayState`, deprecated in 1.3.0)
 
 | Old name | New name | Search for |
 |---|---|---|
@@ -60,6 +60,7 @@ Version: 1.2.0
 | `haptic`, `progressCompletedHaptic` of `FluentBarCallbacks` | `customHaptic`, `customProgressCompletedHaptic` | `FluentBarCallbacks` |
 | `FluentBarConfig.defaultShowIcons` | `defaultShowIcon` | `defaultShowIcons` |
 | `overlayState` of `closeActive`, `closeLatest`, `closeAll` | none | `overlayState` |
+| `overlayState` of `show`, the `show…` calls, `showFuture`, `FluentBar.future`, `force`, `forceQueued`, `show()` / `force()` on a draft and on a shown bar | none: wrap the app in `FluentBarScope` | `overlayState` |
 
 `progressTheme`, `topInset` and `bottomInset` are renamed only in `FluentBarConfig`. On a bar and on a type they keep their names. `haptic` and `progressCompletedHaptic` are renamed only in `FluentBarCallbacks`, `actionOverflow`, `actionLoaderColor` and `actionLoadingWidget` only in `FluentBarAction`: the fields of a behavior and of a type and the methods of a theme keep their names.
 
@@ -129,5 +130,5 @@ setUp(FluentBarTester.reset);
 
 ## More
 
-- [Migrations](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/migrations.md)
-- [Changelog](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/CHANGELOG.md)
+- [Migrations](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/migrations.md)
+- [Changelog](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/CHANGELOG.md)

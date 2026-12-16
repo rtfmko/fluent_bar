@@ -3,7 +3,7 @@ name: fluent_bar-progress
 description: Use when a fluent_bar must show progress for a download, upload or long task, wrap a Future (showFuture), or offer a Cancel or Retry button.
 ---
 
-Version: 1.2.0
+Version: 1.3.0
 
 # Progress bars
 
@@ -57,7 +57,7 @@ final user = await FluentBar.loading<void>('Saving').showFuture(
 );
 ```
 
-`showFuture` is a call on a draft, so the chain sets title, id and look. A draft without progress gets an indeterminate one. It returns the same future: the result and the error still reach the caller. Without `success` or `onError` the text stays and only the type changes. Other parameters: `successType`, `errorType`, `overlayState`.
+`showFuture` is a call on a draft, so the chain sets title, id and look. A draft without progress gets an indeterminate one. It returns the same future: the result and the error still reach the caller. Without `success` or `onError` the text stays and only the type changes. Other parameters: `successType`, `errorType` (`overlayState` is deprecated).
 
 ## Cancel button
 
@@ -114,6 +114,6 @@ A bar with a Retry button is held on screen until the user answers. `onRetry` is
 
 ## More
 
-- [Progress guide](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/progress.md)
-- [Changing a bar after it is shown](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/live-bars.md)
-- [Recipes for dio, bloc and others](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/recipes.md)
+- [Progress guide](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/progress.md)
+- [Changing a bar after it is shown](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/live-bars.md)
+- [Recipes for dio, bloc and others](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/recipes.md)

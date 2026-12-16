@@ -1,6 +1,6 @@
 # Analytics and metrics
 
-Version: 1.2.0. Read this to send bar events to an analytics service or to read the metrics of a bar.
+Version: 1.3.0. Read this to send bar events to an analytics service or to read the metrics of a bar.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Analytics and metrics
@@ -65,7 +65,7 @@ FluentBar.removeAnalyticsListener(onBarEvent);
   interactions become `interaction_tap`, `interaction_action`..., absent values are left out, and
   the payload version adds `id`, `type_name`, `preset`, `tags`, `position`, `action_name`, `pause_reason`,
   `previous_position`. For an event with metrics the metrics value of `position` (where the bar closed) replaces the requested one. Firebase Analytics rejects booleans and nested maps, so `toMap()` does not fit.
-- `paused` / `resumed` carry `pauseReason`: `manual`, `loading`, `action`, `touch`.
+- `paused` / `resumed` carry `pauseReason`: `manual`, `loading`, `action`, `touch`, `background` (the app is hidden or paused; the countdown of a shown bar holds).
 - Mute events with `FluentBarConfig(disabledAnalyticsEvents: {FluentBarAnalyticsEvent.requested})`
   or `patchConfig`; a muted event is not created at all. Suggest this when a listener only needs a
   few events (for example only `shown`, `actionTapped`, `dismissed`).

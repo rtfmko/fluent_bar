@@ -3,7 +3,7 @@ name: fluent_bar-theming
 description: Use when changing how fluent_bar bars look or what their defaults are (themes, light and dark mode, custom FluentBarType, typeOverrides, builders that replace the content, or finding whether a value comes from the bar, its type or the config).
 ---
 
-Version: 1.2.0
+Version: 1.3.0
 
 # Themes, types and builders
 
@@ -137,6 +137,6 @@ Inside `withContent` you still get the queue, timers, gestures and animations. U
 
 ## More
 
-- [Themes, types and builders](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/look.md)
-- [Global config and where a value comes from](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/settings.md)
-- [Every per-bar option](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/options.md)
+- [Themes, types and builders](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/look.md)
+- [Global config and where a value comes from](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/settings.md)
+- [Every per-bar option](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/options.md)

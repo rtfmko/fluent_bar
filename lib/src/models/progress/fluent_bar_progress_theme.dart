@@ -210,6 +210,30 @@ class FluentBarProgressTheme {
     progressBuilder: progressBuilder ?? _progressBuilder,
   );
 
+  /// This theme with the [labelBuilder] and [progressBuilder] of [source], `null` included; the
+  /// values stay.
+  @internal
+  FluentBarProgressTheme withBuildersOf(FluentBarProgressTheme source) => FluentBarProgressTheme(
+    style: _style,
+    position: _position,
+    trackDecoration: _trackDecoration,
+    progressColor: _progressColor,
+    thickness: _thickness,
+    size: _size,
+    showText: _showText,
+    announceUpdates: _announceUpdates,
+    textAlign: _textAlign,
+    textEffect: _textEffect,
+    textEffectDuration: _textEffectDuration,
+    animationDuration: _animationDuration,
+    successIconColor: _successIconColor,
+    successIcon: _successIcon,
+    successIconDuration: _successIconDuration,
+    textStyle: _textStyle,
+    labelBuilder: source._labelBuilder,
+    progressBuilder: source._progressBuilder,
+  );
+
   // Only explicitly set values are compared: a default theme and a theme with the same values
   // set explicitly behave differently when merged.
   @override

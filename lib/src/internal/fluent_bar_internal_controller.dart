@@ -92,6 +92,15 @@ abstract class FluentBarInternalController<T> implements FluentBarController<T> 
   void abortProgressCancel();
 
   /// Puts a shown bar back into the "waiting in the queue" state (a move into a busy region):
-  /// on the next show it appears at [position] and starts its countdown over.
-  void returnToQueue(FluentBarPosition position);
+  /// on the next show it appears at [position] (`null`: where its own settings put it) and starts
+  /// its countdown over.
+  void returnToQueue(FluentBarPosition? position);
+
+  /// The global config changed: a shown bar takes its new duration or persistence, keeping the
+  /// time it has already been on screen.
+  void applyConfigChange();
+
+  /// The app went to the background ([isHidden]) or came back: a shown bar holds its countdown
+  /// while nobody can see it.
+  void setAppHidden({required bool isHidden});
 }

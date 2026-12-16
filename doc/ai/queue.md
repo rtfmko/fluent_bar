@@ -1,6 +1,6 @@
 # Queue, priority, duplicates
 
-Version: 1.2.0. Read this for several bars at once: the queue, priorities, forced bars, duplicates, tags.
+Version: 1.3.0. Read this for several bars at once: the queue, priorities, forced bars, duplicates, tags.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Queue, priority, duplicates

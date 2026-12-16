@@ -1,6 +1,6 @@
 # Migrations
 
-Version: 1.2.0. Read this when code written for fluent_bar does not compile after an update, or
+Version: 1.3.0. Read this when code written for fluent_bar does not compile after an update, or
 when the analyzer reports a deprecated member of fluent_bar.
 
 Every renamed or removed public member is listed here. Its old name stays in the code with
@@ -48,6 +48,7 @@ shown in "Before → After". Use the new name in new code, never the deprecated 
 | `haptic`, `progressCompletedHaptic` of `FluentBarCallbacks` | `customHaptic`, `customProgressCompletedHaptic` | 1.2.0 | 2.0 | `FluentBarCallbacks` | `FluentBarCallbacks(haptic: f)` → `FluentBarCallbacks(customHaptic: f)`; the fields of a behavior and of a type keep their names |
 | `FluentBarConfig.defaultShowIcons` | `defaultShowIcon` | 1.2.0 | 2.0 | `defaultShowIcons` | `FluentBarConfig(defaultShowIcons: false)` → `FluentBarConfig(defaultShowIcon: false)` |
 | `overlayState` of `closeActive`, `closeLatest`, `closeAll` | none | 1.2.0 | 2.0 | `overlayState` | `FluentBar.closeAll(overlayState: o)` → `FluentBar.closeAll()` |
+| `overlayState` of `show`, `showItem`, `showInfo` and the other `show…` calls, `showFuture`, `FluentBar.future`, `force`, `forceItem`, `forceQueued`, `forceItemFromQueue`, `show()` / `force()` on a draft and on a shown bar | none: wrap the app in `FluentBarScope` | 1.3.0 | 2.0 | `overlayState` | `item.show(overlayState: o)` → `item.show()` |
 
 The queue strategies and the result of a queue operation are type aliases of the new classes, so a
 class that `implements FluentBarQueueStrategy` and returns `QueueOperationResult` keeps working
@@ -66,6 +67,14 @@ The renamed enum values are the same values in 1.x: `FluentBarPosition.left == F
 - A `ProgressIndicatorTheme` of the app does not change the indicators of bars; use `FluentBarProgressTheme`.
 - The brightness, font and platform of the app are found without Material; if a bar does not match the app, see
   "The theme of the app" in [look.md](look.md).
+
+## Changes in 1.3.0 to know about
+
+- `FluentBarPauseReason` has a new value `background`. A `switch` over it without a `default` stops compiling until it
+  handles `background` (the countdown of a bar holds while the app is hidden or paused).
+- A `FluentBarScope` inside another one does nothing and reports a warning (`initialization`): keep one scope, at the top
+  of the app. Its `config` and `appTheme` are ignored.
+- The insets of `FluentBarTopInset` and `FluentBarBottomInset` stay under a dialog, a popup or a bottom sheet.
 
 ## Coming in 2.0
 

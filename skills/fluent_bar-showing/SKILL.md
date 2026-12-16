@@ -3,7 +3,7 @@ name: fluent_bar-showing
 description: Use when showing, updating, finding or closing a fluent_bar notification (snackbar, toast, banner, loading bar), adding an action or close button, or waiting for a bar to end.
 ---
 
-Version: 1.2.0
+Version: 1.3.0
 
 # Show and change bars
 
@@ -127,7 +127,7 @@ A bar is a live region and is read out when it appears or when its text changes.
 
 ## More
 
-- [Showing a bar](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/showing.md)
-- [Changing a bar after it is shown](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/live-bars.md)
-- [Every per-bar option](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/options.md)
-- [Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/troubleshooting.md)
+- [Showing a bar](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/showing.md)
+- [Changing a bar after it is shown](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/live-bars.md)
+- [Every per-bar option](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/options.md)
+- [Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/troubleshooting.md)

@@ -1,6 +1,6 @@
 # Global config and overriding settings
 
-Version: 1.2.0. Read this to set defaults for every bar, or to find which level (bar, type, config) a value comes from.
+Version: 1.3.0. Read this to set defaults for every bar, or to find which level (bar, type, config) a value comes from.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Global config (`FluentBarConfig`)
@@ -17,7 +17,7 @@ The rules in `AI_GUIDE.md` apply here too.
 
 `copyWith(null)` keeps a value; to clear one use the flags `clearDefaultTopInset`, `clearDefaultBottomInset`,
 `clearDefaultTheme`, `clearDefaultTimeoutBarColor`, `clearDefaultIconColor`, `clearDefaultTitleStyle`, `clearDefaultMessageStyle`, `clearDefaultActionStyle`, `clearTypeOverrides`, `clearDuplicateComparator`, `clearDefaultBuilder`,
-`clearDefaultPositionBuilder`, `clearDefaultTransitionBuilder`, `clearCloseButtonLabel`, `clearDebugLogFilter`, `clearDebugLogger`. Listen with `FluentBar.configNotifier`.
+`clearDefaultPositionBuilder`, `clearDefaultTransitionBuilder`, `clearCloseButtonLabel`, `clearDefaultDismissDirection`, `clearDebugLogFilter`, `clearDebugLogger`. Listen with `FluentBar.configNotifier`.
 
 ## Overriding settings (where a value comes from)
 
@@ -100,7 +100,7 @@ Choose the level by how many bars need the value:
 
 | Scope | Where to put it |
 |---|---|
-| Every bar | `FluentBarConfig` through `FluentBar.patchConfig` (applies at once, also to visible bars; a running countdown keeps its length, so `defaultDuration` reaches later bars) |
+| Every bar | `FluentBarConfig` through `FluentBar.patchConfig` (applies at once, also to visible bars; a new `defaultDuration` or persistence counts from the time the bar has already been shown) |
 | A built-in type everywhere | `typeOverrides` in the config |
 | A group of bars | a custom `FluentBarType`, or `FluentBarType.x.copyWith(…)` kept in a variable |
 | One bar | the `.with…()` chain or `FluentBarOptions(behavior:, appearance:)` |

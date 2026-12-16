@@ -3,7 +3,7 @@ name: fluent_bar-queue
 description: Use when several fluent_bar bars can appear at once and the order matters (regions, priorities, forced bars, duplicates and the same id, tags for one screen, queue length, or a custom queue strategy).
 ---
 
-Version: 1.2.0
+Version: 1.3.0
 
 # Queue, priority and duplicates
 
@@ -111,5 +111,5 @@ FluentBar.error<void>('Card declined').withTag('checkout').show();
 
 ## More
 
-- [Queue guide](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/queue.md)
-- [Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/troubleshooting.md)
+- [Queue guide](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/queue.md)
+- [Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/troubleshooting.md)

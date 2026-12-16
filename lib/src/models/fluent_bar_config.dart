@@ -343,6 +343,7 @@ class FluentBarConfig {
     bool clearDefaultMessageStyle = false,
     bool clearDefaultActionStyle = false,
     bool clearCloseButtonLabel = false,
+    bool clearDefaultDismissDirection = false,
     bool clearTypeOverrides = false,
     bool clearDuplicateComparator = false,
     bool clearDefaultPositionBuilder = false,
@@ -371,7 +372,7 @@ class FluentBarConfig {
     defaultTransitionDuration: defaultTransitionDuration ?? this.defaultTransitionDuration,
     defaultReverseTransitionDuration: defaultReverseTransitionDuration ?? this.defaultReverseTransitionDuration,
     defaultPosition: defaultPosition ?? this.defaultPosition,
-    defaultDismissDirection: defaultDismissDirection ?? this.defaultDismissDirection,
+    defaultDismissDirection: clearDefaultDismissDirection ? null : (defaultDismissDirection ?? this.defaultDismissDirection),
     defaultTimeoutBarPosition: defaultTimeoutBarPosition ?? this.defaultTimeoutBarPosition,
     queueStrategy: queueStrategy ?? defaultQueueStrategy ?? this.queueStrategy,
     defaultRelocationStrategy: defaultRelocationStrategy ?? this.defaultRelocationStrategy,
@@ -468,6 +469,25 @@ class FluentBarConfig {
       defaultBuilder == other.defaultBuilder &&
       defaultProgressTheme.labelBuilder == other.defaultProgressTheme.labelBuilder &&
       defaultProgressTheme.progressBuilder == other.defaultProgressTheme.progressBuilder;
+
+  /// This config with the functions of [source] ([hasSameFunctionsAs] and [hasSameDebugLogAs]):
+  /// the values stay, so a change made with `patchConfig` survives.
+  @internal
+  FluentBarConfig withFunctionsOf(FluentBarConfig source) => copyWith(
+    duplicateComparator: source.duplicateComparator,
+    clearDuplicateComparator: source.duplicateComparator == null,
+    defaultPositionBuilder: source.defaultPositionBuilder,
+    clearDefaultPositionBuilder: source.defaultPositionBuilder == null,
+    defaultTransitionBuilder: source.defaultTransitionBuilder,
+    clearDefaultTransitionBuilder: source.defaultTransitionBuilder == null,
+    defaultBuilder: source.defaultBuilder,
+    clearDefaultBuilder: source.defaultBuilder == null,
+    defaultProgressTheme: defaultProgressTheme.withBuildersOf(source.defaultProgressTheme),
+    debugLogFilter: source.debugLogFilter,
+    clearDebugLogFilter: source.debugLogFilter == null,
+    debugLogger: source.debugLogger,
+    clearDebugLogger: source.debugLogger == null,
+  );
 
   /// Whether [debugLogFilter] and [debugLogger] are the same as in [other]. They are kept apart from
   /// [hasSameFunctionsAs]: they change nothing on screen, so a new closure must not rebuild the bars.

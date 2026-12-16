@@ -21,6 +21,8 @@ import 'package:fluent_bar/src/internal.dart';
 ///
 /// Naming rule: `showX(...)` shows at once and returns a [FluentBarEntry];
 /// `x(...)` without `show` returns a draft ([FluentBarItem]) for a chain.
+///
+/// The calls work on the one [FluentBarScope] of the app, the outermost one.
 class FluentBar {
   FluentBar._();
 
@@ -187,7 +189,7 @@ class FluentBar {
     T? payload,
     bool? isPersistent,
     FluentBarOptions<T>? options,
-    OverlayState? overlayState,
+    @Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState,
   }) {
     final FluentBarOptions<T> opts = options ?? FluentBarOptions<T>();
 
@@ -215,39 +217,72 @@ class FluentBar {
 
   /// Deprecated: use `item.show()`. Shows a ready [item].
   @Deprecated('Use item.show() instead')
-  static FluentBarEntry<T>? showItem<T>(FluentBarItem<T> item, {OverlayState? overlayState}) => FluentBarManager.instance.show(item, overlayState: overlayState);
+  static FluentBarEntry<T>? showItem<T>(FluentBarItem<T> item, {@Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState}) =>
+      FluentBarManager.instance.show(item, overlayState: overlayState);
 
   /// Shows an info bar.
   ///
   /// ```dart
   /// FluentBar.showInfo('Copied to clipboard');
   /// ```
-  static FluentBarEntry<T>? showInfo<T>(String message, {String? title, String? id, Duration? duration, T? payload, bool? isPersistent, FluentBarOptions<T>? options, OverlayState? overlayState}) =>
-      showCustom<T>(FluentBarType.info, message, title: title, id: id, duration: duration, payload: payload, isPersistent: isPersistent, options: options, overlayState: overlayState);
+  static FluentBarEntry<T>? showInfo<T>(
+    String message, {
+    String? title,
+    String? id,
+    Duration? duration,
+    T? payload,
+    bool? isPersistent,
+    FluentBarOptions<T>? options,
+    @Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState,
+  }) => showCustom<T>(FluentBarType.info, message, title: title, id: id, duration: duration, payload: payload, isPersistent: isPersistent, options: options, overlayState: overlayState);
 
   /// Shows a success bar.
   ///
   /// ```dart
   /// FluentBar.showSuccess('Profile saved');
   /// ```
-  static FluentBarEntry<T>? showSuccess<T>(String message, {String? title, String? id, Duration? duration, T? payload, bool? isPersistent, FluentBarOptions<T>? options, OverlayState? overlayState}) =>
-      showCustom<T>(FluentBarType.success, message, title: title, id: id, duration: duration, payload: payload, isPersistent: isPersistent, options: options, overlayState: overlayState);
+  static FluentBarEntry<T>? showSuccess<T>(
+    String message, {
+    String? title,
+    String? id,
+    Duration? duration,
+    T? payload,
+    bool? isPersistent,
+    FluentBarOptions<T>? options,
+    @Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState,
+  }) => showCustom<T>(FluentBarType.success, message, title: title, id: id, duration: duration, payload: payload, isPersistent: isPersistent, options: options, overlayState: overlayState);
 
   /// Shows a warning bar.
   ///
   /// ```dart
   /// FluentBar.showWarning('Storage is almost full');
   /// ```
-  static FluentBarEntry<T>? showWarning<T>(String message, {String? title, String? id, Duration? duration, T? payload, bool? isPersistent, FluentBarOptions<T>? options, OverlayState? overlayState}) =>
-      showCustom<T>(FluentBarType.warning, message, title: title, id: id, duration: duration, payload: payload, isPersistent: isPersistent, options: options, overlayState: overlayState);
+  static FluentBarEntry<T>? showWarning<T>(
+    String message, {
+    String? title,
+    String? id,
+    Duration? duration,
+    T? payload,
+    bool? isPersistent,
+    FluentBarOptions<T>? options,
+    @Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState,
+  }) => showCustom<T>(FluentBarType.warning, message, title: title, id: id, duration: duration, payload: payload, isPersistent: isPersistent, options: options, overlayState: overlayState);
 
   /// Shows an error bar.
   ///
   /// ```dart
   /// FluentBar.showError('Payment failed', title: 'Checkout');
   /// ```
-  static FluentBarEntry<T>? showError<T>(String message, {String? title, String? id, Duration? duration, T? payload, bool? isPersistent, FluentBarOptions<T>? options, OverlayState? overlayState}) =>
-      showCustom<T>(FluentBarType.error, message, title: title, id: id, duration: duration, payload: payload, isPersistent: isPersistent, options: options, overlayState: overlayState);
+  static FluentBarEntry<T>? showError<T>(
+    String message, {
+    String? title,
+    String? id,
+    Duration? duration,
+    T? payload,
+    bool? isPersistent,
+    FluentBarOptions<T>? options,
+    @Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState,
+  }) => showCustom<T>(FluentBarType.error, message, title: title, id: id, duration: duration, payload: payload, isPersistent: isPersistent, options: options, overlayState: overlayState);
 
   /// Shows a bar with a custom type (see [custom]).
   static FluentBarEntry<T>? showCustom<T>(
@@ -259,7 +294,7 @@ class FluentBar {
     T? payload,
     bool? isPersistent,
     FluentBarOptions<T>? options,
-    OverlayState? overlayState,
+    @Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState,
   }) => show<T>(message: message, type: type, title: title, id: id, duration: duration, payload: payload, isPersistent: isPersistent, options: options, overlayState: overlayState);
 
   /// See [snack].
@@ -271,7 +306,7 @@ class FluentBar {
     Duration? duration,
     String? id,
     T? payload,
-    OverlayState? overlayState,
+    @Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState,
   }) => _show<T>(
     snack<T>(message, action: action, onAction: onAction, type: type, duration: duration, id: id, payload: payload),
     overlayState: overlayState,
@@ -285,7 +320,7 @@ class FluentBar {
     FluentBarPosition position = FluentBarPosition.bottom,
     String? id,
     T? payload,
-    OverlayState? overlayState,
+    @Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState,
   }) => _show<T>(
     toast<T>(message, type: type, duration: duration, position: position, id: id, payload: payload),
     overlayState: overlayState,
@@ -300,18 +335,25 @@ class FluentBar {
     FluentBarType type = FluentBarType.info,
     String? id,
     T? payload,
-    OverlayState? overlayState,
+    @Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState,
   }) => _show<T>(
     banner<T>(message, title: title, action: action, onAction: onAction, type: type, id: id, payload: payload),
     overlayState: overlayState,
   );
 
   /// See [loading].
-  static FluentBarEntry<T>? showLoading<T>(String message, {String? title, FluentBarType type = FluentBarType.info, bool linear = false, String? id, T? payload, OverlayState? overlayState}) =>
-      _show<T>(
-        loading<T>(message, title: title, type: type, linear: linear, id: id, payload: payload),
-        overlayState: overlayState,
-      );
+  static FluentBarEntry<T>? showLoading<T>(
+    String message, {
+    String? title,
+    FluentBarType type = FluentBarType.info,
+    bool linear = false,
+    String? id,
+    T? payload,
+    @Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState,
+  }) => _show<T>(
+    loading<T>(message, title: title, type: type, linear: linear, id: id, payload: payload),
+    overlayState: overlayState,
+  );
 
   /// Deprecated: use `FluentBar.loading(...).showFuture(...)`.
   ///
@@ -332,7 +374,7 @@ class FluentBar {
     FluentBarType successType = FluentBarType.success,
     FluentBarType errorType = FluentBarType.error,
     FluentBarOptions<void>? options,
-    OverlayState? overlayState,
+    @Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState,
   }) {
     final FluentBarOptions<void> opts = options ?? const FluentBarOptions<void>();
 
@@ -364,7 +406,8 @@ class FluentBar {
     return entry != null;
   }
 
-  /// The bars with [tag], shown or waiting in the queue.
+  /// The bars with [tag], shown or waiting in the queue; a bar that is already leaving the screen
+  /// is not included.
   static List<FluentBarEntry<dynamic>> findByTag(String tag) => FluentBarManager.instance.findByTag(tag);
 
   /// Closes every bar with [tag]: a shown one with its animation, queued ones are removed and
@@ -376,9 +419,7 @@ class FluentBar {
   /// ```
   static int closeTag(String tag, {FluentBarDismissReason reason = FluentBarDismissReason.manual}) {
     final List<FluentBarEntry<dynamic>> entries = findByTag(tag);
-    for (final FluentBarEntry<dynamic> entry in entries) {
-      entry.controller.close(reason: reason);
-    }
+    FluentBarManager.instance.closeEntries(entries, reason: reason);
     return entries.length;
   }
 
@@ -447,22 +488,25 @@ class FluentBar {
   /// ```dart
   /// FluentBar.force(FluentBar.error('Session expired'));
   /// ```
-  static FluentBarEntry<T> force<T>(FluentBarItem<T> item, {OverlayState? overlayState}) => FluentBarManager.instance.forceItem<T>(item, overlayState: overlayState);
+  static FluentBarEntry<T> force<T>(FluentBarItem<T> item, {@Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState}) =>
+      FluentBarManager.instance.forceItem<T>(item, overlayState: overlayState);
 
   /// Deprecated: use [force]. Shows [item] out of turn, replacing the bar on screen.
   @Deprecated('Use force instead')
-  static FluentBarEntry<T> forceItem<T>(FluentBarItem<T> item, {OverlayState? overlayState}) => force<T>(item, overlayState: overlayState);
+  static FluentBarEntry<T> forceItem<T>(FluentBarItem<T> item, {@Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState}) =>
+      force<T>(item, overlayState: overlayState);
 
   /// Pulls a queued bar to the screen out of turn.
   ///
   /// ```dart
   /// FluentBar.forceQueued(id: 'sync');
   /// ```
-  static void forceQueued({required String id, OverlayState? overlayState}) => FluentBarManager.instance.forceItemFromQueue(id: id, overlayState: overlayState);
+  static void forceQueued({required String id, @Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState}) =>
+      FluentBarManager.instance.forceItemFromQueue(id: id, overlayState: overlayState);
 
   /// Deprecated: use [forceQueued]. Pulls a queued bar to the screen out of turn.
   @Deprecated('Use forceQueued instead')
-  static void forceItemFromQueue({required String id, OverlayState? overlayState}) => forceQueued(id: id, overlayState: overlayState);
+  static void forceItemFromQueue({required String id, @Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState}) => forceQueued(id: id, overlayState: overlayState);
 
   /// The bars that are on screen right now.
   static List<FluentBarEntry<dynamic>> get activeItems => FluentBarManager.instance.activeItems;

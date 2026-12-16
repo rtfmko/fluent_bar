@@ -1,6 +1,6 @@
 # Changing a bar after it is shown
 
-Version: 1.2.0. Read this to change, find or close a bar that is already on screen.
+Version: 1.3.0. Read this to change, find or close a bar that is already on screen.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Changing a bar after it is shown
@@ -71,9 +71,8 @@ listeners are notified right after the frame. Do not wrap such calls in
 Closing from code gives the dismiss reason `manual`. `close`, `closeTag`, `closeActive`, `closeAll`,
 `entry.close` and `controller.close` take `reason:` (a `FluentBarDismissReason`, default `manual`) when another is more
 accurate; it applies to waiting bars too, which get `dismissed` and `onDismiss` once with that
-reason (`clearQueue` uses `manual`); `closeActive` and `closeAll` also take `skipAnimation: true` (no exit animation). The calls
-that show a bar take `overlayState:` (the overlay to use instead of the one the library
-finds). Re-showing a bar with the same `id` replaces the item as a whole (only a running progress is
+reason (`clearQueue` uses `manual`); `closeActive` and `closeAll` also take `skipAnimation: true` (no exit animation). The `overlayState:`
+of the calls that show a bar is deprecated (see migrations). Re-showing a bar with the same `id` replaces the item as a whole (only a running progress is
 carried over): a `persistent()` bar shown again without `persistent()` is no longer persistent. A bar with no `id` can only be reached through
 the entry returned by `show()`.
 

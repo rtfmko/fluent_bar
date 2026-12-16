@@ -172,6 +172,7 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
     if (_isLoading && _loadingHoldsTime) return FluentBarPauseReason.loading;
     if (_isActionRunning) return FluentBarPauseReason.action;
     if (_isTouchHoldReported) return FluentBarPauseReason.touch;
+    if (_isAppHidden) return FluentBarPauseReason.background;
     return null;
   }
 
@@ -192,7 +193,15 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
 
   FluentBarConfig get _config => _owner.config;
 
-  bool get _isHeld => _isPausedByUser || _isHeldByTouch || (_isLoading && _loadingHoldsTime) || _isActionRunning;
+  bool get _isHeld => _isPausedByUser || _isHeldByTouch || (_isLoading && _loadingHoldsTime) || _isActionRunning || _isAppHidden;
+
+  bool _isAppHidden = false;
+
+  /// The entrance animation of the shown bar, for the fallback that waits while the app is hidden.
+  Duration _entrance = Duration.zero;
+
+  /// The entrance fallback was postponed because the app was hidden.
+  Duration? _pendingEntrance;
 
   /// Creates a controller for [initialItem]; the bar starts in the queued state.
   FluentBarControllerImpl(FluentBarItem<T> initialItem) : _itemNotifier = _ItemNotifier<T>(initialItem) {
@@ -322,7 +331,7 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
   }
 
   @override
-  void returnToQueue(FluentBarPosition position) {
+  void returnToQueue(FluentBarPosition? position) {
     if (_isDisposed) return;
 
     _isShown = false;
@@ -342,11 +351,17 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
     _dismissCompleter = Completer<void>();
 
     final FluentBarItem<T> item = _itemNotifier.value;
-    _itemNotifier.value = item.copyWith(behavior: item.behavior.copyWith(position: position));
+    if (position != null) _itemNotifier.value = item.copyWith(behavior: item.behavior.copyWith(position: position));
 
     _lifetime.reset(_itemBudget);
     _setState(FluentBarLifecycleState.queued);
     _sync();
+  }
+
+  @override
+  void applyConfigChange() {
+    if (_isDisposed || !_isShown) return;
+    _applyItemBudget(reset: false);
   }
 
   @override
@@ -414,11 +429,34 @@ class FluentBarControllerImpl<T> implements FluentBarInternalController<T> {
     // an entrance animation that is right now.
     _entranceTimer?.cancel();
     _entranceTimer = null;
+    _pendingEntrance = null;
+    _entrance = entrance;
     if (entrance <= Duration.zero) {
       markEntranceCompleted();
+    } else if (_isAppHidden) {
+      // No frames run in the background: the fallback would make the bar visible unseen.
+      _pendingEntrance = entrance;
     } else {
       _entranceTimer = Timer(entrance + entranceFallbackDelay, markEntranceCompleted);
     }
+  }
+
+  @override
+  void setAppHidden({required bool isHidden}) {
+    if (_isDisposed || _isAppHidden == isHidden) return;
+    _isAppHidden = isHidden;
+
+    final bool isEntering = _stateNotifier.value == FluentBarLifecycleState.showing;
+    if (isHidden && _entranceTimer != null) {
+      _entranceTimer!.cancel();
+      _entranceTimer = null;
+      if (isEntering) _pendingEntrance = _entrance;
+    } else if (!isHidden && _pendingEntrance != null) {
+      final Duration entrance = _pendingEntrance!;
+      _pendingEntrance = null;
+      if (isEntering) _entranceTimer = Timer(entrance + entranceFallbackDelay, markEntranceCompleted);
+    }
+    _sync();
   }
 
   @override

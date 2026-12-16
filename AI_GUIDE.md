@@ -1,13 +1,13 @@
 # fluent_bar: guide for AI assistants
 
 Version 2.0 will publish a list of guarantees: what the library promises whatever the app does.
-Version 1.2.0 meets them in part, so rely on the behaviour described in these files.
+Version 1.3.0 meets them in part, so rely on the behaviour described in these files.
 
 This file is written for an AI coding assistant. Read it in full, then open only the file in
 `doc/ai/` that your task needs. Everything here matches the public API of the package; when in
 doubt, read the source in `lib/src/` rather than guessing.
 
-- Version: 1.2.0. The installed version is in the `pubspec.lock` of the app (entry `fluent_bar:`,
+- Version: 1.3.0. The installed version is in the `pubspec.lock` of the app (entry `fluent_bar:`,
   field `version`). If the versions differ, make sure you are reading `AI_GUIDE.md` from the root of
   the installed package (the path from `.dart_tool/package_config.json`) and use that one; if you
   already are, `pubspec.lock` changed without `flutter pub get`, so tell the user to run it. Do not

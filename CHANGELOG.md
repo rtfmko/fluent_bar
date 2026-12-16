@@ -1,3 +1,42 @@
+## 1.3.0
+
+Fixes the known bugs of the queue, the lifecycle and the setup. Code written for 1.2.0 compiles without changes, with one exception: a `switch` over `FluentBarPauseReason` without a `default` needs the new `background` case (see Changed). The analyzer now points at the `overlayState` arguments (see Deprecated).
+
+### Added
+
+* `clearDefaultDismissDirection` in `FluentBarConfig.copyWith`.
+
+### Changed
+
+* **Breaking for an exhaustive `switch`:** new value `FluentBarPauseReason.background`. The countdown of a bar on screen holds while the app is in the background (hidden or paused), so a bar no longer expires unseen; `paused` / `resumed` report it with this reason. A `switch` over `FluentBarPauseReason` without a `default` stops compiling until it handles `background`.
+* A `FluentBarScope` inside another one is reported once as a warning (`initialization`) and does nothing: bars show in the overlay of the outer scope, and the `config` and `appTheme` of the inner one are ignored. Before, the inner scope took every bar and replaced the global config. Keep one scope, at the top of the app.
+* The insets of `FluentBarTopInset` and `FluentBarBottomInset` stay while a dialog, a popup or a bottom sheet is open; they are withdrawn only under another full screen.
+* A bar on screen follows a change of its duration or persistence in the config (a new `defaultDuration`, a type made persistent), keeping the time it has already been shown. Before, the new timing applied only to bars shown later.
+
+### Fixed
+
+* `FluentBar.find` and `FluentBar.close` with an id reach a bar waiting with that id while a bar with the same id leaves the screen; `findByTag` and `closeTag` skip bars that are already leaving.
+* `force()` on a bar that has already ended does nothing; before, it closed the bar on screen and could drop a waiting bar.
+* With `enableMultiRegion: false`, `force()` on a bar left in the bottom region by the config change keeps it where it is instead of closing the other bar and holding it twice.
+* A bar closed by a listener of its own state as it starts showing ends once, calls `onDismiss` and frees its region.
+* A waiting bar that moves to the queue of another region (a new position) keeps that queue within `maxQueueLength`.
+* With `enableMultiRegion: false` and bars left in both regions by the change, a forced bar waits while one of them is forced instead of closing the other and overfilling the queue.
+* `closeTag` and `FluentBarOwner` remove the waiting bars of the tag before closing the shown ones, so none of them shows for a moment.
+* `FluentBarTester.reset` also ends the bars that `onDismiss` callbacks show during the reset.
+* A bar whose `onTap` turns loading on or closes it is no longer closed by `dismissOnTap` after the tap; a second tap while an async `onTap` runs is ignored.
+* `await closeAll()`, `closeActive()` and `closeLatest()` complete after a bar that was already leaving is gone.
+* After a failed insert into an overlay, the next waiting bar is shown.
+* `FluentBar.initialize` applies its config (queue limit, regions, looks) to bars requested before it.
+* A bar shown again after the app replaced its `FluentBarScope` keeps following the default position of the config.
+* A bar leaving by timeout that a moving bar replaces (`forceReplace`) keeps its `timeout` reason; a `forceReplace` onto a region whose bar is moving away waits for it instead of ending it.
+* A rebuild of the parent of `FluentBarScope` whose config has a function written inline (a builder, the label or progress builder of `defaultProgressTheme`) no longer undoes `patchConfig`: only the functions of the scope config are taken.
+
+### Deprecated
+
+Removed in 2.0; see [Migrations](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/migrations.md).
+
+* The `overlayState` of `show`, `showItem`, the `show…` calls, `showFuture`, `FluentBar.future`, `force`, `forceItem`, `forceQueued`, `forceItemFromQueue`, and of `show()` / `force()` on a draft and on a shown bar: leave it out, bars are shown in the overlay of `FluentBarScope`.
+
 ## 1.2.0
 
 Works with every Flutter from 3.32: with Material and Cupertino of the SDK, with `material_ui` and `cupertino_ui`, and without any of them. The library no longer imports Material or Cupertino. Code written for 1.1.0 compiles without changes, except a class of the app that implements `FluentBarController` itself (see Deprecated).
