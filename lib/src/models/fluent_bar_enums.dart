@@ -146,6 +146,9 @@ enum FluentBarPauseReason {
   /// The user holds the bar with a finger or the cursor longer than a short threshold; a plain
   /// tap and an accidental hover do not count as a pause.
   touch,
+
+  /// The app is in the background (hidden or paused): nobody can see the bar.
+  background,
 }
 
 /// How important a bar is: a higher priority is shown earlier.
@@ -565,7 +568,7 @@ enum FluentBarErrorType {
   /// A custom haptic callback threw.
   hapticExternal('Haptic: Trigger External'),
 
-  /// The library was initialized more than once.
+  /// The library was initialized more than once, or a `FluentBarScope` is inside another one.
   initialization('Manager: Multiple init'),
 
   /// A bar was dropped because the queue was full.

@@ -414,6 +414,9 @@ class _FluentBarWrapperState<T> extends State<FluentBarWrapper<T>> with TickerPr
     return DefaultFluentBarWidget<T>(entry: entry, config: widget.config);
   }
 
+  /// An async onTap is running: a second tap waits for it instead of running it again.
+  bool _isTapRunning = false;
+
   Widget _buildTapHandler(BuildContext context, FluentBarEntry<T> entry, Widget child) {
     final FluentBarCallbacks<T>? callbacks = entry.currentItem.callbacks;
     final bool dismissOnTap = entry.resolveDismissOnTap(widget.config);
@@ -426,17 +429,23 @@ class _FluentBarWrapperState<T> extends State<FluentBarWrapper<T>> with TickerPr
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () async {
-        final FluentBarLifecycleState state = entry.controller.stateNotifier.value;
-        if (state != FluentBarLifecycleState.visible && state != FluentBarLifecycleState.showing) return;
+        if (_isTapRunning || !entry.controller.stateNotifier.value.isInteractive) return;
 
         entry.internalController.recordInteraction(FluentBarInteraction.tap);
         FluentBarManager.instance.notifyAnalytics(FluentBarAnalyticsEvent.tapped, entry.currentItem);
 
         if (hasOnTap) {
-          await FluentBarErrorHandler.instance.executeSafeAsync(overrideCall: () => callbacks!.onTap!(entry.currentItem.payload), type: FluentBarErrorType.callbackTap);
+          _isTapRunning = true;
+          try {
+            await FluentBarErrorHandler.instance.executeSafeAsync(overrideCall: () => callbacks!.onTap!(entry.currentItem.payload), type: FluentBarErrorType.callbackTap);
+          } finally {
+            _isTapRunning = false;
+          }
+          // onTap may have closed the bar or changed its gestures (setLoading turns the tap off).
+          if (!mounted || entry.internalController.isDisposed || !entry.controller.stateNotifier.value.isInteractive) return;
         }
 
-        if (dismissOnTap) {
+        if (entry.resolveDismissOnTap(widget.config)) {
           entry.controller.close(reason: FluentBarDismissReason.tap);
         }
       },

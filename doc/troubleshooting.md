@@ -1,6 +1,6 @@
 # Troubleshooting
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/README.md)
 
 ## Troubleshooting
 
@@ -30,11 +30,12 @@ One of these keeps it: unfinished progress (finish it with `completeProgress`, `
 `cancelProgress`), `.persistent()`, the `banner` preset, or `failProgress` with a Retry button,
 which waits for an answer until the user taps something.
 
-### A bar lies over the bottom navigation while a dialog or a sheet is open
+### A bar lies over the bottom navigation while another screen is open
 
-While another screen, a dialog or a sheet covers the screen, the inset measured by
-`FluentBarBottomInset` (and `FluentBarTopInset`) is withdrawn. An inset set on the bar is stronger
-than the measured one, so give such a bar its own:
+While another full screen covers the screen, the inset measured by `FluentBarBottomInset` (and
+`FluentBarTopInset`) is withdrawn; under a dialog, a popup or a bottom sheet it stays. If the new
+screen has its own panel, wrap that panel too. An inset set on the bar is stronger than the measured
+one, so a bar can also be given its own:
 
 ```dart
 FluentBar.error<void>('Could not save').withInsets(bottom: 80).show();

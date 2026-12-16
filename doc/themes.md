@@ -1,10 +1,10 @@
 # Themes
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/README.md)
 
 ## Themes
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.2.0/doc/media/themes.gif" width="300" alt="The same bar in the built-in themes"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.3.0/doc/media/themes.gif" width="300" alt="The same bar in the built-in themes"></p>
 
 A **theme** decides how a bar looks: colors, shape, text styles, icons, padding. What kind of bar it
 is and how it behaves by default is the job of a [type](types.md).

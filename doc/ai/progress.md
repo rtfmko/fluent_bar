@@ -1,6 +1,6 @@
 # Progress
 
-Version: 1.2.0. Read this for a download, an upload, a task with progress, a `Future`, a Cancel or a Retry button.
+Version: 1.3.0. Read this for a download, an upload, a task with progress, a `Future`, a Cancel or a Retry button.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Progress
@@ -76,11 +76,14 @@ final user = await FluentBar.loading<void>('Saving…').showFuture(
 ```
 
 `showFuture` is a call on a draft, so `title`, `id`, `type` and the other chain calls set the look.
-A draft without a progress gets an indeterminate one. Other parameters: `successType`, `errorType`,
-`overlayState`. Without `success` or `onError` the text stays and only the type changes.
+A draft without a progress gets an indeterminate one. Other parameters: `successType`, `errorType`
+(`overlayState` is deprecated). Without `success` or `onError` the text stays and only the type changes.
 `FluentBar.future` is deprecated and goes in 2.0.
 
 It returns the same future: the result and the exception still reach the caller.
+
+Two `showFuture` calls with the same id drive one bar: the future that finishes first completes or
+fails it, and the later one finds it already finished. Give each task its own id for a bar per task.
 
 ### Download with a Cancel button
 

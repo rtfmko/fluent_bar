@@ -1,10 +1,10 @@
 # Queue and duplicates
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/README.md)
 
 ## Regions and the queue
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.2.0/doc/media/queue.gif" width="300" alt="Five bars shown one after another"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.3.0/doc/media/queue.gif" width="300" alt="Five bars shown one after another"></p>
 
 The screen has **two regions**, and each one shows **one bar at a time** and keeps its own queue:
 
@@ -160,7 +160,7 @@ FluentBar.info<void>('I booked a table').withTitle('Alex').withMeta({'chat': 'al
 
 ## Bars of one screen
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.2.0/doc/media/tags.gif" width="300" alt="Three checkout bars disappear when the checkout panel leaves the screen"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.3.0/doc/media/tags.gif" width="300" alt="Three checkout bars disappear when the checkout panel leaves the screen"></p>
 
 Bars live above every screen, so a bar outlives the screen that showed it. Usually that is the
 point: "Saved" should still be there after the form closes. A bar that makes sense only on its

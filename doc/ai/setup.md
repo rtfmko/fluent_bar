@@ -1,6 +1,6 @@
 # Setup
 
-Version: 1.2.0. Read this to set up the package in an app, or to understand how bars, regions and the queue work.
+Version: 1.3.0. Read this to set up the package in an app, or to understand how bars, regions and the queue work.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Setup
@@ -19,6 +19,10 @@ final navigatorKey = GlobalKey<NavigatorState>();
 FluentBar.initialize(config: const FluentBarConfig(), navigatorKey: navigatorKey);
 MaterialApp(navigatorKey: navigatorKey, home: const Home());
 ```
+
+`FluentBar` works on the one `FluentBarScope` of the app, the outermost. A scope inside another one
+is reported once (`initialization`, warning) and does nothing: it shows its child, the outer scope
+keeps the overlay and the config.
 
 The config can be set or changed at any time, also before `runApp`:
 
@@ -42,8 +46,9 @@ Scaffold(
 );
 ```
 
-Bottom bars also rise above the on-screen keyboard by themselves. While another screen, a dialog
-or a sheet covers the screen, its insets are withdrawn; the keyboard is always taken into account.
+Bottom bars also rise above the on-screen keyboard by themselves. While another full screen
+covers the screen, its insets are withdrawn; under a dialog, a popup or a bottom sheet they stay. The
+keyboard is always taken into account.
 
 ## Mental model
 

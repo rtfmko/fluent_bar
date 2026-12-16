@@ -1,6 +1,6 @@
 # Errors
 
-Version: 1.2.0. Read this to report the errors of the library to a crash reporter, or to find out what a reported error means.
+Version: 1.3.0. Read this to report the errors of the library to a crash reporter, or to find out what a reported error means.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Errors
@@ -53,7 +53,8 @@ FluentBar.addErrorHandler((FluentBarException error, StackTrace stackTrace) {
   - queue strategy: `queueEnqueue`, `queueDequeue`; haptics: `hapticInternal`, `hapticExternal`;
   - warnings (misuse, recovered): `overlay`, `queueOverflow`, `payloadTypeMismatch`,
     `subtractDuration`, `invalidCall` (arguments that do not fit together), `patchCallback` when `patchAppearance` gets back an appearance of another
-    payload type; setup, reported as an error: `initialization` (`initialize` called twice).
+    payload type; setup: `initialization` (an error when `initialize` is called twice, a warning for
+    a `FluentBarScope` inside another one).
 
 ### What the library does after each type
 
@@ -83,6 +84,7 @@ FluentBar.addErrorHandler((FluentBarException error, StackTrace stackTrace) {
 | `subtractDuration` (`warning`) | at least as much time taken as was left (a persistent bar is skipped silently) | the countdown is not changed |
 | `invalidCall` (`warning`) | arguments that do not fit together: `failProgress` with only one of `retryLabel` and `onRetry`; a negative amount for `addDuration` / `subtractDuration`; a progress value outside `0…1` or a bad fraction passed to `updateValue` / `updateFraction` / `updateProgress`; a NaN or infinite intensity or scale for `shake`, `bounce`, `pulse`, `heartbeat`, `customEffect`, `triggerEffect` | the bar fails as usual, without a Retry button and without waiting for an answer; the other bad arguments are ignored |
 | `initialization` (`error`) | `FluentBar.initialize` called twice | the call is ignored; use `updateConfig` / `patchConfig` |
+| `initialization` (`warning`) | a `FluentBarScope` inside another `FluentBarScope` | the inner scope does nothing; keep one scope at the top of the app |
 
 A bad progress value does not assert: `FluentBarProgressState.value` outside `0.0 … 1.0` or a
 `fraction` with `total <= 0` or `current` outside `0 … total` can be created, but passing it to

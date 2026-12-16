@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Version: 1.2.0. Read this when something behaves unexpectedly or the user reports a problem with a bar.
+Version: 1.3.0. Read this when something behaves unexpectedly or the user reports a problem with a bar.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Troubleshooting
@@ -15,7 +15,7 @@ try/catch, a second bar): each case below has a direct answer.
 | A second bar instead of an update | missing or different `id`, policy `allow`, or another type argument for the same `id` | the same `id` and the same type argument; see `queue.md` |
 | A bar is light in a dark app, or has another font | the app has a theme the library cannot find, or a mode is forced (`.light()`, type `themeMode`, `defaultThemeMode`) | `FluentBarScope.builder(appTheme: (context) => FluentBarAppTheme(brightness: …))`, see [look.md](look.md) |
 | A bar does not close by itself | unfinished progress, `.persistent()`, the `banner` preset, or `failProgress` with a Retry button (waits for an answer) | finish the progress, or `updateDuration(…)` / `close()` |
-| A bar lies over the bottom navigation while a dialog or sheet is open | the inset measured by `FluentBarBottomInset` / `FluentBarTopInset` is withdrawn while the screen is covered | `.withInsets(bottom: …)` on that bar: an inset on the bar beats the measured one. The keyboard is always taken into account |
+| A bar lies over the bottom navigation while another screen is open | the inset measured by `FluentBarBottomInset` / `FluentBarTopInset` is withdrawn while a full screen covers it (not under a dialog, popup or bottom sheet) | `.withInsets(bottom: …)` on that bar: an inset on the bar beats the measured one. The keyboard is always taken into account |
 | `addDuration` / `subtractDuration` changes nothing | no countdown (persistent, unfinished progress), not on screen yet or leaving, or a negative amount (`invalidCall` warning); more than is left is a `subtractDuration` warning | check the bar is visible and timed; pass a positive amount |
 | No Retry button after `failProgress` | only one of `retryLabel` and `onRetry` was passed; `invalidCall` warning | pass both |
 | `cancelProgress` did nothing | the bar had no progress, or it had already completed or failed | nothing to fix; `cancelProgress(dismiss: true)` still closes the bar |

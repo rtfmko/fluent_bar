@@ -1,6 +1,6 @@
 # Errors
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/README.md)
 
 The library never lets your code break a bar or the app. When a callback, builder, theme, type
 or queue strategy throws, or when a call cannot be done as asked, the library catches it, reports
@@ -132,7 +132,7 @@ dropped.
 
 | `FluentBarErrorType` | When | What the library does |
 |---|---|---|
-| `initialization` | `FluentBar.initialize` was called a second time. | Ignores the call. To change settings later use `FluentBar.updateConfig` or `FluentBar.patchConfig`. |
+| `initialization` | `FluentBar.initialize` was called a second time (an error), or a `FluentBarScope` sits inside another one (a warning). | Ignores the call, or the inner scope only shows its child. To change settings later use `FluentBar.updateConfig` or `FluentBar.patchConfig`; keep one scope at the top of the app. |
 
 ## Bad progress values
 

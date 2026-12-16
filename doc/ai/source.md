@@ -1,6 +1,6 @@
 # Where things are
 
-Version: 1.2.0. Read this to find a class in the source of the package, or a live example in the demo app to send the user to.
+Version: 1.3.0. Read this to find a class in the source of the package, or a live example in the demo app to send the user to.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Where things are in the source

@@ -1,6 +1,6 @@
 # Per-bar options and enum values
 
-Version: 1.2.0. Read this to look up a parameter of a bar, a field of a model or the values of an enum.
+Version: 1.3.0. Read this to look up a parameter of a bar, a field of a model or the values of an enum.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Per-bar options and enum values
@@ -24,8 +24,8 @@ Use these exact names; do not invent others.
 Everything else that is public, so nothing has to be guessed:
 
 - `FluentBar`, besides showing: `item.show()` / `force(item)` for a ready `FluentBarItem`.
-  Every call that shows a bar takes `overlayState:`, the overlay to use instead of the one
-  the library finds (the scope, then the navigator). `initialize` takes `navigatorKey:`.
+  The `overlayState:` of the calls that show a bar is deprecated (see migrations); bars are shown
+  in the overlay of `FluentBarScope`. `initialize` takes `navigatorKey:`.
   `FluentBarOptions<T>` fields: `meta`, `tags`, `behavior`, `action`, `appearance`, `callbacks`,
   `progressState`; `FluentBar.show` and the `show…` calls take `isPersistent` and `options`.
   Also `currentConfig`; `measuredTopInset` / `measuredBottomInset` (heights reported by the inset
@@ -104,7 +104,7 @@ Everything else that is public, so nothing has to be guessed:
 | `FluentBarProgressOutcome` | `completed`, `failed`, `canceled` |
 | `FluentBarSemantics` | `announce`, `quiet`, `hidden` |
 | `FluentBarBytesLabel` | `amount`, `percent`, `both` |
-| `FluentBarPauseReason` | `manual`, `loading`, `action`, `touch` |
+| `FluentBarPauseReason` | `manual`, `loading`, `action`, `touch`, `background` |
 | `FluentBarUpdateRate` | `low` (100 ms), `medium` (50), `high` (33), `fps60` (16), `fps120` (8), or `FluentBarUpdateRate(interval)`, `.custom(interval)`, `.ms(milliseconds)`; the interval is kept between 5 ms and 1 s |
 | `FluentBarPriority` | `low`, `normal`, `high`, `critical` (`weight`) |
 | `FluentBarDuplicatePolicy` | `update`, `updateAndResetTimer`, `ignore`, `allow` |

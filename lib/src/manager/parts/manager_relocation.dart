@@ -39,10 +39,17 @@ extension FluentBarManagerRelocation on FluentBarManager {
         return current;
 
       case FluentBarRelocationStrategy.forceReplace:
+        // A bar that moves on to another region is not ended here: the region waits for it.
+        if (_dismissingEntries[to] != null && !_isLeaving(to)) {
+          unawaited(_requeueRelocated(entry, from, target));
+          return current;
+        }
+        // A bar that is already closing keeps the reason it was closed with (a timeout, a swipe).
+        final FluentBarDismissReason reason = _closedWhileRelocating[occupant] ?? _leavingReasons[occupant] ?? FluentBarDismissReason.force;
         final FluentBarItem<dynamic> occupantItem = occupant.currentItem;
-        final FluentBarMetrics metrics = _buildMetrics(occupant, FluentBarDismissReason.force);
+        final FluentBarMetrics metrics = _buildMetrics(occupant, reason);
 
-        occupant.internalController.markEnded(FluentBarDismissReason.force);
+        occupant.internalController.markEnded(reason);
         // Take the slot first and notify afterwards: onDismiss may show a new bar synchronously.
         _releaseActive(occupant, to);
         _moveActive(entry, from, to);
@@ -75,8 +82,22 @@ extension FluentBarManagerRelocation on FluentBarManager {
 
       _enqueueViaStrategy(target, entry);
       _showNextForRegion(target);
+      _trimQueue(target);
       return;
     }
+  });
+
+  /// Keeps the queue of [region] within `maxQueueLength` after a bar moved into it from another
+  /// region: the last waiting bars are dropped, as for a full queue.
+  void _trimQueue(FluentBarRegion region) => _changeQueues(() {
+    final List<FluentBarEntry<dynamic>> queue = _queueOf(region);
+    if (queue.length <= _config.maxQueueLength) return;
+
+    while (queue.length > _config.maxQueueLength) {
+      final FluentBarEntry<dynamic> victim = queue.removeLast();
+      _discard(victim, event: FluentBarAnalyticsEvent.queueOverflow, reason: FluentBarDismissReason.dropped);
+    }
+    _updateQueueNotifier(region);
   });
 
   /// Puts [entry] first in the queue of the region, right after forced entries. The queue limit
@@ -120,7 +141,7 @@ extension FluentBarManagerRelocation on FluentBarManager {
       _removeOverlayEntryForRegion(region);
       _activeItems[region] = null;
 
-      controller.returnToQueue(entry.resolvePosition(_config));
+      controller.returnToQueue(null);
       _requeueFirst(_regionOf(entry), entry);
 
       tryDequeuePending();
@@ -151,11 +172,20 @@ extension FluentBarManagerRelocation on FluentBarManager {
   /// [FluentBarRelocationStrategy.queueNext]: the bar hides normally and goes first into the queue
   /// of the new region. It stays the same bar (controller, id, callbacks); `onDismiss` is not called.
   Future<void> _requeueRelocated(FluentBarEntry<dynamic> entry, FluentBarRegion from, FluentBarPosition target) async {
-    final FluentBarInternalController<dynamic> controller = entry.internalController;
     final FluentBarPosition previous = entry.resolvePosition(_config);
 
     _dismissingEntries[from] = entry;
     _relocating.add(entry);
+    final Completer<void> done = _startLeaving(from);
+    try {
+      await _moveOut(entry, from, target, previous);
+    } finally {
+      _endLeaving(from, done);
+    }
+  }
+
+  Future<void> _moveOut(FluentBarEntry<dynamic> entry, FluentBarRegion from, FluentBarPosition target, FluentBarPosition previous) async {
+    final FluentBarInternalController<dynamic> controller = entry.internalController;
     controller.stopTimers();
 
     final Duration limit = entry.resolveReverseTransitionDuration(_config) + FluentBarManager._exitAnimationMargin;

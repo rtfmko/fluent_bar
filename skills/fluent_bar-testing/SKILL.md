@@ -3,7 +3,7 @@ name: fluent_bar-testing
 description: Use when writing or fixing widget tests of an app that shows fluent_bar bars (finding a bar on screen, resetting the library between tests, controlling countdown time, or bars that leak between test cases).
 ---
 
-Version: 1.2.0
+Version: 1.3.0
 
 # Test an app that uses fluent_bar
 
@@ -113,5 +113,5 @@ It ends the bars on screen and in the queue at once (their `onDismiss` runs), re
 
 ## More
 
-- [Testing in the setup guide](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/setup.md)
-- [Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/troubleshooting.md)
+- [Testing in the setup guide](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/setup.md)
+- [Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/troubleshooting.md)

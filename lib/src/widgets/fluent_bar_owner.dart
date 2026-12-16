@@ -62,9 +62,7 @@ class _FluentBarOwnerState extends State<FluentBarOwner> {
 
     scheduleMicrotask(() {
       if (_owners.containsKey(tag)) return;
-      for (final FluentBarEntry<dynamic> entry in owned) {
-        entry.controller.close();
-      }
+      FluentBarManager.instance.closeEntries(owned);
     });
   }
 

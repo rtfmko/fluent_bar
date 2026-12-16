@@ -1,5 +1,13 @@
 part of '../fluent_bar_manager.dart';
 
+/// Tells the manager when the app goes to the background and comes back.
+class _AppVisibilityObserver with WidgetsBindingObserver {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => FluentBarManager.instance._setAppHidden(isHidden: _isHiddenState(state));
+}
+
+bool _isHiddenState(AppLifecycleState? state) => state == AppLifecycleState.hidden || state == AppLifecycleState.paused;
+
 /// Initialization and closing of bars.
 extension FluentBarManagerLifecycle on FluentBarManager {
   /// Sets the config and the navigator once; a second call is reported as an error.
@@ -9,10 +17,10 @@ extension FluentBarManagerLifecycle on FluentBarManager {
       return;
     }
 
-    _config = config;
-    _configNotifier.value = config;
     _navigatorKey = navigatorKey;
     _isInitialized = true;
+    // Bars requested before the setup obey it as well: the queue limit, regions and looks.
+    updateConfig(config);
     _scheduleDequeue();
   }
 
@@ -64,6 +72,19 @@ extension FluentBarManagerLifecycle on FluentBarManager {
     }
   }
 
+  /// Closes [entries]: the waiting ones first, then the shown ones, so that closing a shown bar
+  /// does not bring up a waiting one that is about to be closed too.
+  void closeEntries(List<FluentBarEntry<dynamic>> entries, {FluentBarDismissReason reason = FluentBarDismissReason.manual}) {
+    final List<FluentBarEntry<dynamic>> waiting = <FluentBarEntry<dynamic>>[];
+    final List<FluentBarEntry<dynamic>> shown = <FluentBarEntry<dynamic>>[];
+    for (final FluentBarEntry<dynamic> entry in entries) {
+      (_activeRegionOf(entry.internalController) == null ? waiting : shown).add(entry);
+    }
+    for (final FluentBarEntry<dynamic> entry in <FluentBarEntry<dynamic>>[...waiting, ...shown]) {
+      entry.controller.close(reason: reason);
+    }
+  }
+
   /// Clears the queues and closes the bars on screen with their exit animation.
   Future<void> dismissAll({FluentBarDismissReason reason = FluentBarDismissReason.manual, OverlayState? overlayState, bool skipAnimation = false}) async {
     // Only the bars that are there now: one shown from an onDismiss of a waiting bar is a new bar and stays.
@@ -88,26 +109,44 @@ extension FluentBarManagerLifecycle on FluentBarManager {
     if (_dismissingEntries[region] != null) {
       if (skip) {
         _finalizeDismiss(target, region, reason, _buildMetrics(target, reason), overlayState: overlayState);
-      } else if (_relocating.contains(target)) {
+        return;
+      }
+      if (_relocating.contains(target)) {
         // Its exit animation already runs, as a move. When it ends the bar is closed, not queued.
         _closedWhileRelocating.putIfAbsent(target, () => reason);
       }
+      // The caller awaits the end of the exit that is already running, not just the request.
+      await _leavingDone[region]?.future;
       return;
     }
 
     _dismissingEntries[region] = target;
+    _leavingReasons[target] = reason;
+    final Completer<void> done = _startLeaving(region);
 
-    controller.stopTimers();
+    try {
+      controller.stopTimers();
 
-    final FluentBarMetrics metrics = _buildMetrics(target, reason);
+      final FluentBarMetrics metrics = _buildMetrics(target, reason);
 
-    if (!skip && !controller.isDisposed) {
-      // dismiss() never fails; the timeout covers a widget that never reports the end of its
-      // animation (for example, it is already off screen).
-      final Duration limit = target.resolveReverseTransitionDuration(_config) + FluentBarManager._exitAnimationMargin;
-      await controller.dismiss().timeout(limit, onTimeout: () {});
+      if (!skip && !controller.isDisposed) {
+        // dismiss() never fails; the timeout covers a widget that never reports the end of its
+        // animation (for example, it is already off screen).
+        final Duration limit = target.resolveReverseTransitionDuration(_config) + FluentBarManager._exitAnimationMargin;
+        await controller.dismiss().timeout(limit, onTimeout: () {});
+      }
+      _finalizeDismiss(target, region, reason, metrics, overlayState: overlayState);
+    } finally {
+      _endLeaving(region, done);
     }
-    _finalizeDismiss(target, region, reason, metrics, overlayState: overlayState);
+  }
+
+  /// Marks the start of an exit in [region]; a second close request awaits its end.
+  Completer<void> _startLeaving(FluentBarRegion region) => _leavingDone[region] = Completer<void>();
+
+  void _endLeaving(FluentBarRegion region, Completer<void> done) {
+    if (identical(_leavingDone[region], done)) _leavingDone.remove(region);
+    if (!done.isCompleted) done.complete();
   }
 
   void _finalizeDismiss(FluentBarEntry<dynamic> entry, FluentBarRegion region, FluentBarDismissReason reason, FluentBarMetrics metrics, {OverlayState? overlayState}) {
@@ -127,6 +166,7 @@ extension FluentBarManagerLifecycle on FluentBarManager {
     _removeOverlayEntryForRegion(region);
     _activeItems[region] = null;
     _dismissingEntries[region] = null;
+    _leavingReasons.remove(entry);
 
     final FluentBarInternalController<dynamic> controller = entry.internalController;
     if (!controller.isDisposed) {
@@ -214,6 +254,23 @@ extension FluentBarManagerLifecycle on FluentBarManager {
 
   Future<void> _safeExecute(FutureOr<void> Function() action, FluentBarErrorType type) async => FluentBarErrorHandler.instance.executeSafeAsync<void>(overrideCall: () => action(), type: type);
 
+  /// Starts following the app lifecycle, once: from the first shown bar on.
+  void _watchAppVisibility() {
+    if (_appObserver != null) return;
+    final WidgetsBinding binding = WidgetsBinding.instance;
+    _appObserver = _AppVisibilityObserver();
+    binding.addObserver(_appObserver!);
+    _isAppHidden = _isHiddenState(binding.lifecycleState);
+  }
+
+  void _setAppHidden({required bool isHidden}) {
+    if (_isAppHidden == isHidden) return;
+    _isAppHidden = isHidden;
+    for (final FluentBarEntry<dynamic> active in activeItems) {
+      active.internalController.setAppHidden(isHidden: isHidden);
+    }
+  }
+
   /// Removes every error handler and analytics listener; used by `FluentBarTester.reset`.
   void removeAllListenersForTesting() {
     _errorHandlers = null;
@@ -222,7 +279,22 @@ extension FluentBarManagerLifecycle on FluentBarManager {
 
   /// Returns the manager to its initial state between tests; used by `FluentBarTester.reset`.
   void resetForTesting() {
-    dismissAndClear();
+    // An onDismiss called here may show another bar; it is ended too. The bound stops a bar that
+    // shows itself again from its own onDismiss.
+    for (int round = 0; round < 10 && (activeItems.isNotEmpty || allQueueLength > 0); round++) {
+      dismissAndClear();
+    }
+    // Still there after that: taken off without callbacks, so no overlay entry or timer outlives the reset.
+    for (final (FluentBarRegion region, FluentBarEntry<dynamic> active) in _shownBars()) {
+      _releaseActive(active, region);
+    }
+    for (final FluentBarRegion region in FluentBarRegion.values) {
+      for (final FluentBarEntry<dynamic> entry in _queueOf(region)) {
+        entry.internalController.dispose();
+      }
+      _queues[region] = <FluentBarEntry<dynamic>>[];
+      _updateQueueNotifier(region);
+    }
     _isInitialized = false;
     _config = const FluentBarConfig();
     _configNotifier.value = _config;
@@ -231,10 +303,18 @@ extension FluentBarManagerLifecycle on FluentBarManager {
     _scopeOverlayKey = null;
     _navigatorKey = null;
     _dismissingEntries.clear();
+    _leavingReasons.clear();
+    if (_appObserver != null) WidgetsBinding.instance.removeObserver(_appObserver!);
+    _appObserver = null;
+    _isAppHidden = false;
     _forcedNexts.clear();
     _relocating.clear();
     _closedWhileRelocating.clear();
     _shownOrders.clear();
+    for (final Completer<void> done in _leavingDone.values) {
+      if (!done.isCompleted) done.complete();
+    }
+    _leavingDone.clear();
     _isDequeueScheduled = false;
     _isMissingOverlayReported = false;
     _topInsets.clear();

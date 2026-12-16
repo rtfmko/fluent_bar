@@ -1,10 +1,10 @@
 # Analytics
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/README.md)
 
 ## Analytics and metrics
 
-<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.2.0/doc/media/monitor.png" width="300" alt="The lifecycle, metrics and raw analytics of one bar"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/rtfmko/fluent_bar/v1.3.0/doc/media/monitor.png" width="300" alt="The lifecycle, metrics and raw analytics of one bar"></p>
 
 One listener receives everything that happens to every bar:
 
@@ -22,7 +22,7 @@ FluentBar.addAnalyticsListener((payload) {
 | `updated` / `ignoredDuplicate` | a duplicate updated the bar / was discarded |
 | `relocated` | a visible bar moved to the other region; `payload.previousPosition` says from where |
 | `tapped` / `actionTapped` | the user tapped the bar / its button (which one: `action_name`, see below) |
-| `paused` / `resumed` | the countdown stopped / went on (`payload.pauseReason`: `touch`, `action`, `loading`, `manual`) |
+| `paused` / `resumed` | the countdown stopped / went on (`payload.pauseReason`: `touch`, `action`, `loading`, `manual`, `background` while the app is in the background) |
 | `progressCompleted` / `progressFailed` / `progressCanceled` | the outcome of a progress |
 | `queueOverflow` | the bar was dropped because the queue was full; `payload.metrics` is filled, reason `dropped` |
 | `dismissed` | the bar closed, on screen or still in the queue; `payload.metrics` is filled |
@@ -110,4 +110,4 @@ For one bar use its own callbacks instead: `.onShow(…)`, `.onTap(…)`, `.onDi
 ## Errors
 
 What happens when your code throws, every error type and how to send the reports to a crash
-reporter: [Errors](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/errors.md).
+reporter: [Errors](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/errors.md).

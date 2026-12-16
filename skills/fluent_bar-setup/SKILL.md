@@ -3,7 +3,7 @@ name: fluent_bar-setup
 description: Use when adding fluent_bar to a Flutter app, when no bar appears on screen, or when setting global defaults (FluentBarConfig, FluentBarScope, navigator key, observer, insets, debug logging).
 ---
 
-Version: 1.2.0
+Version: 1.3.0
 
 # Set up fluent_bar
 
@@ -90,7 +90,7 @@ Clear them with `copyWith(clearDebugLogFilter: true)` and `clearDebugLogger: tru
 
 ## More
 
-- [Setup guide for assistants](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/setup.md)
-- [Global config](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/settings.md)
-- [Errors and debug logging](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/errors.md)
-- [Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/troubleshooting.md)
+- [Setup guide for assistants](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/setup.md)
+- [Global config](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/settings.md)
+- [Errors and debug logging](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/errors.md)
+- [Troubleshooting](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/troubleshooting.md)

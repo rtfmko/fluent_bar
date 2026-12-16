@@ -1,6 +1,6 @@
 # Showing a bar
 
-Version: 1.2.0. Read this to show a bar: the one-liners, the chain, presets, an action button, gestures, screen readers.
+Version: 1.3.0. Read this to show a bar: the one-liners, the chain, presets, an action button, gestures, screen readers.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Showing a bar
@@ -35,7 +35,7 @@ FluentBar.show<void>(
 
 `FluentBarOptions<T>` fields: `meta`, `tags`, `behavior`, `action`, `appearance`, `callbacks`, `progressState`.
 `show` and every `showInfo` / `showSuccess` / `showWarning` / `showError` / `showCustom` also take
-`isPersistent`, `options` and `overlayState`; `item.show()` shows a finished draft.
+`isPersistent` and `options` (`overlayState` is deprecated); `item.show()` shows a finished draft.
 
 ### Presets
 

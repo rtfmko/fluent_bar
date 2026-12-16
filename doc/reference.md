@@ -1,6 +1,6 @@
 # Reference
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/README.md)
 
 ## Reference
 
@@ -22,16 +22,15 @@ has the signatures and an example for each member.
 | Insets measured by the inset widgets | `measuredTopInset`, `measuredBottomInset` |
 | Listeners | `addAnalyticsListener`, `removeAnalyticsListener`, `addErrorHandler`, `removeErrorHandler` |
 
-`show`, `showInfo` and the other `show…` calls, `showFuture`, `force` and `forceQueued`
-(and `show()` / `force()` on a draft) take an `overlayState:`: the overlay
-to use instead of the one the library finds (the scope, then the navigator). `close`, `closeTag`,
+The `overlayState:` of `show`, the other `show…` calls, `showFuture`, `force` and `forceQueued`
+(and `show()` / `force()` on a draft or a shown bar) is deprecated: bars are shown in the overlay of
+`FluentBarScope`. `close`, `closeTag`,
 `closeActive` and `closeAll` (and `entry.close`) take a `reason:` (a `FluentBarDismissReason`,
 default `manual`; it applies to waiting bars too, which get `dismissed` and `onDismiss` once);
 `clearQueue` uses `manual`. `closeActive` and `closeAll` also take `skipAnimation: true` to remove the bars
 without the exit animation. `FluentBar.show` and the `show…` calls also take `isPersistent` and
 `options` (a `FluentBarOptions<T>` with `meta`, `tags`, `behavior`, `action`, `appearance`,
-`callbacks`, `progressState`). `showFuture` takes `success`, `onError` (with the stack trace), `successType`, `errorType` and
-`overlayState`; a draft without a progress gets an indeterminate one.
+`callbacks`, `progressState`). `showFuture` takes `success`, `onError` (with the stack trace), `successType` and `errorType`; a draft without a progress gets an indeterminate one.
 
 The presets set these: `toast` lasts 2 s, sits at the bottom and has no swipe, tap, pause on touch,
 icon or close button; `banner` is persistent, at the top, and cannot be dismissed by hand; `loading`
@@ -185,7 +184,7 @@ FluentBar.show<Order>(
 | `FluentBarBytesLabel` | `amount`, `percent`, `both` |
 | `FluentBarLifecycleState` | `queued`, `showing`, `visible`, `hiding`, `dismissed`. Getters: `isQueued`, `isShowing`, `isVisible`, `isHiding`, `isDismissed`, `isOnScreen`, `isInteractive`, `isAnimating`, `isFinished` |
 | `FluentBarDismissReason` | `timeout`, `swipe`, `tap`, `actionButton`, `closeButton`, `accessibility`, `manual`, `force`, `dropped`. Getters: `isByUser`, `isByCode`, `isAutomatic` |
-| `FluentBarPauseReason` | `manual`, `loading`, `action`, `touch` |
+| `FluentBarPauseReason` | `manual`, `loading`, `action`, `touch`, `background` |
 | `FluentBarInteraction` | `tap`, `action`, `hold`, `swipe`, `close`, `accessibility` |
 | `FluentBarAnalyticsEvent` | `requested`, `queued`, `shown`, `updated`, `ignoredDuplicate`, `relocated`, `tapped`, `actionTapped`, `paused`, `resumed`, `progressCompleted`, `progressFailed`, `progressCanceled`, `queueOverflow`, `dismissed`. Getters: `isLifecycle`, `isInteraction`, `isProgress`, `isRejected`, `isCountdown`, `hasMetrics` |
 | `FluentBarErrorSeverity` | `warning`, `error`. Getters: `isWarning`, `isError` |
@@ -221,6 +220,7 @@ These names still work and are removed in 2.0. The analyzer points at each use.
 | `defaultQueueStrategy` of `FluentBarConfig` | `queueStrategy` |
 | `updateBehavior`, `updateAppearance` of the controller | `patchBehavior`, `patchAppearance` |
 | `overlayState` of `controller.force`, `closeActive`, `closeLatest` and `closeAll` | leave it out |
+| `overlayState` of `show`, the `show…` calls, `showFuture`, `future`, `force`, `forceQueued` and `show()` / `force()` on a draft or a shown bar | leave it out; bars are shown in the overlay of `FluentBarScope` |
 | `FluentBarAction(maxActionLines:, actionOverflow:, actionLoaderColor:, actionLoadingWidget:)` | `maxLines`, `overflow`, `loaderColor`, `loadingWidget` |
 | `actions` of a bar and of `FluentBarOptions` | `action` |
 | `copyWith(clearActions:)` of a bar | `clearAction` |
@@ -233,6 +233,6 @@ These names still work and are removed in 2.0. The analyzer points at each use.
 | `FluentBarConfig.defaultShowIcons` | `defaultShowIcon` |
 
 In 2.0 the extensions `FluentBarItemExt`, `FluentBarItemActionsX` and `FluentBarItemBuilder` get
-new names, listed in [Migrations](https://github.com/rtfmko/fluent_bar/blob/v1.2.0/doc/ai/migrations.md). They have no
+new names, listed in [Migrations](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/migrations.md). They have no
 deprecation period, because two extensions with the same members cannot live side by side. Code
 that never names them does not change. The `clear...` flags of `copyWith` stay.

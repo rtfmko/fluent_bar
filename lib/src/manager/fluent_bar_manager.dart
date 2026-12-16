@@ -50,6 +50,15 @@ class FluentBarManager {
   final Map<FluentBarRegion, FluentBarEntry<dynamic>?> _activeItems = <FluentBarRegion, FluentBarEntry<dynamic>?>{};
   final Map<FluentBarRegion, FluentBarEntry<dynamic>?> _dismissingEntries = <FluentBarRegion, FluentBarEntry<dynamic>?>{};
 
+  _AppVisibilityObserver? _appObserver;
+  bool _isAppHidden = false;
+
+  /// Why each bar that is leaving for good was closed; it is told when the bar ends.
+  final Map<FluentBarEntry<dynamic>, FluentBarDismissReason> _leavingReasons = <FluentBarEntry<dynamic>, FluentBarDismissReason>{};
+
+  /// Completes when the exit that runs in a region ends (a close or a move to another region).
+  final Map<FluentBarRegion, Completer<void>> _leavingDone = <FluentBarRegion, Completer<void>>{};
+
   /// Bars that are leaving the screen right now to wait in the queue of another region.
   /// Unlike dismissing bars they stay alive: showing the same bar again updates them.
   final Set<FluentBarEntry<dynamic>> _relocating = <FluentBarEntry<dynamic>>{};
@@ -216,27 +225,38 @@ class FluentBarManager {
   /// The bar that appeared on screen last, if any.
   FluentBarEntry<dynamic>? get lastActiveItem => _activeItems[_latestActiveRegion];
 
-  /// The bars with [tag]: the shown ones first, then the queued ones.
+  /// The bars with [tag]: the shown ones first, then the queued ones. Bars that are leaving for
+  /// good are left out.
   List<FluentBarEntry<dynamic>> findByTag(String tag) => <FluentBarEntry<dynamic>>[
     for (final FluentBarRegion region in FluentBarRegion.values)
-      if (_activeItems[region] case final FluentBarEntry<dynamic> active when active.currentItem.tags.contains(tag)) active,
+      if (_activeItems[region] case final FluentBarEntry<dynamic> active when active.currentItem.tags.contains(tag) && !_isLeaving(region)) active,
     for (final FluentBarRegion region in FluentBarRegion.values)
       for (final FluentBarEntry<dynamic> entry in _queueOf(region))
         if (entry.currentItem.tags.contains(tag)) entry,
   ];
 
-  /// Looks among the shown bars first, then among the queued ones.
+  /// Looks among the shown bars first, then among the queued ones. A bar that is leaving the
+  /// screen comes last: a queued bar with its id is the one that is still to come.
   FluentBarEntry<dynamic>? findById(String id) {
+    FluentBarEntry<dynamic>? leaving;
     for (final FluentBarRegion region in FluentBarRegion.values) {
       final FluentBarEntry<dynamic>? active = _activeItems[region];
-      if (active != null && active.currentItem.id == id) return active;
+      if (active == null || active.currentItem.id != id) continue;
+      if (!_isLeaving(region)) return active;
+      leaving ??= active;
     }
     for (final FluentBarRegion region in FluentBarRegion.values) {
       for (final FluentBarEntry<dynamic> entry in _queueOf(region)) {
         if (entry.currentItem.id == id) return entry;
       }
     }
-    return null;
+    return leaving;
+  }
+
+  /// The bar of [region] is leaving for good: closing, not moving to another region.
+  bool _isLeaving(FluentBarRegion region) {
+    final FluentBarEntry<dynamic>? active = _activeItems[region];
+    return _dismissingEntries[region] != null && (!_relocating.contains(active) || _closedWhileRelocating.containsKey(active));
   }
 
   /// The region (queue) of an entry. With [FluentBarConfig.enableMultiRegion] off there is one

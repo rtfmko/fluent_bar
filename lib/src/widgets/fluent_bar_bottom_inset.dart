@@ -14,7 +14,8 @@ import 'package:flutter/rendering.dart';
 /// ```
 ///
 /// The height is measured and kept up to date automatically. When the screen with the panel is
-/// covered by another screen or removed, the inset is withdrawn.
+/// covered by another full screen or removed, the inset is withdrawn; a dialog, a popup or a bottom
+/// sheet leaves it in place.
 class FluentBarBottomInset extends StatelessWidget {
   /// The bottom panel to measure, for example a `NavigationBar`.
   final Widget child;
@@ -37,8 +38,8 @@ class FluentBarBottomInset extends StatelessWidget {
 /// );
 /// ```
 ///
-/// The whole app bar is measured, status bar included. When the screen is covered by another
-/// screen or removed, the inset is withdrawn.
+/// The whole app bar is measured, status bar included. When the screen is covered by another full
+/// screen or removed, the inset is withdrawn; a dialog, a popup or a bottom sheet leaves it in place.
 class FluentBarTopInset extends StatelessWidget implements PreferredSizeWidget {
   /// The app bar to measure.
   final PreferredSizeWidget child;
@@ -91,8 +92,12 @@ class _InsetReporterState extends State<_InsetReporter> {
   @override
   Widget build(BuildContext context) {
     // A screen with a panel may be covered by another screen while staying in the tree. The panel
-    // is then not on screen, and bars must return to their usual place.
-    final bool isCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+    // is then not on screen, and bars must return to their usual place. Only an opaque screen
+    // hides it: the navigator then takes the screen offstage, which turns its tickers off. Under a
+    // dialog, a popup or a bottom sheet the panel is still visible and the inset stays.
+    // TickerMode.valuesOf, its replacement, needs a Flutter newer than the minimum 3.32.
+    // ignore: deprecated_member_use
+    final bool isCurrent = TickerMode.of(context);
     if (isCurrent != _isCurrent) {
       _isCurrent = isCurrent;
       _publish(_isCurrent ? _height : 0);

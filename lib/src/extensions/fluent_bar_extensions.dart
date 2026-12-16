@@ -14,14 +14,14 @@ extension FluentBarItemExt<T> on FluentBarItem<T> {
   /// final entry = FluentBar.info('Saving').persistent().show();
   /// entry?.close();
   /// ```
-  FluentBarEntry<T>? show({OverlayState? overlayState}) => FluentBarManager.instance.show(this, overlayState: overlayState);
+  FluentBarEntry<T>? show({@Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState}) => FluentBarManager.instance.show(this, overlayState: overlayState);
 
   /// Shows the bar out of turn, replacing the one on screen.
   ///
   /// ```dart
   /// FluentBar.error('Session expired').force();
   /// ```
-  FluentBarEntry<T>? force({OverlayState? overlayState}) => FluentBar.force(this, overlayState: overlayState);
+  FluentBarEntry<T>? force({@Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState}) => FluentBar.force(this, overlayState: overlayState);
 
   /// Shows the bar for the time of [future] and turns it into the outcome: on success the type
   /// [successType] and the text from [success], on failure [errorType] and the text from
@@ -46,7 +46,7 @@ extension FluentBarItemExt<T> on FluentBarItem<T> {
     String Function(Object error, StackTrace stackTrace)? onError,
     FluentBarType successType = FluentBarType.success,
     FluentBarType errorType = FluentBarType.error,
-    OverlayState? overlayState,
+    @Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState,
   }) => FluentBarManager.instance.showFuture<T, R>(
     future,
     progressState == null ? copyWith(progressState: const FluentBarProgressState.indeterminate()) : this,
@@ -78,7 +78,7 @@ extension FluentBarItemActionsX<T> on FluentBarEntry<T> {
   /// ```dart
   /// entry.show();
   /// ```
-  FluentBarEntry<T>? show({OverlayState? overlayState}) => FluentBarManager.instance.show(item, overlayState: overlayState);
+  FluentBarEntry<T>? show({@Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState}) => FluentBarManager.instance.show(item, overlayState: overlayState);
 
   /// Stops the countdown until [resume].
   ///
@@ -213,7 +213,7 @@ extension FluentBarItemActionsX<T> on FluentBarEntry<T> {
   /// ```dart
   /// entry.force();
   /// ```
-  FluentBarEntry<T> force({OverlayState? overlayState}) => FluentBarManager.instance.forceEntry(this, overlayState: overlayState);
+  FluentBarEntry<T> force({@Deprecated('Use FluentBarScope; bars are shown in its overlay') OverlayState? overlayState}) => FluentBarManager.instance.forceEntry(this, overlayState: overlayState);
 
   /// Changes the texts or the payload of the bar; omitted arguments stay as they are.
   /// [clearTitle] removes the title.
