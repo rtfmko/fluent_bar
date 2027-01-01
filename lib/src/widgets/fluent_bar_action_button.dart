@@ -39,32 +39,38 @@ class FluentBarActionButton<T> extends StatelessWidget {
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
     valueListenable: controller.isActionExecutingNotifier,
     builder: (BuildContext context, bool isExecuting, Widget? cachedChild) {
-      final Widget loader = isExecuting ? (loadingWidget ?? _buildDefaultLoader(context)) : const SizedBox.shrink();
+      final Widget loader = isExecuting
+          ? (loadingWidget == null
+                ? _buildDefaultLoader(context)
+                : FluentBarUserWidgetGuard(type: FluentBarErrorType.customButtonBuilder, debugContext: 'loadingWidget', fallback: _buildDefaultLoader, child: loadingWidget!))
+          : const SizedBox.shrink();
 
-      return Semantics(
-        button: true,
-        enabled: !isExecuting,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          // While the action runs the tap is still consumed, or it would reach the parent and close the bar (dismissOnTap).
-          onTap: isExecuting ? () {} : () => controller.handleAction(onPressed: onPressed, closeOnAction: closeOnAction, throttleDuration: throttleDuration),
-          child: Stack(
-            alignment: Alignment.center,
-            children: <Widget>[
-              AnimatedOpacity(duration: const Duration(milliseconds: 200), curve: Curves.easeInOut, opacity: isExecuting ? 0.0 : 1.0, child: cachedChild!),
-              // The loader is in the tree only while the action runs: an indicator hidden with opacity would
-              // keep ticking and repainting for the whole life of the bar.
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    switchInCurve: Curves.easeInOut,
-                    switchOutCurve: Curves.easeInOut,
-                    child: isExecuting ? Center(key: const ValueKey<String>('action_loader'), child: loader) : const SizedBox.shrink(key: ValueKey<String>('no_action_loader')),
+      return FluentBarTapTarget(
+        child: Semantics(
+          button: true,
+          enabled: !isExecuting,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            // While the action runs the tap is still consumed, or it would reach the parent and close the bar (dismissOnTap).
+            onTap: isExecuting ? () {} : () => controller.handleAction(onPressed: onPressed, closeOnAction: closeOnAction, throttleDuration: throttleDuration),
+            child: Stack(
+              alignment: Alignment.center,
+              children: <Widget>[
+                AnimatedOpacity(duration: const Duration(milliseconds: 200), curve: Curves.easeInOut, opacity: isExecuting ? 0.0 : 1.0, child: cachedChild!),
+                // The loader is in the tree only while the action runs: an indicator hidden with opacity would
+                // keep ticking and repainting for the whole life of the bar.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      switchInCurve: Curves.easeInOut,
+                      switchOutCurve: Curves.easeInOut,
+                      child: isExecuting ? Center(key: const ValueKey<String>('action_loader'), child: loader) : const SizedBox.shrink(key: ValueKey<String>('no_action_loader')),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );

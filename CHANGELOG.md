@@ -1,3 +1,24 @@
+## 1.3.1
+
+Fixes for the look, the buttons, the progress indicator and screen readers. No API changes.
+
+### Changed
+
+* The action button and the close button react to a tap up to 48 dp around their center, as far as the bar itself reaches. They are drawn at the same size and the bar keeps its height. A tap right next to a button now triggers it; before, it counted as a tap on the bar (`onTap`, `dismissOnTap`). A tap on the text next to a button is still a tap on the bar.
+* For a screen reader the action button is a button of its own next to the message. Before, it was part of the bar: the whole bar was read as a button, and as a disabled one while the action ran.
+* The shadow of `FluentBarTheme.liquidGlass` is rounded like the bar. Before, its square corners showed behind the rounded ones.
+
+### Fixed
+
+* `FluentBarTheme.liquidGlass.copyWith(borderRadius:)` also applies to the clip, the blur and the shadow, not only to the background and the border.
+* `copyWith(titleStyle:)` on a theme also changes the colors that follow the title by default: the icon, the progress indicator, the loader of the action and the countdown line.
+* A widget returned by `progressBuilder`, a `successIcon`, a close icon, a `loadingWidget` or the icon shown after the success icon that throws while building, laying out or painting is reported and replaced by the default; Flutter's error widget no longer appears in the bar.
+* A `progressBuilder` that throws or returns nothing leaves the built-in indicator with its full layout: a ring with text gets the room it needs, and a finished ring turns into the success icon.
+* A screen reader reads the progress text as one label with the `roll` and `flip` effects, not character by character, and reads the percent once.
+* The countdown line fades and folds away on `makePersistent()` instead of vanishing at once.
+* A size just below the next unit is shown in that unit: `1 MB`, not `1024 KB`.
+* In right-to-left layouts the progress indicator and its success icon are aligned to the right edge.
+
 ## 1.3.0
 
 Fixes the known bugs of the queue, the lifecycle and the setup. Code written for 1.2.0 compiles without changes, with one exception: a `switch` over `FluentBarPauseReason` without a `default` needs the new `background` case (see Changed). The analyzer now points at the `overlayState` arguments (see Deprecated).

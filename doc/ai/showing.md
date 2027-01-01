@@ -1,6 +1,6 @@
 # Showing a bar
 
-Version: 1.3.0. Read this to show a bar: the one-liners, the chain, presets, an action button, gestures, screen readers.
+Version: 1.3.1. Read this to show a bar: the one-liners, the chain, presets, an action button, gestures, screen readers.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Showing a bar
@@ -101,6 +101,8 @@ FluentBar.show<void>(
 - A bar is a live region for screen readers; the reader's dismiss gesture closes a bar that can be
   swiped or tapped away, with the dismiss reason `accessibility` and the interaction of the same name.
   It is read out when it appears and when its title or message changes; the focus does not move.
+- The action and the close button are separate buttons for the reader. Both react to a tap up to 48 dp
+  around their center, inside the bar; a tap there is not a tap on the bar.
 - `FluentBarSemantics` (bar, type, config): `announce` (default), `quiet` (readable, never read
   out by itself), `hidden` (not exposed). Suggest `quiet` for bars that repeat what the screen
   shows; do not suggest `hidden` unless the user asks for it.

@@ -1,6 +1,6 @@
 # Errors
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.3.1/README.md)
 
 The library never lets your code break a bar or the app. When a callback, builder, theme, type
 or queue strategy throws, or when a call cannot be done as asked, the library catches it, reports
@@ -75,11 +75,11 @@ Each row says when the report comes and what the library does after it.
 
 | `FluentBarErrorType` | When | What the library does |
 |---|---|---|
-| `customBuilderAppearance` | The content builder (`withContent`, `FluentBarType.builder`, `FluentBarConfig.defaultBuilder`) threw. | Draws the bar with the default content. The same when the widget the builder returned threw while it was built, laid out or painted: reported once. |
+| `customBuilderAppearance` | The content builder (`withContent`, `FluentBarType.builder`, `FluentBarConfig.defaultBuilder`) threw. | Draws the bar with the default content. The same when the widget the builder returned threw while it was built, laid out or painted: reported once. An icon, a close icon or a `successIcon` that throws this way is replaced by the default icon. |
 | `customBuilderTransition` | The transition builder threw. | Shows the bar without the transition. |
 | `customBuilderEffect` | A custom attention effect builder threw. | Draws the bar without the effect. |
-| `customProgressBuilder` | `FluentBarProgressTheme.progressBuilder` threw. | Draws the built-in indicator. |
-| `customButtonBuilder` | The builder of the action button threw. | Leaves the place of the button empty. The bar stays. |
+| `customProgressBuilder` | `FluentBarProgressTheme.progressBuilder` or the widget it returned threw. | Draws the built-in indicator. |
+| `customButtonBuilder` | The builder of the action button, the widget it returned or a `loadingWidget` threw. | Leaves the place of the button empty; draws the default loader instead of a `loadingWidget`. The bar stays. |
 | `fluentBarResolver` | A position builder, `FluentBarProgressTheme.labelBuilder`, or the `success` / `onError` text of `showFuture` threw. | Uses the default: the bar without the position builder, the default progress text. A `showFuture` text that threw is treated as not given: the bar keeps its text and only the type changes. |
 
 ### Callbacks

@@ -52,7 +52,9 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
     final FluentBarAppearance<T> appearance = entry.currentItem.appearance;
     final FluentBarProgressState? progressState = entry.currentItem.progressState;
     final FluentBarProgressTheme configuredProgress = entry.resolveProgressTheme(config);
-    final bool hasProgressBuilder = progressState != null && entry.resolveProgressBuilder(config) != null;
+    // A builder that throws or returns nothing leaves the default indicator, so only a widget it made counts.
+    final Widget? customProgress = progressState == null ? null : entry.resolveProgressBuilder(config)?.call(context, entry.internalController.progressStateNotifier);
+    final bool hasProgressBuilder = customProgress != null;
     // A finished ring leaves one icon: the success icon takes the place of the bar's own icon,
     // wherever the ring was. A line keeps its place (the bar does not change its size), and a custom indicator draws its own end.
     final bool completesInIcon = !hasProgressBuilder && configuredProgress.isCircular && (progressState?.isCompleted ?? false) && configuredProgress.position != FluentBarProgressPosition.replaceIcon;
@@ -82,32 +84,41 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
     // Not zero: an AnimatedSize with a zero duration completes during layout and fails an assert.
     final Duration iconSwitch = noAnimations || config.reducesMotion(context) ? const Duration(milliseconds: 1) : const Duration(milliseconds: 300);
 
+    // A widget of the user that fails in build, layout or paint is replaced by the default icon.
+    Widget guardOwnIcon(Widget icon) => FluentBarUserWidgetGuard(
+      type: FluentBarErrorType.customBuilderAppearance,
+      debugContext: 'icon',
+      fallback: (BuildContext context) => FluentBarErrorHandler.instance.executeSafe<Widget>(
+        overrideCall: () => theme.defaultIcon(context, resolvedType, themeMode: themeMode, overrideSize: iconSize),
+        fallbackCall: () => const SizedBox.shrink(),
+        type: FluentBarErrorType.fluentBarTheme,
+        debugContext: 'defaultIcon',
+      ),
+      child: icon,
+    );
+
     Widget? taskProgressWidget;
 
     if (progressState != null) {
-      final Widget? Function(BuildContext context, ValueListenable<FluentBarProgressState?> notifier)? customBuilder = entry.resolveProgressBuilder(config);
-
-      if (customBuilder != null) {
-        taskProgressWidget = customBuilder(context, entry.internalController.progressStateNotifier);
-      }
-
       final bool successFitsIcon = progressTheme.position == FluentBarProgressPosition.replaceIcon || !progressTheme.isCircular;
       final double effectiveSuccessIconSize = successFitsIcon ? iconSize : (progressTheme.size ?? iconSize);
 
-      if (taskProgressWidget == null) {
+      Widget buildDefaultProgress() {
         final FluentBarProgressTextEffect textEffect = entry.resolveProgressTextEffect(config);
         final Widget? afterSuccess = progressTheme.position == FluentBarProgressPosition.replaceIcon && entry.resolveShowIcon(config)
-            ? entry.resolveIcon(context, theme, themeMode, config, size: iconSize)
+            ? guardOwnIcon(entry.resolveIcon(context, theme, themeMode, config, size: iconSize))
             : null;
-        final Widget successIcon =
-            progressTheme.successIcon ??
-            Icon(
-              FluentBarIcons.check,
-              color: progressTheme.successIconColor ?? theme.iconColor(context, config.resolveType(FluentBarType.success), themeMode: themeMode),
-              size: effectiveSuccessIconSize,
-            );
+        final Widget defaultSuccessIcon = Icon(
+          FluentBarIcons.check,
+          color: progressTheme.successIconColor ?? theme.iconColor(context, config.resolveType(FluentBarType.success), themeMode: themeMode),
+          size: effectiveSuccessIconSize,
+        );
+        final Widget? ownSuccessIcon = progressTheme.successIcon;
+        final Widget successIcon = ownSuccessIcon == null
+            ? defaultSuccessIcon
+            : FluentBarUserWidgetGuard(type: FluentBarErrorType.customBuilderAppearance, debugContext: 'successIcon', fallback: (BuildContext context) => defaultSuccessIcon, child: ownSuccessIcon);
 
-        taskProgressWidget = FluentBarColorFade(
+        return FluentBarColorFade(
           color: entry.resolveIconColor(context, theme, themeMode, config) ?? FluentBarColors.white,
           duration: restyle,
           builder: (BuildContext context, Color? color) => FluentBarTaskProgressWidget(
@@ -120,6 +131,15 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
           ),
         );
       }
+
+      taskProgressWidget = customProgress == null
+          ? buildDefaultProgress()
+          : FluentBarUserWidgetGuard(
+              type: FluentBarErrorType.customProgressBuilder,
+              debugContext: 'progressBuilder',
+              fallback: (BuildContext context) => buildDefaultProgress(),
+              child: customProgress,
+            );
 
       // Its own semantics node: the bar is a live region, and a percent merged into it would be
       // read out on every update.
@@ -160,18 +180,7 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
       iconKey = ValueKey<Object>(ownIcon != null ? _iconIdentity(ownIcon) : (resolvedType.name, _iconIdentity(resolvedIcon)));
       // A widget of the user that fails in build, layout or paint is replaced by the default icon.
       if (ownIcon != null || resolvedType.icon != null) {
-        final double fallbackSize = iconSize;
-        activeIcon = FluentBarUserWidgetGuard(
-          type: FluentBarErrorType.customBuilderAppearance,
-          debugContext: 'icon',
-          fallback: (BuildContext context) => FluentBarErrorHandler.instance.executeSafe<Widget>(
-            overrideCall: () => theme.defaultIcon(context, resolvedType, themeMode: themeMode, overrideSize: fallbackSize),
-            fallbackCall: () => const SizedBox.shrink(),
-            type: FluentBarErrorType.fluentBarTheme,
-            debugContext: 'defaultIcon',
-          ),
-          child: resolvedIcon,
-        );
+        activeIcon = guardOwnIcon(resolvedIcon);
       } else {
         activeIcon = resolvedIcon;
       }
@@ -266,11 +275,13 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
     }
 
     // One key for the slot: it keeps its state when the layout moves it beside or under the text.
-    final GlobalKey actionsKey = _actionKeys[entry] ??= GlobalKey(debugLabel: 'fluent_bar_actions');
+    // Held by the element, not by the bar: two widgets of one bar must not share a global key.
+    final GlobalKey actionsKey = _actionKeys[context] ??= GlobalKey(debugLabel: 'fluent_bar_actions');
     final Widget actionsSlot = KeyedSubtree(
       key: actionsKey,
       // AnimatedSize clips only a child larger than its box, and a leaving button takes no room.
       child: ClipRect(
+        clipper: const FluentBarTapTargetClipper(),
         child: AnimatedSize(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOutCubic,
@@ -408,14 +419,22 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeInOut,
             opacity: isPersistent ? 0.0 : 1.0,
-            child: isPersistent ? const SizedBox(width: double.infinity, height: 0) : RepaintBoundary(child: durationProgressBar),
+            // The line stays in the tree, so it fades and folds away instead of vanishing at once.
+            child: Align(
+              heightFactor: isPersistent ? 0.0 : 1.0,
+              alignment: Alignment.topCenter,
+              child: RepaintBoundary(child: durationProgressBar),
+            ),
           ),
         );
       }
     }
 
     // A bar on a screen too small for its content is cut off instead of overflowing.
-    Widget innerContent = Padding(padding: entry.resolvePadding(context, theme, themeMode, config), child: content);
+    // The buttons also react to a tap on the padding next to them.
+    Widget innerContent = FluentBarTapArea(
+      child: Padding(padding: entry.resolvePadding(context, theme, themeMode, config), child: content),
+    );
 
     if (animatedProgressBar != null) {
       innerContent = ClipRRect(
@@ -442,7 +461,7 @@ class DefaultFluentBarWidget<T> extends StatelessWidget {
     return theme.wrapInteractiveContainer(context, wrappedContainer, resolvedType, themeMode: themeMode);
   }
 
-  /// The key of the action slot of each bar.
+  /// The key of the action slot of each mounted widget.
   static final Expando<GlobalKey> _actionKeys = Expando<GlobalKey>('fluent_bar_actions');
 
   /// The side of the icon slot for a ring with its text inside; see `FluentBarTaskProgressWidget`.

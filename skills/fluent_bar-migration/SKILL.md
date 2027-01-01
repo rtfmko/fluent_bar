@@ -3,7 +3,7 @@ name: fluent_bar-migration
 description: Use when upgrading fluent_bar to 1.1.0, 1.2.0 or 1.3.0, when the analyzer reports a deprecated fluent_bar member, or when code uses names such as FluentBar.future, mainQueue, forceItem, SmartQueueStrategy, FluentBarActions or dismissAndClear.
 ---
 
-Version: 1.3.0
+Version: 1.3.1
 
 # Migrate fluent_bar
 
@@ -130,5 +130,5 @@ setUp(FluentBarTester.reset);
 
 ## More
 
-- [Migrations](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/migrations.md)
-- [Changelog](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/CHANGELOG.md)
+- [Migrations](https://github.com/rtfmko/fluent_bar/blob/v1.3.1/doc/ai/migrations.md)
+- [Changelog](https://github.com/rtfmko/fluent_bar/blob/v1.3.1/CHANGELOG.md)

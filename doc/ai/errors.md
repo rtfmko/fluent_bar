@@ -1,6 +1,6 @@
 # Errors
 
-Version: 1.3.0. Read this to report the errors of the library to a crash reporter, or to find out what a reported error means.
+Version: 1.3.1. Read this to report the errors of the library to a crash reporter, or to find out what a reported error means.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Errors
@@ -60,11 +60,11 @@ FluentBar.addErrorHandler((FluentBarException error, StackTrace stackTrace) {
 
 | Type | When | What happens then |
 |---|---|---|
-| `customBuilderAppearance` | the content builder threw, or the widget it returned threw while built, laid out or painted (reported once) | default content |
+| `customBuilderAppearance` | the content builder threw, or the widget it returned threw while built, laid out or painted (reported once); an icon, a close icon or a `successIcon` threw the same way | default content; the default icon |
 | `customBuilderTransition` | the transition builder threw | no transition |
 | `customBuilderEffect` | a custom effect builder threw | no effect |
-| `customProgressBuilder` | `progressBuilder` threw | built-in indicator |
-| `customButtonBuilder` | the action builder threw | no button, the bar stays |
+| `customProgressBuilder` | `progressBuilder` or the widget it returned threw | built-in indicator |
+| `customButtonBuilder` | the action builder, the widget it returned or a `loadingWidget` threw | no button (the default loader for a `loadingWidget`), the bar stays |
 | `fluentBarResolver` | a position builder, `labelBuilder` or a `showFuture` text threw | the default for that part; a `showFuture` text that threw counts as not given (the bar keeps its text, the type changes) |
 | `callbackShow`, `callbackTap`, `callbackDismiss` | that callback threw | the bar goes on as if it had returned |
 | `callbackProgressCompleted` / `Failed` / `Canceled` | that callback threw | the progress keeps its outcome |

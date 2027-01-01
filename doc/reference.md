@@ -1,6 +1,6 @@
 # Reference
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.3.1/README.md)
 
 ## Reference
 
@@ -233,6 +233,6 @@ These names still work and are removed in 2.0. The analyzer points at each use.
 | `FluentBarConfig.defaultShowIcons` | `defaultShowIcon` |
 
 In 2.0 the extensions `FluentBarItemExt`, `FluentBarItemActionsX` and `FluentBarItemBuilder` get
-new names, listed in [Migrations](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/migrations.md). They have no
+new names, listed in [Migrations](https://github.com/rtfmko/fluent_bar/blob/v1.3.1/doc/ai/migrations.md). They have no
 deprecation period, because two extensions with the same members cannot live side by side. Code
 that never names them does not change. The `clear...` flags of `copyWith` stay.

@@ -1,6 +1,6 @@
 # Types
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.3.1/README.md)
 
 ## Types
 
