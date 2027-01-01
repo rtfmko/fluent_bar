@@ -45,20 +45,28 @@ class FluentBarCloseButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final String label = semanticLabel ?? FluentBarInheritedAppTheme.of(context).closeButtonLabel ?? closeLabelOf(context);
 
-    return Semantics(
-      container: true,
-      button: true,
-      label: label,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: _close,
-          child: Padding(
-            padding: padding,
-            child: IconTheme.merge(
-              data: IconThemeData(size: size, color: color),
-              child: ExcludeSemantics(child: icon ?? const Icon(FluentBarIcons.close)),
+    return FluentBarTapTarget(
+      child: Semantics(
+        button: true,
+        label: label,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _close,
+            child: Padding(
+              padding: padding,
+              child: IconTheme.merge(
+                data: IconThemeData(size: size, color: color),
+                child: ExcludeSemantics(
+                  child: FluentBarUserWidgetGuard(
+                    type: FluentBarErrorType.customBuilderAppearance,
+                    debugContext: 'closeIcon',
+                    fallback: (BuildContext context) => const Icon(FluentBarIcons.close),
+                    child: icon ?? const Icon(FluentBarIcons.close),
+                  ),
+                ),
+              ),
             ),
           ),
         ),

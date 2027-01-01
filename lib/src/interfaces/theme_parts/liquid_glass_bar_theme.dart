@@ -40,9 +40,12 @@ class _LiquidGlassBarTheme extends _CupertinoBarTheme {
   @override
   Widget wrapContainer(BuildContext context, Widget child, FluentBarEntry<dynamic> entry, FluentBarType type, {FluentBarThemeMode? themeMode}) {
     final bool dark = _dark(context, type, themeMode);
+    // The radius the bar is drawn with: this theme does not see an override made with copyWith or on the bar.
+    final BorderRadiusGeometry radius = (child is FluentBarDecorationFade ? child.decoration?.borderRadius : null) ?? borderRadius(context, type, themeMode: themeMode);
 
     return DecoratedBox(
       decoration: BoxDecoration(
+        borderRadius: radius,
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: FluentBarColors.systemGrey.withValues(alpha: dark ? 0.3 : 0.15),
@@ -54,7 +57,7 @@ class _LiquidGlassBarTheme extends _CupertinoBarTheme {
       ),
       child: RepaintBoundary(
         child: ClipRRect(
-          borderRadius: borderRadius(context, type, themeMode: themeMode),
+          borderRadius: radius,
           child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20), child: child),
         ),
       ),

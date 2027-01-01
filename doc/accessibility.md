@@ -1,6 +1,6 @@
 # Accessibility
 
-[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/README.md)
+[Back to the README](https://github.com/rtfmko/fluent_bar/blob/v1.3.1/README.md)
 
 ## Accessibility
 
@@ -29,6 +29,9 @@ not know that the bar exists.
 so the user can move to it and hear `42%`, but an upload does not talk all the way through. The
 result is announced when you give the bar a new message: `completeProgress(message: 'Uploaded')`.
 `FluentBarProgressTheme(announceUpdates: true)` reads out every update.
+
+The action and the close button are separate buttons for the reader. Both react to a tap up to 48 dp
+around their center, as far as the bar itself reaches, and are drawn at their own size.
 
 The close button reads `semanticLabel` to a screen reader; pass your own when you build
 `FluentBarCloseButton(controller: …, semanticLabel: …)` in a content builder.

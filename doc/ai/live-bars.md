@@ -1,6 +1,6 @@
 # Changing a bar after it is shown
 
-Version: 1.3.0. Read this to change, find or close a bar that is already on screen.
+Version: 1.3.1. Read this to change, find or close a bar that is already on screen.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Changing a bar after it is shown

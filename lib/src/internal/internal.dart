@@ -9,4 +9,5 @@ export 'fluent_bar_internal_controller.dart';
 export 'fluent_bar_internal_enums.dart';
 export 'fluent_bar_internal_extensions.dart';
 export 'fluent_bar_switcher_slot.dart';
+export 'fluent_bar_tap_area.dart';
 export 'frame_safe_notifier.dart';

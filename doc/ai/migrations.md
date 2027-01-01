@@ -1,6 +1,6 @@
 # Migrations
 
-Version: 1.3.0. Read this when code written for fluent_bar does not compile after an update, or
+Version: 1.3.1. Read this when code written for fluent_bar does not compile after an update, or
 when the analyzer reports a deprecated member of fluent_bar.
 
 Every renamed or removed public member is listed here. Its old name stays in the code with
@@ -75,6 +75,12 @@ The renamed enum values are the same values in 1.x: `FluentBarPosition.left == F
 - A `FluentBarScope` inside another one does nothing and reports a warning (`initialization`): keep one scope, at the top
   of the app. Its `config` and `appTheme` are ignored.
 - The insets of `FluentBarTopInset` and `FluentBarBottomInset` stay under a dialog, a popup or a bottom sheet.
+
+## Changes in 1.3.1 to know about
+
+- A tap next to the action or the close button, up to 48 dp around its center, triggers the button; before, it was a tap on the bar.
+- The action button is its own semantics node: a test that looks for the action label in the node of the bar must look at the button.
+- The shadow of `FluentBarTheme.liquidGlass` is rounded: golden files of an app that show it change.
 
 ## Coming in 2.0
 

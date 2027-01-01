@@ -56,8 +56,9 @@ class FluentBarProgressBytes extends FluentBarProgressState {
   /// [unitOf] picks the unit from another number, so that two values can share it;
   /// [withUnit] set to `false` returns the number alone.
   static String formatBytes(int bytes, {int? unitOf, bool withUnit = true}) {
+    // A value that would round up to 1024 steps up to the next unit.
     int unit = 0;
-    for (double scale = (unitOf ?? bytes).toDouble(); scale >= 1024 && unit < _units.length - 1; scale /= 1024) {
+    for (double scale = (unitOf ?? bytes).toDouble(); scale >= 1023.5 && unit < _units.length - 1; scale /= 1024) {
       unit++;
     }
 

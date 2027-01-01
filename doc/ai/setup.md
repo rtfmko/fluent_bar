@@ -1,6 +1,6 @@
 # Setup
 
-Version: 1.3.0. Read this to set up the package in an app, or to understand how bars, regions and the queue work.
+Version: 1.3.1. Read this to set up the package in an app, or to understand how bars, regions and the queue work.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Setup

@@ -1,6 +1,6 @@
 # Global config and overriding settings
 
-Version: 1.3.0. Read this to set defaults for every bar, or to find which level (bar, type, config) a value comes from.
+Version: 1.3.1. Read this to set defaults for every bar, or to find which level (bar, type, config) a value comes from.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Global config (`FluentBarConfig`)

@@ -1,6 +1,6 @@
 # Per-bar options and enum values
 
-Version: 1.3.0. Read this to look up a parameter of a bar, a field of a model or the values of an enum.
+Version: 1.3.1. Read this to look up a parameter of a bar, a field of a model or the values of an enum.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Per-bar options and enum values

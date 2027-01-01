@@ -206,17 +206,17 @@ class _FluentBarTaskProgressWidgetState extends State<FluentBarTaskProgressWidge
 
   static const double _minRingWithText = 36.0;
 
-  Alignment _resolveAlignment() {
+  AlignmentGeometry _resolveAlignment() {
     if (theme.position == FluentBarProgressPosition.top || theme.position == FluentBarProgressPosition.bottom) {
       return Alignment.center;
     }
 
     if (theme.isCircular) {
-      return Alignment.centerLeft;
+      return AlignmentDirectional.centerStart;
     }
 
     if (theme.position == FluentBarProgressPosition.start || theme.position == FluentBarProgressPosition.replaceIcon) {
-      return Alignment.centerLeft;
+      return AlignmentDirectional.centerStart;
     }
 
     return Alignment.center;
@@ -231,7 +231,7 @@ class _FluentBarTaskProgressWidgetState extends State<FluentBarTaskProgressWidge
       builder: (BuildContext context, FluentBarProgressState? state, Widget? child) {
         if (state == null) return const SizedBox.shrink();
 
-        final Alignment effectiveAlignment = _resolveAlignment();
+        final AlignmentGeometry effectiveAlignment = _resolveAlignment();
 
         return AnimatedSize(
           duration: const Duration(milliseconds: 300),
@@ -259,7 +259,7 @@ class _FluentBarTaskProgressWidgetState extends State<FluentBarTaskProgressWidge
 
   /// The success icon. Where a linear indicator had a line with a label, the icon takes exactly
   /// their place: the size of the bar does not change on completion, so the bar does not jump.
-  Widget _buildSuccess(BuildContext context, FluentBarProgressState state, Alignment alignment) {
+  Widget _buildSuccess(BuildContext context, FluentBarProgressState state, AlignmentGeometry alignment) {
     final bool keepsLayout = !theme.isCircular && theme.showText && theme.position != FluentBarProgressPosition.replaceIcon;
     if (!keepsLayout) return _buildSuccessIconContainer(alignment);
 
@@ -275,7 +275,7 @@ class _FluentBarTaskProgressWidgetState extends State<FluentBarTaskProgressWidge
     );
   }
 
-  Widget _buildSuccessIconContainer(Alignment alignment) {
+  Widget _buildSuccessIconContainer(AlignmentGeometry alignment) {
     final double targetSize = _ringSize;
 
     return SizedBox(
@@ -328,13 +328,18 @@ class _FluentBarTaskProgressWidgetState extends State<FluentBarTaskProgressWidge
     );
   }
 
-  Widget _buildLabel(String text, double? value, {required double fontSize, required FontWeight fontWeight}) => FluentBarProgressLabel(
-    text: text,
-    style: (theme.textStyle ?? TextStyle(color: defaultColor, fontSize: fontSize, fontWeight: fontWeight)).copyWith(fontFeatures: const <FontFeature>[FontFeature.tabularFigures()]),
-    effect: _textEffect,
-    duration: theme.textEffectDuration,
-    value: value,
-  );
+  Widget _buildLabel(String text, double? value, {required double fontSize, required FontWeight fontWeight}) {
+    final Widget label = FluentBarProgressLabel(
+      text: text,
+      style: (theme.textStyle ?? TextStyle(color: defaultColor, fontSize: fontSize, fontWeight: fontWeight)).copyWith(fontFeatures: const <FontFeature>[FontFeature.tabularFigures()]),
+      effect: _textEffect,
+      duration: theme.textEffectDuration,
+      value: value,
+    );
+
+    // The indicator already announces its percent.
+    return value != null && _percentOnly.hasMatch(text) ? ExcludeSemantics(child: label) : label;
+  }
 
   Widget _buildLayout(Widget loader, String text, double? value) {
     if (!theme.showText || text.isEmpty) return loader;

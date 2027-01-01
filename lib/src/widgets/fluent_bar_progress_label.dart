@@ -110,10 +110,15 @@ class _FluentBarProgressLabelState extends State<FluentBarProgressLabel> with Si
       return Text(wellFormedText(widget.text), style: widget.style);
     }
 
-    return switch (widget.effect) {
-      FluentBarProgressTextEffect.roll || FluentBarProgressTextEffect.flip => _buildPerCharacter(widget.effect),
-      _ => _buildWholeLabel(widget.effect),
-    };
+    // One label for a reader: not a character at a time, and not the old and the new text together.
+    return Semantics(
+      label: _text,
+      excludeSemantics: true,
+      child: switch (widget.effect) {
+        FluentBarProgressTextEffect.roll || FluentBarProgressTextEffect.flip => _buildPerCharacter(widget.effect),
+        _ => _buildWholeLabel(widget.effect),
+      },
+    );
   }
 
   /// Effects that change the text as a whole. The new text is fully visible after the first

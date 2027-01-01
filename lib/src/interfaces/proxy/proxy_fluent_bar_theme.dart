@@ -206,7 +206,14 @@ class _ProxyFluentBarTheme extends FluentBarTheme {
 
   @override
   Color? iconColor(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) =>
-      _simple<Color?>('iconColor', context, type, themeMode, overriddenIconColor, (FluentBarThemeMode? mode) => baseType.iconColor(context, type, themeMode: mode));
+      _simple<Color?>('iconColor', context, type, themeMode, overriddenIconColor, (FluentBarThemeMode? mode) {
+        final Color? base = baseType.iconColor(context, type, themeMode: mode);
+        if (overriddenTitleStyle == null) return base;
+
+        // The default color follows the title. With a title style overridden here the default
+        // must follow that one; a color the base theme chose itself stays.
+        return base == baseType.titleStyle(context, type, themeMode: mode).color ? titleStyle(context, type, themeMode: themeMode).color : base;
+      });
 
   @override
   Color? timeoutBarColor(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) =>
@@ -224,7 +231,12 @@ class _ProxyFluentBarTheme extends FluentBarTheme {
 
   @override
   Color actionLoaderColor(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) =>
-      _simple('actionLoaderColor', context, type, themeMode, overriddenActionLoaderColor, (FluentBarThemeMode? mode) => baseType.actionLoaderColor(context, type, themeMode: mode));
+      _simple('actionLoaderColor', context, type, themeMode, overriddenActionLoaderColor, (FluentBarThemeMode? mode) {
+        final Color base = baseType.actionLoaderColor(context, type, themeMode: mode);
+
+        // The default color is the icon color: it must follow the icon color of this theme.
+        return base == baseType.iconColor(context, type, themeMode: mode) ? iconColor(context, type, themeMode: themeMode) ?? base : base;
+      });
 
   @override
   EdgeInsets? actionInternalPadding(BuildContext context, FluentBarType type, {FluentBarThemeMode? themeMode}) => _simple<EdgeInsets?>(

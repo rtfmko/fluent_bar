@@ -3,7 +3,7 @@ name: fluent_bar-progress
 description: Use when a fluent_bar must show progress for a download, upload or long task, wrap a Future (showFuture), or offer a Cancel or Retry button.
 ---
 
-Version: 1.3.0
+Version: 1.3.1
 
 # Progress bars
 
@@ -114,6 +114,6 @@ A bar with a Retry button is held on screen until the user answers. `onRetry` is
 
 ## More
 
-- [Progress guide](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/progress.md)
-- [Changing a bar after it is shown](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/live-bars.md)
-- [Recipes for dio, bloc and others](https://github.com/rtfmko/fluent_bar/blob/v1.3.0/doc/ai/recipes.md)
+- [Progress guide](https://github.com/rtfmko/fluent_bar/blob/v1.3.1/doc/ai/progress.md)
+- [Changing a bar after it is shown](https://github.com/rtfmko/fluent_bar/blob/v1.3.1/doc/ai/live-bars.md)
+- [Recipes for dio, bloc and others](https://github.com/rtfmko/fluent_bar/blob/v1.3.1/doc/ai/recipes.md)

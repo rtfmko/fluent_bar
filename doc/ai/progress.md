@@ -1,6 +1,6 @@
 # Progress
 
-Version: 1.3.0. Read this for a download, an upload, a task with progress, a `Future`, a Cancel or a Retry button.
+Version: 1.3.1. Read this for a download, an upload, a task with progress, a `Future`, a Cancel or a Retry button.
 The rules in `AI_GUIDE.md` apply here too.
 
 ## Progress
